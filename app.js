@@ -164,6 +164,7 @@
   var lastTermSlideDir = "";
   var activeStudyCard = null; // transient study card state (not persisted)
   var studyExpandedDetail = false;
+  var catalogFiltersOpen = false;
   var examsPageState = { q: "", group: "" };
   var lastTermContext = null; // keeps list context for prev/next & breadcrumbs
   var searchDropdownState = { open: false, activeIndex: -1, items: [] };
@@ -513,15 +514,15 @@
   }
 
   function getExamTitle(exam) {
-    return lang() === "en" ? exam.nameEn : exam.nameJa;
+    return lang() === "ja" ? exam.nameJa : exam.nameEn;
   }
 
   function getExamDesc(exam) {
-    return lang() === "en" ? exam.descEn : exam.descJa;
+    return lang() === "ja" ? exam.descJa : exam.descEn;
   }
 
   function getGroupTitle(group) {
-    return lang() === "en" ? group.nameEn : group.nameJa;
+    return lang() === "ja" ? group.nameJa : group.nameEn;
   }
 
   function getVisibleTermsForCategory(catId) {
@@ -710,8 +711,18 @@
     searchInput.setAttribute("aria-label", t("searchAriaLabel"));
     document.getElementById("search-kbd").textContent = kbdText;
 
-    document.getElementById("lang-ja").setAttribute("aria-pressed", lang() === "ja" ? "true" : "false");
-    document.getElementById("lang-en").setAttribute("aria-pressed", lang() === "en" ? "true" : "false");
+    var langInfo = window.ITLanguage.getLanguageInfo();
+    var langSelect = document.getElementById("lang-select");
+    if (langSelect) {
+      langSelect.value = langInfo.code;
+      langSelect.setAttribute("aria-label", t("langSelectLabel"));
+    }
+    var langLabelEl = document.getElementById("lang-picker-label");
+    var langShortEl = document.getElementById("lang-picker-short");
+    if (langLabelEl) langLabelEl.textContent = langInfo.label;
+    if (langShortEl) langShortEl.textContent = langInfo.short;
+    var langPicker = document.getElementById("lang-picker");
+    if (langPicker) langPicker.title = t("langSelectLabel");
 
     var primaryLinks = [
       { route: "home", href: "#home", icon: "home", label: t("navHome") },
@@ -1046,7 +1057,7 @@
             "</div>" +
             '<p class="exam-card-desc">' + escapeHtml(getExamDesc(ex)) + "</p>" +
             '<div class="exam-card-actions">' +
-              '<a class="btn btn-sm btn-primary" href="' + buildHash("study", { category: catKey }) + '">' +
+              '<a class="btn btn-sm btn-primary" href="' + buildHash("study", { category: catKey, play: "1" }) + '">' +
                 escapeHtml(t("examsStudyAction")) +
               "</a>" +
               '<a class="btn btn-sm" href="' + buildHash("catalog", { category: catKey }) + '">' +
@@ -1443,15 +1454,19 @@
 
     var headerExtraHtml = "";
     if (mode === "catalog" && scopeInfo) {
+      var studyFullLabel = t("studyCategoryBtn", { name: scopeInfo.name });
       headerExtraHtml =
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<a class="btn btn-primary" href="' + buildHash("study", { category: category }) + '">' +
-            '<span class="ui-icon" data-icon="study" aria-hidden="true"></span>' +
-            "<span>" + escapeHtml(t("studyCategoryBtn", { name: scopeInfo.name })) + "</span>" +
+        '<div class="page-header-actions">' +
+          '<a class="btn btn-primary" href="' + buildHash("study", { category: category, play: "1" }) + '" aria-label="' +
+            escapeHtml(studyFullLabel) + '" title="' + escapeHtml(studyFullLabel) + '">' +
+            '<span class="ui-icon ui-icon-sm" data-icon="study" aria-hidden="true"></span>' +
+            '<span class="label-full">' + escapeHtml(studyFullLabel) + "</span>" +
+            '<span class="label-short">' + escapeHtml(t("studyCategoryBtnShort")) + "</span>" +
           "</a>" +
           (scopeInfo.type === "exam" && scopeInfo.exam.officialUrl
-            ? '<a class="btn" href="' + escapeHtml(scopeInfo.exam.officialUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                "<span>" + escapeHtml(t("examsOfficialLink")) + "</span>" +
+            ? '<a class="btn btn-icon-mobile" href="' + escapeHtml(scopeInfo.exam.officialUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
+                escapeHtml(t("examsOfficialLink")) + '" title="' + escapeHtml(t("examsOfficialLink")) + '">' +
+                '<span class="label-full">' + escapeHtml(t("examsOfficialLink")) + "</span>" +
                 '<span class="ui-icon ui-icon-sm" data-icon="external" aria-hidden="true"></span>' +
               "</a>"
             : "") +
@@ -1460,11 +1475,21 @@
 
     var filterBarHtml = "";
     if (mode === "catalog") {
+      var activeFilterCount = (level ? 1 : 0) + (diagramOnly ? 1 : 0) + (codeOnly ? 1 : 0);
       filterBarHtml =
-        '<div class="toolbar">' +
-          '<input type="search" id="cat-search" class="field-input toolbar-search" maxlength="120" value="' +
-            escapeHtml(q) + '" placeholder="' + escapeHtml(t("filterKeywordPlaceholder")) + '" aria-label="' +
-            escapeHtml(t("filterKeywordPlaceholder")) + '">' +
+        '<div class="toolbar catalog-toolbar' + (catalogFiltersOpen ? " is-expanded" : "") + '" id="cat-toolbar">' +
+          '<div class="toolbar-main">' +
+            '<input type="search" id="cat-search" class="field-input toolbar-search" maxlength="120" value="' +
+              escapeHtml(q) + '" placeholder="' + escapeHtml(t("filterKeywordPlaceholder")) + '" aria-label="' +
+              escapeHtml(t("filterKeywordPlaceholder")) + '">' +
+            '<button type="button" class="btn toolbar-filter-toggle" id="cat-filter-toggle" aria-controls="cat-filter-panel" aria-expanded="' +
+              (catalogFiltersOpen ? "true" : "false") + '">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="filter" aria-hidden="true"></span>' +
+              "<span>" + escapeHtml(t("filterToggle")) + "</span>" +
+              (activeFilterCount ? '<span class="toolbar-filter-count">' + activeFilterCount + "</span>" : "") +
+            "</button>" +
+          "</div>" +
+          '<div class="toolbar-more" id="cat-filter-panel">' +
           '<select id="cat-scope" class="field-select toolbar-select" aria-label="' +
             escapeHtml(t("filterCategoryAll")) + '">' + buildCategoryOptionsHtml(category) + "</select>" +
           '<select id="cat-level" class="field-select" aria-label="' + escapeHtml(t("filterLevelAll")) + '">' +
@@ -1479,6 +1504,7 @@
           (q || category || level || diagramOnly || codeOnly
             ? '<button type="button" class="btn btn-sm" id="cat-reset">' + escapeHtml(t("filterReset")) + "</button>"
             : "") +
+          "</div>" +
         "</div>";
     }
 
@@ -1583,8 +1609,8 @@
     }
 
     container.innerHTML =
-      '<div class="page-header">' +
-        "<div>" +
+      '<div class="page-header page-header-compact">' +
+        '<div class="page-header-text">' +
           '<h1 class="page-title">' + escapeHtml(heading) + "</h1>" +
           (scopeInfo && scopeInfo.description ? '<p class="page-subtitle">' + escapeHtml(scopeInfo.description) + "</p>" : "") +
         "</div>" +
@@ -1593,7 +1619,7 @@
       filterBarHtml +
       (total > 0
         ? '<div class="list-meta-bar">' +
-            '<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">' +
+            '<label class="list-select-all">' +
               '<input type="checkbox" class="term-row-check" id="select-all-page">' +
               "<span>" + escapeHtml(t("selectAllPage")) + "</span>" +
             "</label>" +
@@ -1646,6 +1672,15 @@
       catLevel.addEventListener("change", applyCatalogFilters);
       catDiagram.addEventListener("change", applyCatalogFilters);
       catCode.addEventListener("change", applyCatalogFilters);
+      var filterToggle = document.getElementById("cat-filter-toggle");
+      if (filterToggle) {
+        filterToggle.addEventListener("click", function () {
+          catalogFiltersOpen = !catalogFiltersOpen;
+          var toolbarEl = document.getElementById("cat-toolbar");
+          if (toolbarEl) toolbarEl.classList.toggle("is-expanded", catalogFiltersOpen);
+          filterToggle.setAttribute("aria-expanded", catalogFiltersOpen ? "true" : "false");
+        });
+      }
       if (catReset) catReset.addEventListener("click", function () { navigate("#catalog"); });
       if (emptyReset) emptyReset.addEventListener("click", function () { navigate("#catalog"); });
     }
@@ -1759,7 +1794,7 @@
     var ex = window.IT_CODE_EXAMPLES[termId];
     var kind = String(ex[0] || "code");
     var source = String(ex[1] || "");
-    var note = lang() === "en" && ex[3] ? String(ex[3]) : String(ex[2] || "");
+    var note = lang() !== "ja" && ex[3] ? String(ex[3]) : String(ex[2] || "");
 
     return (
       '<section class="term-section">' +
@@ -1786,11 +1821,14 @@
     var refs = (window.IT_TECH_REFERENCES && window.IT_TECH_REFERENCES[term.id]) || [];
 
     var translateHtml = "";
-    if (lang() === "en" && (content.isUntranslated || content.hasCachedTranslation)) {
+    if (lang() !== "ja" && (content.isUntranslated || content.hasCachedTranslation)) {
       var hasApi = window.ITLanguage.hasBrowserTranslator();
+      var bannerText = content.source === "browser-translated"
+        ? t("translateDone")
+        : (content.source === "bundled-en" ? t("translateBannerEnglish") : t("translateBannerUntranslated"));
       translateHtml =
         '<div class="notice-banner is-info">' +
-          "<span>" + escapeHtml(content.source === "browser-translated" ? t("translateDone") : t("translateBannerUntranslated")) + "</span>" +
+          "<span>" + escapeHtml(bannerText) + "</span>" +
           (content.hasCachedTranslation
             ? '<button type="button" class="btn btn-sm btn-soft" data-toggle-translation="' + escapeHtml(term.id) + '">' +
                 escapeHtml(content.source === "browser-translated" ? t("translateShowOriginal") : t("translateShowTranslated")) +
@@ -2061,7 +2099,7 @@
           renderTermBodySectionsHtml(term) +
           relatedHtml +
           '<div class="term-footer-cta">' +
-            '<a class="btn btn-primary" href="' + buildHash("study", { category: studyTargetCategory }) + '">' +
+            '<a class="btn btn-primary" href="' + buildHash("study", { category: studyTargetCategory, play: "1" }) + '">' +
               '<span class="ui-icon" data-icon="study" aria-hidden="true"></span>' +
               "<span>" + escapeHtml(t("studyCategoryBtn", { name: studyTargetName })) + "</span>" +
             "</a>" +
@@ -2177,7 +2215,7 @@
       if (runTransBtn) {
         runTransBtn.disabled = true;
         runTransBtn.textContent = t("translateLoading");
-        window.ITLanguage.translateTermToEn(term).then(function () {
+        window.ITLanguage.translateTerm(term).then(function () {
           showToast(t("translateDone"));
           onReRender();
         }).catch(function () {
@@ -2196,6 +2234,7 @@
   }
 
   var activeTermKeyNav = null;
+  var activeStudyKeyNav = null;
 
   // 5. STUDY VIEW
   function getScenariosForScope(categoryParam) {
@@ -2305,15 +2344,25 @@
     pools.push(getVisibleTermsForCategory(target.category));
     pools.push(allTerms.filter(function (x) { return !studyState.hidden.has(x.id); }));
 
-    for (var p = 0; p < pools.length && chosen.length < 4; p++) {
-      var candidates = shuffleArray(pools[p]);
-      for (var c = 0; c < candidates.length && chosen.length < 4; c++) {
-        var cand = candidates[c];
-        if (cand.id === target.id || studyState.hidden.has(cand.id)) continue;
-        var text = getDisplay(cand);
-        if (!text || usedTexts[text]) continue;
-        usedTexts[text] = true;
-        chosen.push({ text: text, isCorrect: false, origIndex: chosen.length });
+    // In non-Japanese UIs only some terms have bundled translations. Prefer distractors shown in the
+    // same source language as the correct answer so the answer does not stand out by its language.
+    var sourceOf = function (tm) { return window.ITLanguage.getTermContent(tm).source; };
+    var targetSource = lang() === "ja" ? "" : sourceOf(target);
+    var passes = targetSource ? [true, false] : [false];
+
+    for (var pass = 0; pass < passes.length && chosen.length < 4; pass++) {
+      var sameSourceOnly = passes[pass];
+      for (var p = 0; p < pools.length && chosen.length < 4; p++) {
+        var candidates = shuffleArray(pools[p]);
+        for (var c = 0; c < candidates.length && chosen.length < 4; c++) {
+          var cand = candidates[c];
+          if (cand.id === target.id || studyState.hidden.has(cand.id)) continue;
+          if (sameSourceOnly && sourceOf(cand) !== targetSource) continue;
+          var text = getDisplay(cand);
+          if (!text || usedTexts[text]) continue;
+          usedTexts[text] = true;
+          chosen.push({ text: text, isCorrect: false, origIndex: chosen.length });
+        }
       }
     }
 
@@ -2482,58 +2531,217 @@
     return html;
   }
 
-  function renderStudyView(container, params, keepCard) {
-    document.title = t("studyHeading") + t("appTitleSuffix");
-
-    var category = sanitizeCategoryParam(params.get("category"));
+  function readStudyParams(params) {
     var rawMode = String(params.get("mode") || "").trim().toLowerCase();
     var mode = rawMode === "review" || rawMode === "learned" ? rawMode : "";
     var rawAnswer = String(params.get("answer") || "").trim().toLowerCase();
-    var wasLegacyWritten = rawAnswer === "written";
     var answerType = rawAnswer === "choice" || rawAnswer === "written"
       ? "choice"
       : (rawAnswer === "scenario" ? "scenario" : "");
-    var pageParam = params.get("page") || "";
+    return {
+      category: sanitizeCategoryParam(params.get("category")),
+      mode: mode,
+      answerType: answerType,
+      wasLegacyWritten: rawAnswer === "written",
+      pageParam: params.get("page") || "",
+      playing: params.get("play") === "1" && mode !== "learned"
+    };
+  }
 
-    var scope = category ? getScopeInfo(category) : null;
-    var deck = buildStudyDeck(category, answerType);
+  function isStudyFocusRoute(parsed) {
+    return parsed.route === "study" && readStudyParams(parsed.params).playing;
+  }
 
+  function splitStudyDeck(deck) {
     var unansweredList = [];
     var reviewList = [];
     var passedCount = 0;
-
     for (var i = 0; i < deck.questions.length; i++) {
       var st = getQuestionStatus(deck.questions[i]);
       if (st === "passed") passedCount++;
       else if (st === "review") reviewList.push(deck.questions[i]);
       else unansweredList.push(deck.questions[i]);
     }
+    return { unansweredList: unansweredList, reviewList: reviewList, passedCount: passedCount };
+  }
 
-    var activeList = mode === "review" ? reviewList : unansweredList;
+  function getAnswerTypeLabel(answerType) {
+    if (answerType === "choice") return t("studyAnswerChoice");
+    if (answerType === "scenario") return t("studyAnswerScenario");
+    return t("studyAnswerAll");
+  }
+
+  function renderStudyView(container, params, keepCard) {
+    document.title = t("studyHeading") + t("appTitleSuffix");
+    var sp = readStudyParams(params);
+    if (sp.playing) {
+      renderStudySession(container, params, sp, keepCard);
+    } else {
+      activeStudyCard = null;
+      studyExpandedDetail = false;
+      renderStudySetup(container, sp);
+    }
+  }
+
+  // 5a. Study setup: choose scope & question type, then enter the question-only study mode
+  function renderStudySetup(container, sp) {
+    var category = sp.category;
+    var answerType = sp.answerType;
+    var deck = buildStudyDeck(category, answerType);
+    var split = splitStudyDeck(deck);
+    var totalQuestions = deck.questions.length;
+    var pct = totalQuestions ? Math.round((split.passedCount / totalQuestions) * 100) : 0;
+    var learnedLabel = answerType === "" ? t("studyModeLearned") : t("studyModePassed");
+    var showLearned = sp.mode === "learned";
+
+    var startHref = buildHash("study", { category: category, answer: answerType, play: "1" });
+    var reviewHref = buildHash("study", { category: category, answer: answerType, mode: "review", play: "1" });
+    var learnedHref = buildHash("study", { category: category, answer: answerType, mode: showLearned ? "" : "learned" });
+
+    var unansweredCount = split.unansweredList.length;
+    var reviewCount = split.reviewList.length;
+
+    var startBtnHtml = unansweredCount > 0
+      ? '<a class="btn btn-primary btn-lg study-start-btn" href="' + startHref + '">' +
+          '<span class="ui-icon ui-icon-sm" data-icon="play" aria-hidden="true"></span>' +
+          "<span>" + escapeHtml(t("studyStartUnanswered")) + "</span>" +
+          '<span class="btn-count">' + unansweredCount.toLocaleString() + "</span>" +
+        "</a>"
+      : '<span class="btn btn-primary btn-lg study-start-btn is-disabled" aria-disabled="true">' +
+          '<span class="ui-icon ui-icon-sm" data-icon="play" aria-hidden="true"></span>' +
+          "<span>" + escapeHtml(t("studyStartUnanswered")) + "</span>" +
+          '<span class="btn-count">0</span>' +
+        "</span>";
+
+    var reviewBtnHtml = reviewCount > 0
+      ? '<a class="btn btn-lg study-start-btn study-review-btn" href="' + reviewHref + '">' +
+          '<span class="ui-icon ui-icon-sm" data-icon="reset" aria-hidden="true"></span>' +
+          "<span>" + escapeHtml(t("studyStartReview")) + "</span>" +
+          '<span class="btn-count">' + reviewCount.toLocaleString() + "</span>" +
+        "</a>"
+      : '<span class="btn btn-lg study-start-btn study-review-btn is-disabled" aria-disabled="true">' +
+          '<span class="ui-icon ui-icon-sm" data-icon="reset" aria-hidden="true"></span>' +
+          "<span>" + escapeHtml(t("studyStartReview")) + "</span>" +
+          '<span class="btn-count">0</span>' +
+        "</span>";
+
+    var emptyScenarioNotice = answerType === "scenario" && deck.scopeScenarios.length === 0
+      ? '<div class="notice-banner is-info" style="margin:0">' + escapeHtml(t("studyNoScenarioInScope")) + "</div>"
+      : "";
+
+    container.innerHTML =
+      '<div class="study-wrap study-setup">' +
+        '<div class="page-header page-header-compact">' +
+          '<div class="page-header-text">' +
+            '<h1 class="page-title">' + escapeHtml(t("studyHeading")) + "</h1>" +
+            '<p class="page-subtitle">' + escapeHtml(t("studySetupSubtitle")) + "</p>" +
+          "</div>" +
+        "</div>" +
+        (sp.wasLegacyWritten
+          ? '<div class="notice-banner is-info" style="margin:0 0 12px">' + escapeHtml(t("studyLegacyWrittenNotice")) + "</div>"
+          : "") +
+        '<section class="study-setup-card">' +
+          '<div class="study-controls">' +
+            '<div class="control-group">' +
+              '<label class="control-label" for="study-scope">' + escapeHtml(t("studyScopeLabel")) + "</label>" +
+              '<select id="study-scope" class="field-select">' + buildCategoryOptionsHtml(category) + "</select>" +
+            "</div>" +
+            '<div class="control-group">' +
+              '<label class="control-label" for="study-answer">' + escapeHtml(t("studyAnswerLabel")) + "</label>" +
+              '<select id="study-answer" class="field-select">' +
+                '<option value=""' + (answerType === "" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerAll")) + "</option>" +
+                '<option value="choice"' + (answerType === "choice" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerChoice")) + "</option>" +
+                '<option value="scenario"' + (answerType === "scenario" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerScenario")) + "</option>" +
+              "</select>" +
+            "</div>" +
+          "</div>" +
+          '<div class="study-progress">' +
+            '<div class="study-progress-top">' +
+              '<span class="study-progress-meta">' +
+                escapeHtml(t("studyStats", { passed: split.passedCount, total: totalQuestions, review: reviewCount })) +
+              "</span>" +
+              '<span class="study-progress-pct">' + pct + "%</span>" +
+            "</div>" +
+            '<div class="progress-track" aria-hidden="true"><span class="progress-fill" style="width:' + pct + '%"></span></div>' +
+          "</div>" +
+          '<dl class="study-stat-grid">' +
+            '<div class="study-stat"><dt>' + escapeHtml(t("studyModeUnanswered")) + "</dt><dd>" + unansweredCount.toLocaleString() + "</dd></div>" +
+            '<div class="study-stat is-review"><dt>' + escapeHtml(t("studyModeReview")) + "</dt><dd>" + reviewCount.toLocaleString() + "</dd></div>" +
+            '<div class="study-stat is-passed"><dt>' + escapeHtml(learnedLabel) + "</dt><dd>" + split.passedCount.toLocaleString() + "</dd></div>" +
+          "</dl>" +
+          emptyScenarioNotice +
+          '<div class="study-start-actions">' +
+            startBtnHtml +
+            reviewBtnHtml +
+          "</div>" +
+          '<a class="study-learned-link" href="' + learnedHref + '" aria-expanded="' + (showLearned ? "true" : "false") + '">' +
+            "<span>" + escapeHtml(showLearned ? t("studyHideLearned") : t("studyShowLearned")) + "</span>" +
+            '<span class="ui-icon ui-icon-sm" data-icon="' + (showLearned ? "chevron-down" : "chevron-right") + '" aria-hidden="true"></span>' +
+          "</a>" +
+        "</section>" +
+        (showLearned
+          ? '<div class="study-learned-panel" id="study-learned-panel">' +
+              renderStudyCompletedView(deck, category, answerType, sp.pageParam) +
+            "</div>"
+          : "") +
+      "</div>";
+
+    var scopeSelect = document.getElementById("study-scope");
+    var answerSelect = document.getElementById("study-answer");
+    function updateSetupRoute() {
+      navigate(buildHash("study", {
+        category: scopeSelect.value,
+        answer: answerSelect.value,
+        mode: showLearned ? "learned" : ""
+      }));
+    }
+    scopeSelect.addEventListener("change", updateSetupRoute);
+    answerSelect.addEventListener("change", updateSetupRoute);
+  }
+
+  // 5b. Study session: question-only focus mode
+  function renderStudySession(container, params, sp, keepCard) {
+    var category = sp.category;
+    var mode = sp.mode;
+    var answerType = sp.answerType;
+    var scope = category ? getScopeInfo(category) : null;
+    var deck = buildStudyDeck(category, answerType);
+    var split = splitStudyDeck(deck);
+    var activeList = mode === "review" ? split.reviewList : split.unansweredList;
+    var totalQuestions = deck.questions.length;
+    var pct = totalQuestions ? Math.round((split.passedCount / totalQuestions) * 100) : 0;
+
     if (!keepCard) {
-      activeStudyCard = mode !== "learned" && activeList.length ? prepareActiveCard(activeList[0], scope) : null;
+      activeStudyCard = activeList.length ? prepareActiveCard(activeList[0], scope) : null;
       studyExpandedDetail = false;
     }
 
-    var learnedTabLabel = answerType === "" ? t("studyModeLearned") : t("studyModePassed");
-    var totalQuestions = deck.questions.length;
+    document.body.classList.add("is-study-focus");
 
-    var mainBodyHtml = "";
-    if (mode === "learned") {
-      mainBodyHtml = renderStudyCompletedView(deck, category, answerType, pageParam);
-    } else if (!activeStudyCard) {
+    var setupHref = buildHash("study", { category: category, answer: answerType });
+    var scopeName = scope ? scope.name : t("filterCategoryAll");
+    var modeLabel = mode === "review" ? t("studyModeReview") : t("studyModeUnanswered");
+    var remainingCount = activeList.length;
+
+    var bodyHtml = "";
+    if (!activeStudyCard) {
       var emptyMsg = answerType === "scenario" && deck.scopeScenarios.length === 0
         ? t("studyNoScenarioInScope")
         : (mode === "review" ? t("studyNoReview") : t("studyNoUnanswered"));
-      mainBodyHtml =
-        '<div class="empty-state">' +
-          '<h2 class="empty-state-title">' + escapeHtml(t("studyNoQuestionsTitle")) + "</h2>" +
-          '<p class="empty-state-desc">' + escapeHtml(emptyMsg) + "</p>" +
-          (answerType === "scenario"
-            ? '<a class="btn btn-primary" href="' + buildHash("study", { category: category }) + '">' +
-                escapeHtml(t("studyBackToAllQuestions")) + "</a>"
-            : '<a class="btn btn-soft" href="' + buildHash("study", { category: category, mode: "learned", answer: answerType }) + '">' +
-                escapeHtml(learnedTabLabel) + "</a>") +
+      var reviewAvailable = mode !== "review" && split.reviewList.length > 0;
+      bodyHtml =
+        '<div class="study-card study-card-empty">' +
+          '<div class="empty-state">' +
+            '<h2 class="empty-state-title">' + escapeHtml(t("studyNoQuestionsTitle")) + "</h2>" +
+            '<p class="empty-state-desc">' + escapeHtml(emptyMsg) + "</p>" +
+            '<div class="empty-state-actions">' +
+              '<a class="btn btn-primary" href="' + setupHref + '">' + escapeHtml(t("studyBackToSetup")) + "</a>" +
+              (reviewAvailable
+                ? '<a class="btn" href="' + buildHash("study", { category: category, answer: answerType, mode: "review", play: "1" }) + '">' +
+                    escapeHtml(t("studyStartReview")) + " (" + split.reviewList.length + ")</a>"
+                : "") +
+            "</div>" +
+          "</div>" +
         "</div>";
     } else {
       var q = activeStudyCard.question;
@@ -2544,6 +2752,7 @@
       var typeBadgeText = q.kind === "meaning"
         ? t("studyTypeMeaning")
         : (q.kind === "identification" ? t("studyTypeIdentification") : t("studyTypeScenario"));
+      var typeBadgeHtml = '<span class="badge badge-standard study-type-badge">' + escapeHtml(typeBadgeText) + "</span>";
       var promptHelper = q.kind === "meaning"
         ? t("studyPromptMeaning")
         : (q.kind === "identification" ? t("studyPromptIdentification") : "");
@@ -2551,8 +2760,8 @@
         ? termContent.name
         : (q.kind === "identification" ? termContent.definition : q.scenario.prompt);
 
-      var jaScenarioNotice = lang() === "en" && isScenario
-        ? '<div class="notice-banner is-info" style="margin:0 0 12px">' + escapeHtml(t("studyScenarioJaNotice")) + "</div>"
+      var jaScenarioNotice = lang() !== "ja" && isScenario
+        ? '<div class="notice-banner is-info study-inline-notice">' + escapeHtml(t("studyScenarioJaNotice")) + "</div>"
         : "";
 
       var choicesHtml = activeStudyCard.choices.map(function (ch, idx) {
@@ -2575,7 +2784,7 @@
         var correctChoice = activeStudyCard.choices.find(function (c) { return c.isCorrect; });
         var explanationText = isScenario ? q.scenario.explanation : termContent.mechanism;
         feedbackHtml =
-          '<div class="study-feedback ' + (activeStudyCard.wasCorrect ? "is-correct" : "is-wrong") + '" id="study-feedback">' +
+          '<div class="study-feedback ' + (activeStudyCard.wasCorrect ? "is-correct" : "is-wrong") + '" id="study-feedback" role="status">' +
             '<div class="study-feedback-title">' +
               '<span class="ui-icon ui-icon-sm" data-icon="' + (activeStudyCard.wasCorrect ? "check-circle" : "warning") + '" aria-hidden="true"></span>' +
               "<span>" + escapeHtml(activeStudyCard.wasCorrect ? t("studyCorrect") : t("studyIncorrect")) + "</span>" +
@@ -2592,8 +2801,8 @@
       if (activeStudyCard.answered && studyExpandedDetail && q.term) {
         expandedHtml =
           '<section class="study-expanded-detail" id="study-expanded-detail">' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
-              '<h2 style="margin:0;font-size:1.15rem">' + escapeHtml(termContent.name) + "</h2>" +
+            '<div class="study-expanded-head">' +
+              '<h2 class="study-expanded-title">' + escapeHtml(termContent.name) + "</h2>" +
               '<a class="btn btn-sm btn-soft" href="' + buildHash("term", { id: q.term.id }) + '">' +
                 escapeHtml(t("studyOpenTermPage")) + "</a>" +
             "</div>" +
@@ -2601,120 +2810,119 @@
           "</section>";
       }
 
-      mainBodyHtml =
+      bodyHtml =
         '<div class="study-card" id="study-card">' +
           '<div class="study-card-scroll" id="study-card-scroll">' +
             jaScenarioNotice +
-            '<div class="study-card-head">' +
-              '<span class="badge badge-standard">' + escapeHtml(typeBadgeText) + "</span>" +
-              '<span class="count-badge">' + escapeHtml(t("studyQuestionRemaining", { count: activeList.length })) + "</span>" +
-            "</div>" +
-            (promptHelper ? '<p class="study-question-prompt">' + escapeHtml(promptHelper) + "</p>" : "") +
-            '<h2 class="study-question-main">' + escapeHtml(mainQuestionText) + "</h2>" +
+            (promptHelper
+              ? '<p class="study-question-prompt">' + typeBadgeHtml + "<span>" + escapeHtml(promptHelper) + "</span></p>" +
+                '<h2 class="study-question-main' + (q.kind === "meaning" ? "" : " is-long") + '">' + escapeHtml(mainQuestionText) + "</h2>"
+              : '<h2 class="study-question-main is-long">' + typeBadgeHtml + "<span>" + escapeHtml(mainQuestionText) + "</span></h2>") +
             '<div class="study-choices">' + choicesHtml + "</div>" +
             feedbackHtml +
+            expandedHtml +
           "</div>" +
-          '<div class="study-card-footer">' +
+          '<div class="study-card-footer' + (activeStudyCard.answered ? "" : " is-idle") + '">' +
             (activeStudyCard.answered
               ? '<button type="button" class="btn btn-sm" id="study-toggle-detail" aria-expanded="' +
-                  (studyExpandedDetail ? "true" : "false") + '">' +
+                  (studyExpandedDetail ? "true" : "false") + '"' + (q.term ? "" : " hidden") + ">" +
                   escapeHtml(studyExpandedDetail ? t("studyCloseDetail") : t("studyReadDetail")) +
                 "</button>" +
                 '<button type="button" class="btn btn-primary" id="study-next-btn">' +
                   "<span>" + escapeHtml(t("studyNextQuestion")) + "</span>" +
                   '<span class="ui-icon ui-icon-sm" data-icon="arrow-right" aria-hidden="true"></span>' +
                 "</button>"
-              : '<span class="study-footer-hint">' + escapeHtml(t("studyStats", { passed: passedCount, total: totalQuestions, review: reviewList.length })) + "</span>") +
+              : '<span class="study-footer-hint">' +
+                  '<span class="study-footer-stats">' +
+                    escapeHtml(t("studyStats", { passed: split.passedCount, total: totalQuestions, review: split.reviewList.length })) +
+                  "</span>" +
+                  '<span class="study-footer-keys">' + escapeHtml(t("studyKeyHint")) + "</span>" +
+                "</span>") +
           "</div>" +
-        "</div>" +
-        expandedHtml;
+        "</div>";
     }
 
     container.innerHTML =
-      '<div class="study-wrap">' +
-        '<div class="page-header">' +
-          '<h1 class="page-title">' + escapeHtml(t("studyHeading")) + "</h1>" +
+      '<div class="study-session" id="study-session">' +
+        '<header class="study-session-bar">' +
+          '<a class="icon-btn study-exit-btn" href="' + setupHref + '" aria-label="' + escapeHtml(t("studyExitAria")) + '" title="' + escapeHtml(t("studyExit")) + '">' +
+            '<span class="ui-icon" data-icon="close" aria-hidden="true"></span>' +
+          "</a>" +
+          '<div class="study-session-title">' +
+            '<span class="study-session-scope">' + escapeHtml(scopeName) + "</span>" +
+            '<span class="study-session-meta">' + escapeHtml(modeLabel + " · " + getAnswerTypeLabel(answerType)) + "</span>" +
+          "</div>" +
+          '<span class="count-badge study-session-remaining">' + escapeHtml(t("studyQuestionRemaining", { count: remainingCount.toLocaleString() })) + "</span>" +
+        "</header>" +
+        '<div class="progress-track study-session-progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + totalQuestions +
+          '" aria-valuenow="' + split.passedCount + '" aria-label="' +
+          escapeHtml(t("studyStats", { passed: split.passedCount, total: totalQuestions, review: split.reviewList.length })) + '">' +
+          '<span class="progress-fill" style="width:' + pct + '%"></span>' +
         "</div>" +
-        (wasLegacyWritten
-          ? '<div class="notice-banner is-info" style="margin:0 0 12px">' + escapeHtml(t("studyLegacyWrittenNotice")) + "</div>"
+        (sp.wasLegacyWritten
+          ? '<div class="notice-banner is-info study-inline-notice">' + escapeHtml(t("studyLegacyWrittenNotice")) + "</div>"
           : "") +
-        '<div class="study-controls">' +
-          '<div class="control-group">' +
-            '<label class="control-label" for="study-scope">' + escapeHtml(t("studyScopeLabel")) + "</label>" +
-            '<select id="study-scope" class="field-select">' + buildCategoryOptionsHtml(category) + "</select>" +
-          "</div>" +
-          '<div class="control-group">' +
-            '<label class="control-label" for="study-answer">' + escapeHtml(t("studyAnswerLabel")) + "</label>" +
-            '<select id="study-answer" class="field-select">' +
-              '<option value=""' + (answerType === "" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerAll")) + "</option>" +
-              '<option value="choice"' + (answerType === "choice" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerChoice")) + "</option>" +
-              '<option value="scenario"' + (answerType === "scenario" ? " selected" : "") + ">" + escapeHtml(t("studyAnswerScenario")) + "</option>" +
-            "</select>" +
-          "</div>" +
-        "</div>" +
-        '<div class="study-subbar">' +
-          '<div class="mode-tabs" role="tablist">' +
-            '<button type="button" class="mode-tab" role="tab" data-study-mode="" aria-selected="' + (mode === "" ? "true" : "false") + '">' +
-              "<span>" + escapeHtml(t("studyModeUnanswered")) + '</span><span class="mode-tab-count">' + unansweredList.length + "</span>" +
-            "</button>" +
-            '<button type="button" class="mode-tab" role="tab" data-study-mode="review" aria-selected="' + (mode === "review" ? "true" : "false") + '">' +
-              "<span>" + escapeHtml(t("studyModeReview")) + '</span><span class="mode-tab-count">' + reviewList.length + "</span>" +
-            "</button>" +
-            '<button type="button" class="mode-tab" role="tab" data-study-mode="learned" aria-selected="' + (mode === "learned" ? "true" : "false") + '">' +
-              "<span>" + escapeHtml(learnedTabLabel) + '</span><span class="mode-tab-count">' + passedCount + "</span>" +
-            "</button>" +
-          "</div>" +
-          '<div class="study-progress-meta">' +
-            escapeHtml(t("studyStats", { passed: passedCount, total: totalQuestions, review: reviewList.length })) +
-          "</div>" +
-        "</div>" +
-        mainBodyHtml +
+        bodyHtml +
       "</div>";
 
-    // Bind Study controls
-    var scopeSelect = document.getElementById("study-scope");
-    var answerSelect = document.getElementById("study-answer");
-
-    function updateStudyRoute(nextMode) {
-      navigate(buildHash("study", {
-        category: scopeSelect.value,
-        mode: nextMode !== undefined ? nextMode : mode,
-        answer: answerSelect.value
-      }));
+    function exitSession() {
+      navigate(setupHref);
     }
 
-    scopeSelect.addEventListener("change", function () { updateStudyRoute(mode); });
-    answerSelect.addEventListener("change", function () { updateStudyRoute(mode); });
+    function answerChoice(origIdx) {
+      if (!activeStudyCard || activeStudyCard.answered) return;
+      var chosenObj = activeStudyCard.choices.find(function (c) { return c.origIndex === origIdx; });
+      if (!chosenObj) return;
+      var isCorrect = Boolean(chosenObj.isCorrect);
 
-    var tabs = container.querySelectorAll("[data-study-mode]");
-    for (var ti = 0; ti < tabs.length; ti++) {
-      tabs[ti].addEventListener("click", function () {
-        updateStudyRoute(this.dataset.studyMode);
+      activeStudyCard.answered = true;
+      activeStudyCard.selectedOrigIndex = origIdx;
+      activeStudyCard.wasCorrect = isCorrect;
+      recordAnswer(activeStudyCard.question, isCorrect);
+      updateGlobalProgress();
+
+      renderStudyView(container, params, true);
+
+      // Scroll ONLY inside .study-card-scroll so the feedback becomes visible without moving the page
+      var scrollBox = document.getElementById("study-card-scroll");
+      var fbEl = document.getElementById("study-feedback");
+      if (scrollBox && fbEl) {
+        var overflow = fbEl.offsetTop + fbEl.offsetHeight - (scrollBox.scrollTop + scrollBox.clientHeight);
+        if (overflow > 0) scrollBox.scrollTop += overflow + 8;
+      }
+      var nextBtnEl = document.getElementById("study-next-btn");
+      if (nextBtnEl) {
+        try { nextBtnEl.focus({ preventScroll: true }); } catch (_e) { nextBtnEl.focus(); }
+      }
+    }
+
+    function goNextQuestion() {
+      if (!activeStudyCard || !activeStudyCard.answered) return;
+      studyExpandedDetail = false;
+      var nextDeck = buildStudyDeck(category, answerType);
+      var nextPool = nextDeck.questions.filter(function (qItem) {
+        var st = getQuestionStatus(qItem);
+        return mode === "review" ? st === "review" : st === "unanswered";
       });
+      // If reviewing and the same question stayed in review (answered wrong again), rotate it to the end
+      var nextQuestion = null;
+      if (nextPool.length > 0) {
+        if (nextPool.length > 1 && (nextPool[0].kind + ":" + nextPool[0].id) === activeStudyCard.key) {
+          nextQuestion = nextPool[1];
+        } else {
+          nextQuestion = nextPool[0];
+        }
+      }
+      activeStudyCard = nextQuestion ? prepareActiveCard(nextQuestion, scope) : null;
+      renderStudyView(container, params, true);
+      var scrollBox = document.getElementById("study-card-scroll");
+      if (scrollBox) scrollBox.scrollTop = 0;
     }
 
-    // Bind Answer Choice buttons
     var choiceBtns = container.querySelectorAll("[data-choice-orig]");
     for (var ci = 0; ci < choiceBtns.length; ci++) {
       choiceBtns[ci].addEventListener("click", function () {
-        if (!activeStudyCard || activeStudyCard.answered) return;
-        var origIdx = parseInt(this.dataset.choiceOrig, 10);
-        var chosenObj = activeStudyCard.choices.find(function (c) { return c.origIndex === origIdx; });
-        var isCorrect = Boolean(chosenObj && chosenObj.isCorrect);
-
-        activeStudyCard.answered = true;
-        activeStudyCard.selectedOrigIndex = origIdx;
-        activeStudyCard.wasCorrect = isCorrect;
-        recordAnswer(activeStudyCard.question, isCorrect);
-
-        renderStudyView(container, params, true);
-
-        // Scroll ONLY inside .study-card-scroll so feedback is visible without jumping the page
-        var scrollBox = document.getElementById("study-card-scroll");
-        var fbEl = document.getElementById("study-feedback");
-        if (scrollBox && fbEl) {
-          scrollBox.scrollTop = scrollBox.scrollHeight;
-        }
+        answerChoice(parseInt(this.dataset.choiceOrig, 10));
       });
     }
 
@@ -2723,33 +2931,17 @@
       toggleDetailBtn.addEventListener("click", function () {
         studyExpandedDetail = !studyExpandedDetail;
         renderStudyView(container, params, true);
+        var detailEl = document.getElementById("study-expanded-detail");
+        var scrollBox = document.getElementById("study-card-scroll");
+        if (detailEl && scrollBox) {
+          scrollBox.scrollTop = Math.max(0, detailEl.offsetTop - 8);
+        }
       });
     }
 
     var nextBtn = document.getElementById("study-next-btn");
     if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        studyExpandedDetail = false;
-        // Recompute deck and advance to next question
-        var nextDeck = buildStudyDeck(category, answerType);
-        var nextPool = nextDeck.questions.filter(function (qItem) {
-          var st = getQuestionStatus(qItem);
-          return mode === "review" ? st === "review" : st === "unanswered";
-        });
-        // If reviewing and the same question stayed in review (answered wrong again), rotate it to end
-        var nextQuestion = null;
-        if (nextPool.length > 0) {
-          if (activeStudyCard && nextPool.length > 1 && (nextPool[0].kind + ":" + nextPool[0].id) === activeStudyCard.key) {
-            nextQuestion = nextPool[1];
-          } else {
-            nextQuestion = nextPool[0];
-          }
-        }
-        activeStudyCard = nextQuestion ? prepareActiveCard(nextQuestion, scope) : null;
-        renderStudyView(container, params, true);
-        var scrollBox = document.getElementById("study-card-scroll");
-        if (scrollBox) scrollBox.scrollTop = 0;
-      });
+      nextBtn.addEventListener("click", goNextQuestion);
     }
 
     var expandedEl = document.getElementById("study-expanded-detail");
@@ -2758,6 +2950,22 @@
         renderStudyView(container, params, true);
       });
     }
+
+    activeStudyKeyNav = {
+      answerByPosition: function (pos) {
+        if (!activeStudyCard || activeStudyCard.answered) return false;
+        var ch = activeStudyCard.choices[pos];
+        if (!ch) return false;
+        answerChoice(ch.origIndex);
+        return true;
+      },
+      next: function () {
+        if (!activeStudyCard || !activeStudyCard.answered) return false;
+        goNextQuestion();
+        return true;
+      },
+      exit: exitSession
+    };
   }
 
   // 6. NOT FOUND VIEW
@@ -2781,8 +2989,12 @@
     closeDrawer(false);
     closeSearchDropdown();
     activeTermKeyNav = null;
+    activeStudyKeyNav = null;
 
     var parsed = parseHash();
+    if (!isStudyFocusRoute(parsed)) {
+      document.body.classList.remove("is-study-focus");
+    }
     renderChrome(parsed);
 
     var main = document.getElementById("main-content");
@@ -2816,11 +3028,13 @@
     });
 
     // Language switcher
-    document.getElementById("lang-ja").addEventListener("click", function () {
-      window.ITLanguage.setLang("ja");
-    });
-    document.getElementById("lang-en").addEventListener("click", function () {
-      window.ITLanguage.setLang("en");
+    var langSelectEl = document.getElementById("lang-select");
+    langSelectEl.innerHTML = window.ITLanguage.getLanguages().map(function (info) {
+      return '<option value="' + escapeHtml(info.code) + '" lang="' + escapeHtml(info.code) + '">' + escapeHtml(info.label) + "</option>";
+    }).join("");
+    langSelectEl.value = lang();
+    langSelectEl.addEventListener("change", function () {
+      window.ITLanguage.setLang(langSelectEl.value);
     });
     window.ITLanguage.onChange(function () {
       renderCurrentRoute();
@@ -2931,6 +3145,27 @@
               first.focus();
             }
           }
+          return;
+        }
+      }
+
+      // Study mode shortcuts: 1-4 answer, Enter/ArrowRight next, Escape exit
+      if (activeStudyKeyNav && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        var focusTag = document.activeElement ? document.activeElement.tagName : "";
+        if (focusTag === "INPUT" || focusTag === "TEXTAREA" || focusTag === "SELECT") return;
+        if (/^[1-9]$/.test(ev.key)) {
+          if (activeStudyKeyNav.answerByPosition(parseInt(ev.key, 10) - 1)) ev.preventDefault();
+          return;
+        }
+        if (ev.key === "Enter" || ev.key === "ArrowRight") {
+          // Let a focused button/link handle Enter natively to avoid double activation
+          if (ev.key === "Enter" && (focusTag === "BUTTON" || focusTag === "A")) return;
+          if (activeStudyKeyNav.next()) ev.preventDefault();
+          return;
+        }
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          activeStudyKeyNav.exit();
           return;
         }
       }

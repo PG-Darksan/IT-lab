@@ -247,6 +247,39 @@
       ctx.lineTo(29, 17);
       ctx.stroke();
     },
+    filter: function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(7, 14);
+      ctx.lineTo(41, 14);
+      ctx.moveTo(7, 34);
+      ctx.lineTo(41, 34);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(17, 14, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#000000";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(31, 34, 5, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    globe: function (ctx) {
+      ctx.beginPath();
+      ctx.arc(24, 24, 16, 0, Math.PI * 2);
+      ctx.moveTo(8, 24);
+      ctx.lineTo(40, 24);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(24, 24, 7, 16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+    play: function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(15, 9);
+      ctx.lineTo(38, 24);
+      ctx.lineTo(15, 39);
+      ctx.closePath();
+      ctx.fill();
+    },
     translate: function (ctx) {
       ctx.beginPath();
       ctx.moveTo(8, 13);

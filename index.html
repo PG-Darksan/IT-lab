@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>IT図鑑 — 技術用語・資格試験・学習アプリ</title>
   <meta name="description" content="全2,295語のIT技術用語、67資格・試験別の用語一覧、図解、実装例、選択式・文章題の学習機能を備えたオフライン対応のIT図鑑Webアプリ。">
   <link rel="stylesheet" href="styles.css">
@@ -38,6 +38,17 @@
   <script defer src="study-scenarios.js"></script>
   <script defer src="locale-data.js"></script>
   <script defer src="locale-terms-en.js"></script>
+  <script defer src="locale-ui-zh-CN.js"></script>
+  <script defer src="locale-ui-zh-TW.js"></script>
+  <script defer src="locale-ui-ko.js"></script>
+  <script defer src="locale-ui-es.js"></script>
+  <script defer src="locale-ui-pt.js"></script>
+  <script defer src="locale-ui-fr.js"></script>
+  <script defer src="locale-ui-de.js"></script>
+  <script defer src="locale-ui-it.js"></script>
+  <script defer src="locale-ui-ru.js"></script>
+  <script defer src="locale-ui-vi.js"></script>
+  <script defer src="locale-ui-id.js"></script>
   <script defer src="language.js"></script>
   <script defer src="visuals.js"></script>
   <script defer src="diagrams.js"></script>
@@ -115,10 +126,13 @@
             <span class="progress-text" id="global-progress-text">0 / 0</span>
           </a>
 
-          <div class="lang-switch" role="group" aria-label="言語切替">
-            <button type="button" class="lang-btn" id="lang-ja" data-lang="ja" aria-pressed="true">日本語</button>
-            <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">English</button>
-          </div>
+          <label class="lang-picker" id="lang-picker">
+            <span class="ui-icon lang-picker-icon" data-icon="globe" aria-hidden="true"></span>
+            <span class="lang-picker-label" id="lang-picker-label" aria-hidden="true">日本語</span>
+            <span class="lang-picker-short" id="lang-picker-short" aria-hidden="true">JA</span>
+            <span class="ui-icon lang-picker-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+            <select class="lang-picker-select" id="lang-select" aria-label="表示言語"></select>
+          </label>
         </div>
       </header>
 
