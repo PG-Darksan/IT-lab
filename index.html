@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT図鑑 — 技術用語・資格試験・学習アプリ</title>
+  <meta name="description" content="全2,295語のIT技術用語、67資格・試験別の用語一覧、図解、実装例、選択式・文章題の学習機能を備えたオフライン対応のIT図鑑Webアプリ。">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog-foundations.js"></script>
+  <script defer src="catalog-infrastructure.js"></script>
+  <script defer src="catalog-specialties.js"></script>
+  <script defer src="catalog-standard-foundations.js"></script>
+  <script defer src="catalog-standard-infrastructure.js"></script>
+  <script defer src="catalog-standard-specialties.js"></script>
+  <script defer src="catalog-software-ai.js"></script>
+  <script defer src="catalog-software-business.js"></script>
+  <script defer src="catalog-software-developer.js"></script>
+  <script defer src="catalog-exam-ip.js"></script>
+  <script defer src="catalog-exam-ap.js"></script>
+  <script defer src="catalog-exam-nw.js"></script>
+  <script defer src="catalog-exam-ipa.js"></script>
+  <script defer src="catalog-exam-cloud.js"></script>
+  <script defer src="catalog-exam-ops.js"></script>
+  <script defer src="catalog-exam-linux-advanced.js"></script>
+  <script defer src="catalog-exam-professional.js"></script>
+  <script defer src="catalog-exam-ai.js"></script>
+  <script defer src="catalog-exam-ai-japan.js"></script>
+  <script defer src="catalog-exam-java.js"></script>
+  <script defer src="catalog-exam-python.js"></script>
+  <script defer src="catalog-exam-mos.js"></script>
+  <script defer src="catalog-exam-salesforce.js"></script>
+  <script defer src="catalog-exam-sap.js"></script>
+  <script defer src="catalog-diagrams.js"></script>
+  <script defer src="code-examples-foundations.js"></script>
+  <script defer src="code-examples-infrastructure.js"></script>
+  <script defer src="code-examples-specialties.js"></script>
+  <script defer src="code-examples-security.js"></script>
+  <script defer src="study-scenarios.js"></script>
+  <script defer src="locale-data.js"></script>
+  <script defer src="locale-terms-en.js"></script>
+  <script defer src="language.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="diagrams.js"></script>
+  <script defer src="exam-group-drag.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" id="skip-link">本文へスキップ</a>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="メインナビゲーション">
+      <div class="sidebar-header">
+        <a class="brand-link" href="#home" id="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="ui-icon" data-icon="brand"></span>
+          </span>
+          <span class="brand-text" id="brand-title">IT図鑑</span>
+        </a>
+        <button type="button" class="icon-btn sidebar-close-btn" id="sidebar-close" aria-label="メニューを閉じる">
+          <span class="ui-icon" data-icon="close" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav" aria-label="サイトメニュー">
+        <ul class="nav-list nav-primary" id="nav-primary"></ul>
+
+        <div class="nav-section-label" id="nav-categories-label">主要分野</div>
+        <ul class="nav-list nav-categories" id="nav-categories"></ul>
+
+        <div class="nav-other-section">
+          <button type="button" class="nav-other-toggle" id="nav-other-toggle" aria-expanded="false" aria-controls="nav-other-panel">
+            <span id="nav-other-label">その他</span>
+            <span class="ui-icon nav-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+          </button>
+          <div class="nav-other-panel" id="nav-other-panel" hidden>
+            <ul class="nav-list nav-secondary" id="nav-secondary"></ul>
+            <p class="storage-notice" id="storage-notice"></p>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="app-body" id="app-body">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn menu-toggle-btn" id="menu-toggle" aria-label="メニューを開く" aria-controls="sidebar" aria-expanded="false">
+            <span class="ui-icon" data-icon="menu" aria-hidden="true"></span>
+          </button>
+
+          <div class="global-search" id="global-search">
+            <form class="search-form" id="global-search-form" role="search" autocomplete="off">
+              <span class="ui-icon search-icon" data-icon="search" aria-hidden="true"></span>
+              <input
+                type="search"
+                id="global-search-input"
+                class="global-search-input"
+                maxlength="120"
+                placeholder="用語を検索 (Ctrl+K)"
+                aria-label="全体検索"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="global-search-results"
+              >
+              <kbd class="search-kbd" id="search-kbd" aria-hidden="true">Ctrl K</kbd>
+            </form>
+            <ul class="search-dropdown" id="global-search-results" role="listbox" hidden></ul>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <a href="#learned" class="progress-pill" id="global-progress-link" aria-label="学習進捗">
+            <span class="ui-icon progress-icon" data-icon="check-circle" aria-hidden="true"></span>
+            <span class="progress-text" id="global-progress-text">0 / 0</span>
+          </a>
+
+          <div class="lang-switch" role="group" aria-label="言語切替">
+            <button type="button" class="lang-btn" id="lang-ja" data-lang="ja" aria-pressed="true">日本語</button>
+            <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div class="app-loading" id="app-loading">読み込み中...</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
