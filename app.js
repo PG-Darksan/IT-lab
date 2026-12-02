@@ -779,6 +779,7 @@
 
     updateGlobalProgress();
     updateSidebarCounts();
+    applyLicenseUi();
   }
 
   // Mobile Drawer with Focus Trap & Background Inert
@@ -815,8 +816,9 @@
     if (closeBtn) closeBtn.focus();
   }
 
-  function closeDrawer(restoreFocus) {
+  function closeDrawer(restoreFocus, options) {
     if (!drawerOpen) return;
+    var opts = options || {};
     drawerOpen = false;
     var sidebar = document.getElementById("sidebar");
     var backdrop = document.getElementById("sidebar-backdrop");
@@ -836,6 +838,449 @@
       previousFocusEl.focus();
     }
     previousFocusEl = null;
+
+    if (!opts.suppressPendingAd && pendingAdPopup && !activeModalName) {
+      pendingAdPopup = false;
+      if (!getLicenseStatus().isAdFree) {
+        showAdPopupDialog({ preview: false });
+      }
+    }
+  }
+
+  // HisatorNotebook Ad Popup & Ad-free License Dialog (aligned with Trivia)
+  var activeModalName = null;
+  var modalOpenerEl = null;
+  var currentAdIsPreview = false;
+  var pendingAdPopup = false;
+
+  function getLicenseApi() {
+    return window.hisatorLicense || null;
+  }
+
+  function getLicenseStatus() {
+    var api = getLicenseApi();
+    if (api && typeof api.getStatus === "function") {
+      return api.getStatus();
+    }
+    return { plan: "free", isAdFree: false, uid: null, verifiedAt: null, reason: null };
+  }
+
+  function getModalOverlay(name) {
+    if (name === "ad") return document.getElementById("dialog-ad-popup");
+    if (name === "adfree") return document.getElementById("dialog-adfree");
+    return null;
+  }
+
+  function formatDateTime(ts) {
+    try {
+      return new Date(ts).toLocaleString(lang(), {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (_e) {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function renderAdPopupTranslations() {
+    var adDialog = document.getElementById("dialog-ad-popup");
+    if (!adDialog) return;
+
+    var labelEl = document.getElementById("ad-popup-label");
+    if (labelEl) labelEl.textContent = t("adLabel");
+    var eyebrowEl = document.getElementById("ad-popup-eyebrow");
+    if (eyebrowEl) eyebrowEl.textContent = t("adEyebrow");
+    var titleEl = document.getElementById("dialog-ad-title");
+    if (titleEl) titleEl.textContent = t("adHeadline");
+    var descEl = document.getElementById("ad-popup-desc");
+    if (descEl) descEl.innerHTML = t("adDescHtml");
+    for (var i = 1; i <= 4; i++) {
+      var featEl = document.getElementById("ad-feature-" + i);
+      if (featEl) featEl.textContent = t("adFeature" + i);
+    }
+    var visitEl = document.getElementById("ad-popup-visit-link");
+    if (visitEl) visitEl.textContent = t("adVisit");
+    var licBtn = document.getElementById("ad-popup-license-btn");
+    if (licBtn) licBtn.textContent = t("adLicense");
+    var noteEl = document.getElementById("ad-popup-note");
+    if (noteEl) noteEl.innerHTML = t("adNoteHtml");
+    var dismissBtn = document.getElementById("ad-popup-dismiss-btn");
+    if (dismissBtn) {
+      dismissBtn.textContent = currentAdIsPreview ? t("adDismissPreview") : t("adDismiss");
+    }
+
+    var closeBtns = document.querySelectorAll(".modal-overlay .modal-close");
+    closeBtns.forEach(function (btn) {
+      btn.setAttribute("aria-label", t("adModalClose"));
+    });
+
+    var adFreeTitle = document.getElementById("dialog-adfree-title");
+    if (adFreeTitle) adFreeTitle.textContent = t("adFreeTitle");
+  }
+
+  function applyLicenseUi() {
+    var lic = getLicenseStatus();
+    var adFree = Boolean(lic.isAdFree);
+
+    var headerAdBtn = document.getElementById("header-ad-btn");
+    if (headerAdBtn) {
+      headerAdBtn.hidden = adFree;
+      headerAdBtn.setAttribute("aria-label", t("adHeaderAria"));
+      headerAdBtn.title = t("adHeaderAria");
+    }
+    var headerAdTag = document.getElementById("header-ad-tag");
+    if (headerAdTag) {
+      headerAdTag.textContent = t("adHeaderTag");
+    }
+
+    var sidebarBtn = document.getElementById("sidebar-adfree-btn");
+    var sidebarLabel = document.getElementById("sidebar-adfree-label");
+    var sidebarPill = document.getElementById("sidebar-adfree-pill");
+    if (sidebarBtn) {
+      sidebarBtn.classList.toggle("is-ad-free", adFree);
+    }
+    if (sidebarLabel) {
+      sidebarLabel.textContent = adFree ? t("adFreeNavActive") : t("adFreeNav");
+    }
+    if (sidebarPill) {
+      if (adFree) {
+        sidebarPill.textContent = lic.plan.toUpperCase();
+        sidebarPill.hidden = false;
+      } else {
+        sidebarPill.textContent = "";
+        sidebarPill.hidden = true;
+      }
+    }
+
+    renderAdPopupTranslations();
+
+    if (adFree && activeModalName === "ad") {
+      pendingAdPopup = false;
+      closeModal({ restoreFocus: true });
+    }
+    if (activeModalName === "adfree") {
+      renderAdFreeDialog();
+    }
+  }
+
+  function renderAdFreeDialog() {
+    var body = document.getElementById("adfree-dialog-body");
+    if (!body) return;
+    body.textContent = "";
+
+    var licenseApi = getLicenseApi();
+    var lic = getLicenseStatus();
+
+    var statusBox = document.createElement("div");
+    statusBox.className = "license-status-card" + (lic.isAdFree ? " is-pro" : "");
+
+    var head = document.createElement("div");
+    head.className = "license-status-head";
+
+    var planBadge = document.createElement("span");
+    planBadge.className = "license-plan-badge";
+    planBadge.id = "license-plan-badge";
+    planBadge.textContent = lic.isAdFree
+      ? t("adFreeBadgeActive", { plan: lic.plan.toUpperCase() })
+      : t("adFreeBadgeFree");
+    head.appendChild(planBadge);
+
+    if (lic.uid) {
+      var clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "btn btn-danger-soft btn-sm";
+      clearBtn.id = "license-clear-btn";
+      clearBtn.textContent = t("adFreeRemove");
+      clearBtn.addEventListener("click", function () {
+        if (licenseApi) licenseApi.clearUid();
+      });
+      head.appendChild(clearBtn);
+    }
+
+    var desc = document.createElement("p");
+    desc.className = "license-status-desc";
+    if (lic.isAdFree) {
+      desc.textContent = t("adFreeDescActive", { plan: lic.plan.toUpperCase() });
+    } else if (lic.reason === "lapsed") {
+      desc.textContent = t("adFreeDescLapsed");
+    } else if (lic.reason === "unverified") {
+      desc.textContent = t("adFreeDescUnverified");
+    } else {
+      desc.textContent = t("adFreeDescFree");
+    }
+
+    statusBox.appendChild(head);
+    statusBox.appendChild(desc);
+
+    var metaList = document.createElement("ul");
+    metaList.className = "license-meta-list";
+    if (lic.uid) {
+      var liUid = document.createElement("li");
+      liUid.textContent = t("adFreeRegisteredUid", { uid: lic.uid });
+      metaList.appendChild(liUid);
+    }
+    if (lic.isAdFree && lic.verifiedAt) {
+      var liChecked = document.createElement("li");
+      liChecked.textContent = t("adFreeLastChecked", { date: formatDateTime(lic.verifiedAt) });
+      metaList.appendChild(liChecked);
+    }
+    if (!lic.isAdFree && licenseApi) {
+      var nextAt = licenseApi.getNextAdAt();
+      if (nextAt) {
+        var mins = Math.max(0, Math.ceil((nextAt - Date.now()) / 60000));
+        var liNext = document.createElement("li");
+        liNext.id = "license-next-ad-info";
+        liNext.textContent = mins === 0 ? t("adFreeNextAdSoon") : t("adFreeNextAdIn", { min: mins });
+        metaList.appendChild(liNext);
+      }
+    }
+    if (metaList.children.length > 0) statusBox.appendChild(metaList);
+
+    if (!lic.isAdFree && licenseApi) {
+      var previewWrap = document.createElement("div");
+      previewWrap.className = "license-preview-wrap";
+      var previewBtn = document.createElement("button");
+      previewBtn.type = "button";
+      previewBtn.className = "btn btn-sm";
+      previewBtn.id = "ad-preview-btn";
+      previewBtn.textContent = t("adFreePreview");
+      previewBtn.addEventListener("click", function () {
+        licenseApi.triggerAdPreview();
+      });
+      previewWrap.appendChild(previewBtn);
+      statusBox.appendChild(previewWrap);
+    }
+
+    body.appendChild(statusBox);
+
+    var feedbackP = document.createElement("p");
+    feedbackP.className = "auth-message";
+    feedbackP.setAttribute("role", "alert");
+    feedbackP.hidden = true;
+
+    function setMessage(kind, text) {
+      feedbackP.className = "auth-message " + (kind === "error" ? "is-error" : "is-success");
+      feedbackP.textContent = text;
+      feedbackP.hidden = false;
+    }
+
+    if (!lic.isAdFree) {
+      var form = document.createElement("form");
+      form.className = "adfree-form";
+      form.noValidate = true;
+
+      var uidField = document.createElement("div");
+      uidField.className = "adfree-field";
+
+      var uidLabel = document.createElement("label");
+      uidLabel.className = "adfree-label";
+      uidLabel.htmlFor = "adfree-uid-input";
+      uidLabel.textContent = t("adFreeUidLabel");
+
+      var uidInput = document.createElement("input");
+      uidInput.id = "adfree-uid-input";
+      uidInput.className = "adfree-input";
+      uidInput.type = "text";
+      uidInput.maxLength = 160;
+      uidInput.autocomplete = "off";
+      uidInput.spellcheck = false;
+      uidInput.setAttribute("autocapitalize", "off");
+      uidInput.placeholder = t("adFreeUidPlaceholder");
+      if (lic.uid) uidInput.value = lic.uid;
+
+      var uidHint = document.createElement("span");
+      uidHint.className = "adfree-hint";
+      uidHint.textContent = t("adFreeHowTo");
+
+      uidField.appendChild(uidLabel);
+      uidField.appendChild(uidInput);
+      uidField.appendChild(uidHint);
+
+      var verifyBtn = document.createElement("button");
+      verifyBtn.type = "submit";
+      verifyBtn.className = "btn btn-primary";
+      verifyBtn.id = "adfree-verify-btn";
+      verifyBtn.textContent = t("adFreeSubmit");
+
+      form.appendChild(uidField);
+      form.appendChild(feedbackP);
+      form.appendChild(verifyBtn);
+
+      var errorKeys = {
+        empty: "adFreeErrEmpty",
+        format: "adFreeErrFormat",
+        "not-pro": "adFreeErrNotPro",
+        "rate-limit": "adFreeErrRateLimit",
+        storage: "adFreeErrStorage",
+        network: "adFreeErrNetwork"
+      };
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!licenseApi) {
+          setMessage("error", t("adFreeErrNetwork"));
+          return;
+        }
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = t("adFreeChecking");
+        licenseApi.applyUid(uidInput.value).then(function (res) {
+          verifyBtn.disabled = false;
+          verifyBtn.textContent = t("adFreeSubmit");
+          if (!res.ok) {
+            setMessage("error", t(errorKeys[res.reason] || "adFreeErrNetwork"));
+            return;
+          }
+          if (activeModalName === "adfree") {
+            var afterMsg = body.querySelector(".auth-message");
+            var successText = t("adFreeSuccess", { plan: res.status.plan.toUpperCase() });
+            if (afterMsg) {
+              afterMsg.className = "auth-message is-success";
+              afterMsg.textContent = successText;
+              afterMsg.hidden = false;
+            } else {
+              body.appendChild(feedbackP);
+              setMessage("success", successText);
+            }
+          }
+        });
+      });
+
+      body.appendChild(form);
+    } else {
+      body.appendChild(feedbackP);
+    }
+  }
+
+  function openModal(name, openerEl) {
+    var overlay = getModalOverlay(name);
+    if (!overlay) return;
+
+    closeSearchDropdown();
+    if (drawerOpen) {
+      closeDrawer(false, { suppressPendingAd: true });
+    }
+
+    var inheritedOpener = null;
+    if (activeModalName && activeModalName !== name) {
+      var prevName = activeModalName;
+      var prevOverlay = getModalOverlay(prevName);
+      if (prevOverlay) {
+        if (openerEl && prevOverlay.contains(openerEl) && modalOpenerEl) {
+          inheritedOpener = modalOpenerEl;
+        }
+        prevOverlay.hidden = true;
+      }
+      if (prevName === "ad") {
+        var wasPreview = currentAdIsPreview;
+        currentAdIsPreview = false;
+        var api = getLicenseApi();
+        if (!wasPreview && api) {
+          api.recordAdDismissed();
+        }
+      }
+    }
+
+    activeModalName = name;
+    modalOpenerEl = inheritedOpener || openerEl || document.activeElement;
+
+    renderAdPopupTranslations();
+    if (name === "adfree") {
+      renderAdFreeDialog();
+      var licenseApi = getLicenseApi();
+      if (licenseApi) licenseApi.reverify(false);
+    }
+
+    overlay.hidden = false;
+    document.body.classList.add("modal-open");
+    var shell = document.querySelector(".app-shell");
+    if (shell) {
+      shell.setAttribute("inert", "");
+      shell.setAttribute("aria-hidden", "true");
+    }
+
+    var focusTarget = overlay.querySelector(".modal-title") || overlay.querySelector(".modal-close");
+    if (focusTarget && typeof focusTarget.focus === "function") {
+      focusTarget.focus();
+    }
+  }
+
+  function closeModal(options) {
+    var opts = options || {};
+    var restoreFocus = opts.restoreFocus !== false;
+    if (!activeModalName) return;
+
+    var closingName = activeModalName;
+    var overlay = getModalOverlay(closingName);
+    if (overlay) overlay.hidden = true;
+
+    var opener = modalOpenerEl;
+    activeModalName = null;
+    modalOpenerEl = null;
+
+    document.body.classList.remove("modal-open");
+    var shell = document.querySelector(".app-shell");
+    if (shell) {
+      shell.removeAttribute("inert");
+      shell.removeAttribute("aria-hidden");
+    }
+
+    if (closingName === "ad") {
+      var wasPreview = currentAdIsPreview;
+      currentAdIsPreview = false;
+      var api = getLicenseApi();
+      if (!wasPreview && api) {
+        api.recordAdDismissed();
+      }
+    }
+
+    if (restoreFocus && opener && document.contains(opener) && opener.offsetParent !== null && typeof opener.focus === "function") {
+      opener.focus();
+    }
+
+    if (closingName !== "ad" && pendingAdPopup && !opts.suppressPendingAd) {
+      pendingAdPopup = false;
+      if (!getLicenseStatus().isAdFree) {
+        showAdPopupDialog({ preview: false });
+      }
+    }
+  }
+
+  // options.preview: settings preview (doesn't count as shown)
+  // options.manual: opened from the header ad button (counts as shown; opens over other modals)
+  function showAdPopupDialog(options) {
+    var preview = Boolean(options && options.preview);
+    var manual = Boolean(options && options.manual);
+    if (!preview && !manual && getLicenseStatus().isAdFree) return;
+
+    if (activeModalName && activeModalName !== "ad") {
+      if (preview || manual) {
+        closeModal({ restoreFocus: false, suppressPendingAd: true });
+      } else {
+        pendingAdPopup = true;
+        return;
+      }
+    }
+    if (drawerOpen) {
+      if (preview || manual) {
+        closeDrawer(false, { suppressPendingAd: true });
+      } else {
+        pendingAdPopup = true;
+        return;
+      }
+    }
+    if (activeModalName === "ad") return;
+
+    currentAdIsPreview = preview;
+    renderAdPopupTranslations();
+    openModal("ad", (options && options.openerEl) || document.activeElement);
+
+    var api = getLicenseApi();
+    if (!preview && api && typeof api.recordAdShown === "function") {
+      api.recordAdShown();
+    }
   }
 
   // Global Search Autocomplete
@@ -3113,8 +3558,77 @@
       }
     });
 
-    // Global Keyboard Shortcuts & Drawer Focus Trap
+    // HisatorNotebook Ad Popup & Ad-free Modal Controls
+    document.querySelectorAll("[data-open-ad]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        showAdPopupDialog({ manual: true, openerEl: btn });
+      });
+    });
+
+    document.querySelectorAll("[data-open-license]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openModal("adfree", btn);
+      });
+    });
+
+    var adPopupLicenseBtn = document.getElementById("ad-popup-license-btn");
+    if (adPopupLicenseBtn) {
+      adPopupLicenseBtn.addEventListener("click", function () {
+        closeModal({ restoreFocus: false, suppressPendingAd: true });
+        openModal("adfree", document.getElementById("sidebar-adfree-btn"));
+      });
+    }
+
+    ["ad", "adfree"].forEach(function (modalKey) {
+      var overlay = getModalOverlay(modalKey);
+      if (!overlay) return;
+      var pressStartedOnOverlay = false;
+      overlay.addEventListener("pointerdown", function (ev) {
+        pressStartedOnOverlay = ev.target === overlay;
+      });
+      overlay.addEventListener("click", function (ev) {
+        var startedOnOverlay = pressStartedOnOverlay;
+        pressStartedOnOverlay = false;
+        if (ev.target === overlay && startedOnOverlay) {
+          closeModal({ restoreFocus: true });
+        }
+      });
+      overlay.querySelectorAll("[data-dialog-close]").forEach(function (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          closeModal({ restoreFocus: true });
+        });
+      });
+    });
+
+    // Global Keyboard Shortcuts, Modal & Drawer Focus Trap
     document.addEventListener("keydown", function (ev) {
+      // Active modal: handle Escape and Tab trap, block background shortcuts
+      if (activeModalName) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeModal({ restoreFocus: true });
+          return;
+        }
+        if (ev.key === "Tab") {
+          var activeOverlay = getModalOverlay(activeModalName);
+          if (activeOverlay) {
+            var modalFocusables = getFocusableIn(activeOverlay);
+            if (modalFocusables.length) {
+              var mFirst = modalFocusables[0];
+              var mLast = modalFocusables[modalFocusables.length - 1];
+              if (ev.shiftKey && (document.activeElement === mFirst || !activeOverlay.contains(document.activeElement))) {
+                ev.preventDefault();
+                mLast.focus();
+              } else if (!ev.shiftKey && (document.activeElement === mLast || !activeOverlay.contains(document.activeElement))) {
+                ev.preventDefault();
+                mFirst.focus();
+              }
+            }
+          }
+        }
+        return;
+      }
+
       // Ctrl+K / Cmd+K -> focus global search
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
         ev.preventDefault();
@@ -3205,6 +3719,17 @@
     loadExamLayout();
     bindGlobalEvents();
     renderCurrentRoute();
+
+    var licenseApi = getLicenseApi();
+    if (licenseApi) {
+      licenseApi.setAdTriggerHandler(function (opts) {
+        showAdPopupDialog(opts);
+      });
+      licenseApi.onChange(function () {
+        applyLicenseUi();
+      });
+    }
+    applyLicenseUi();
   }
 
   window.ITApp = {

@@ -53,6 +53,7 @@
   <script defer src="visuals.js"></script>
   <script defer src="diagrams.js"></script>
   <script defer src="exam-group-drag.js"></script>
+  <script defer src="license.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -91,6 +92,14 @@
           </div>
         </div>
       </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-adfree-btn" id="sidebar-adfree-btn" data-open-license>
+          <span class="ui-icon ui-icon-sm" data-icon="security" aria-hidden="true"></span>
+          <span class="sidebar-adfree-label" id="sidebar-adfree-label">広告非表示</span>
+          <span class="sidebar-adfree-pill" id="sidebar-adfree-pill" hidden></span>
+        </button>
+      </div>
     </aside>
 
     <div class="app-body" id="app-body">
@@ -133,12 +142,77 @@
             <span class="ui-icon lang-picker-chevron" data-icon="chevron-down" aria-hidden="true"></span>
             <select class="lang-picker-select" id="lang-select" aria-label="表示言語"></select>
           </label>
+
+          <button
+            type="button"
+            class="ad-header-btn"
+            id="header-ad-btn"
+            data-open-ad
+            aria-label="広告：HisatorNotebook のご紹介を見る"
+            title="広告：HisatorNotebook のご紹介を見る"
+          >
+            <img class="ad-header-logo" src="./ad/hisator-logo.webp" width="22" height="22" alt="" decoding="async">
+            <span class="ad-header-name">HisatorNotebook</span>
+            <span class="ad-header-tag" id="header-ad-tag">広告</span>
+          </button>
         </div>
       </header>
 
       <main class="main-content" id="main-content" tabindex="-1">
         <div class="app-loading" id="app-loading">読み込み中...</div>
       </main>
+    </div>
+  </div>
+
+  <!-- Dialog: 広告非表示（HisatorNotebook Pro / Max 利用者 ID） -->
+  <div class="modal-overlay" id="dialog-adfree" role="dialog" aria-modal="true" aria-labelledby="dialog-adfree-title" hidden>
+    <div class="modal-panel adfree-modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="dialog-adfree-title" tabindex="-1">広告非表示</h2>
+        <button type="button" class="modal-close" data-dialog-close aria-label="閉じる">
+          <span class="ui-icon" data-icon="close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="adfree-dialog-body"></div>
+    </div>
+  </div>
+
+  <!-- Dialog: 30分に1回、画面中央に表示する広告 -->
+  <div class="modal-overlay ad-overlay" id="dialog-ad-popup" role="dialog" aria-modal="true" aria-labelledby="dialog-ad-title" hidden>
+    <div class="modal-panel ad-modal-panel">
+      <div class="ad-hero">
+        <div class="ad-hero-top">
+          <span class="ad-label" id="ad-popup-label">広告 · 30分に1回表示</span>
+          <button type="button" class="modal-close ad-close" data-dialog-close aria-label="閉じる">
+            <span class="ui-icon" data-icon="close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ad-hero-brand">
+          <img class="ad-hero-logo" src="./ad/hisator-logo.webp" width="64" height="64" alt="HisatorNotebook" decoding="async">
+          <div>
+            <span class="ad-promo-eyebrow" id="ad-popup-eyebrow">SPONSORED</span>
+            <p class="ad-hero-name">HisatorNotebook</p>
+          </div>
+        </div>
+        <h2 class="modal-title ad-promo-title" id="dialog-ad-title" tabindex="-1">知識を整理する&#8203;オールインワンAIワークスペース</h2>
+      </div>
+      <div class="modal-body ad-body">
+        <p class="ad-promo-desc" id="ad-popup-desc"></p>
+        <ul class="ad-features">
+          <li id="ad-feature-1">マインドマップ</li>
+          <li id="ad-feature-2">ノート・PDF編集</li>
+          <li id="ad-feature-3">動画メモ</li>
+          <li id="ad-feature-4">AI連携</li>
+        </ul>
+        <div class="ad-promo-actions">
+          <a class="btn btn-primary ad-btn-primary" id="ad-popup-visit-link" href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook を詳しく見る ↗</a>
+          <button type="button" class="btn ad-btn-secondary" id="ad-popup-license-btn">HisatorNotebook Pro / Max で広告を非表示</button>
+        </div>
+        <p class="ad-promo-note" id="ad-popup-note"></p>
+        <div class="ad-popup-footer">
+          <button type="button" class="btn btn-sm" id="ad-popup-dismiss-btn" data-dialog-close>閉じる（次は30分後）</button>
+        </div>
+      </div>
     </div>
   </div>
 
