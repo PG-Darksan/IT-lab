@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>IT図鑑 — 技術用語・資格試験・学習アプリ</title>
-  <meta name="description" content="全2,295語のIT技術用語、67資格・試験別の用語一覧、図解、実装例、選択式・文章題の学習機能を備えたオフライン対応のIT図鑑Webアプリ。">
+  <meta name="description" content="全2,295語のIT図鑑、全67資格・試験別の用語一覧、図解、実装例、全資格対応の実践シナリオ文章題を備えたオフライン対応学習Webアプリ。">
   <link rel="stylesheet" href="styles.css">
   <script defer src="catalog-foundations.js"></script>
   <script defer src="catalog-infrastructure.js"></script>
@@ -36,6 +36,13 @@
   <script defer src="code-examples-specialties.js"></script>
   <script defer src="code-examples-security.js"></script>
   <script defer src="study-scenarios.js"></script>
+  <script defer src="study-scenarios-salesforce.js"></script>
+  <script defer src="study-scenarios-ipa.js"></script>
+  <script defer src="study-scenarios-dev.js"></script>
+  <script defer src="study-scenarios-business.js"></script>
+  <script defer src="study-scenarios-linux.js"></script>
+  <script defer src="study-scenarios-ai.js"></script>
+  <script defer src="study-scenarios-cloud-infra.js"></script>
   <script defer src="locale-data.js"></script>
   <script defer src="locale-terms-en.js"></script>
   <script defer src="locale-ui-zh-CN.js"></script>
@@ -77,20 +84,7 @@
 
       <nav class="sidebar-nav" id="sidebar-nav" aria-label="サイトメニュー">
         <ul class="nav-list nav-primary" id="nav-primary"></ul>
-
-        <div class="nav-section-label" id="nav-categories-label">主要分野</div>
-        <ul class="nav-list nav-categories" id="nav-categories"></ul>
-
-        <div class="nav-other-section">
-          <button type="button" class="nav-other-toggle" id="nav-other-toggle" aria-expanded="false" aria-controls="nav-other-panel">
-            <span id="nav-other-label">その他</span>
-            <span class="ui-icon nav-chevron" data-icon="chevron-down" aria-hidden="true"></span>
-          </button>
-          <div class="nav-other-panel" id="nav-other-panel" hidden>
-            <ul class="nav-list nav-secondary" id="nav-secondary"></ul>
-            <p class="storage-notice" id="storage-notice"></p>
-          </div>
-        </div>
+        <p class="storage-notice is-warning" id="storage-warning" hidden></p>
       </nav>
 
       <div class="sidebar-footer">
