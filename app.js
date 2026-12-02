@@ -769,13 +769,14 @@
     document.getElementById("menu-toggle").setAttribute("aria-label", t("menuOpen"));
     document.getElementById("sidebar-close").setAttribute("aria-label", t("menuClose"));
 
-    var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
-    var shortcutText = isMac ? "⌘K" : "Ctrl+K";
-    var kbdText = isMac ? "⌘ K" : "Ctrl K";
     var searchInput = document.getElementById("global-search-input");
-    searchInput.placeholder = t("searchPlaceholder", { shortcut: shortcutText });
+    searchInput.placeholder = t("searchPlaceholder");
     searchInput.setAttribute("aria-label", t("searchAriaLabel"));
-    document.getElementById("search-kbd").textContent = kbdText;
+    var searchClearBtn = document.getElementById("global-search-clear");
+    if (searchClearBtn) {
+      searchClearBtn.setAttribute("aria-label", t("searchClear"));
+      searchClearBtn.title = t("searchClear");
+    }
 
     var langInfo = window.ITLanguage.getLanguageInfo();
     var langSelect = document.getElementById("lang-select");
@@ -1746,7 +1747,7 @@
         "</div>" +
       "</div>" +
       '<div class="toolbar">' +
-        '<input type="search" id="exam-search-input" class="field-input toolbar-search" maxlength="120" value="' +
+        '<input type="search" id="exam-search-input" class="field-input toolbar-search" maxlength="120" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" value="' +
           escapeHtml(q) + '" placeholder="' + escapeHtml(t("examsSearchPlaceholder")) + '" aria-label="' +
           escapeHtml(t("examsSearchPlaceholder")) + '">' +
         '<select id="exam-group-select" class="field-select toolbar-select" aria-label="' +
@@ -1773,9 +1774,17 @@
       hiddenBoxHtml;
 
     // Bind events
+    var examSignal = resetViewAbort();
     var searchEl = document.getElementById("exam-search-input");
     var selectEl = document.getElementById("exam-group-select");
     var debounceTimer = null;
+    var isComposing = false;
+
+    if (examSignal) {
+      examSignal.addEventListener("abort", function () {
+        clearTimeout(debounceTimer);
+      });
+    }
 
     function pushExamFilters() {
       var nextHash = buildHash("exams", {
@@ -1788,9 +1797,10 @@
       renderExamsView(container, new URLSearchParams(nextHash.split("?")[1] || ""));
     }
 
-    searchEl.addEventListener("input", function () {
+    function scheduleExamSearch(delay) {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(function () {
+        if (isComposing) return;
         var cursorPos = searchEl.selectionStart;
         pushExamFilters();
         var newSearch = document.getElementById("exam-search-input");
@@ -1798,7 +1808,20 @@
           newSearch.focus();
           try { newSearch.setSelectionRange(cursorPos, cursorPos); } catch (_e) {}
         }
-      }, 150);
+      }, delay);
+    }
+
+    searchEl.addEventListener("compositionstart", function () {
+      isComposing = true;
+      clearTimeout(debounceTimer);
+    });
+    searchEl.addEventListener("compositionend", function () {
+      isComposing = false;
+      scheduleExamSearch(0);
+    });
+    searchEl.addEventListener("input", function (ev) {
+      if (isComposing || ev.isComposing) return;
+      scheduleExamSearch(150);
     });
 
     selectEl.addEventListener("change", pushExamFilters);
@@ -1852,7 +1875,6 @@
       renderExamsView(container, params);
     });
 
-    var examSignal = resetViewAbort();
     container.addEventListener("click", function onExamsClick(ev) {
       var toggleBtn = ev.target.closest("[data-toggle-group]");
       if (toggleBtn) {
@@ -2095,7 +2117,7 @@
       filterBarHtml =
         '<div class="toolbar catalog-toolbar' + (catalogFiltersOpen ? " is-expanded" : "") + '" id="cat-toolbar">' +
           '<div class="toolbar-main">' +
-            '<input type="search" id="cat-search" class="field-input toolbar-search" maxlength="120" value="' +
+            '<input type="search" id="cat-search" class="field-input toolbar-search" maxlength="120" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" value="' +
               escapeHtml(q) + '" placeholder="' + escapeHtml(t("filterKeywordPlaceholder")) + '" aria-label="' +
               escapeHtml(t("filterKeywordPlaceholder")) + '">' +
             '<button type="button" class="btn toolbar-filter-toggle" id="cat-filter-toggle" aria-controls="cat-filter-panel" aria-expanded="' +
@@ -2251,6 +2273,8 @@
               : '<a class="btn btn-soft" href="#catalog">' + escapeHtml(t("goCatalog")) + "</a>") +
           "</div>");
 
+    var listSignal = resetViewAbort();
+
     // Bind catalog filter controls
     if (mode === "catalog") {
       var catSearch = document.getElementById("cat-search");
@@ -2261,33 +2285,62 @@
       var catReset = document.getElementById("cat-reset");
       var emptyReset = document.getElementById("empty-reset-btn");
       var searchDebounce = null;
+      var isComposing = false;
 
-      function applyCatalogFilters() {
-        navigate(buildHash("catalog", {
+      if (listSignal) {
+        listSignal.addEventListener("abort", function () {
+          clearTimeout(searchDebounce);
+        });
+      }
+
+      function applyCatalogFilters(replaceHistory) {
+        var nextHash = buildHash("catalog", {
           q: sanitizeQueryParam(catSearch.value),
           category: catScope.value,
           level: catLevel.value,
           diagram: catDiagram.checked ? "1" : "",
           code: catCode.checked ? "1" : ""
-        }));
+        });
+        if (replaceHistory === true) {
+          if (window.location.hash !== nextHash) {
+            history.replaceState(null, "", nextHash);
+          }
+          renderTermListView(container, mode, new URLSearchParams(nextHash.split("?")[1] || ""));
+        } else {
+          navigate(nextHash);
+        }
       }
 
-      catSearch.addEventListener("input", function () {
+      function scheduleCatalogSearch(delay) {
         clearTimeout(searchDebounce);
         searchDebounce = setTimeout(function () {
+          if (isComposing) return;
           var pos = catSearch.selectionStart;
-          applyCatalogFilters();
+          applyCatalogFilters(true);
           var el = document.getElementById("cat-search");
           if (el) {
             el.focus();
             try { el.setSelectionRange(pos, pos); } catch (_e) {}
           }
-        }, 200);
+        }, delay);
+      }
+
+      catSearch.addEventListener("compositionstart", function () {
+        isComposing = true;
+        clearTimeout(searchDebounce);
       });
-      catScope.addEventListener("change", applyCatalogFilters);
-      catLevel.addEventListener("change", applyCatalogFilters);
-      catDiagram.addEventListener("change", applyCatalogFilters);
-      catCode.addEventListener("change", applyCatalogFilters);
+      catSearch.addEventListener("compositionend", function () {
+        isComposing = false;
+        scheduleCatalogSearch(0);
+      });
+      catSearch.addEventListener("input", function (ev) {
+        if (isComposing || ev.isComposing) return;
+        scheduleCatalogSearch(200);
+      });
+      catScope.addEventListener("change", function () { applyCatalogFilters(false); });
+      catLevel.addEventListener("change", function () { applyCatalogFilters(false); });
+      catDiagram.addEventListener("change", function () { applyCatalogFilters(false); });
+      catCode.addEventListener("change", function () { applyCatalogFilters(false); });
       var filterToggle = document.getElementById("cat-filter-toggle");
       if (filterToggle) {
         filterToggle.addEventListener("click", function () {
@@ -2329,7 +2382,6 @@
       });
     }
 
-    var listSignal = resetViewAbort();
     container.addEventListener("change", function (ev) {
       var box = ev.target.closest("[data-select-term]");
       if (!box) return;
@@ -3812,7 +3864,7 @@
   }
 
   // Main Route Dispatcher
-  function renderCurrentRoute() {
+  function renderCurrentRoute(options) {
     resetViewAbort();
     closeDrawer(false);
     closeSearchDropdown();
@@ -3839,6 +3891,10 @@
     } else {
       renderNotFoundView(main, false);
     }
+
+    if (options && options.scrollTop) {
+      window.scrollTo(0, 0);
+    }
   }
 
   // Global Event Bindings
@@ -3864,19 +3920,39 @@
     // Global Search
     var searchForm = document.getElementById("global-search-form");
     var searchInput = document.getElementById("global-search-input");
+    var searchClearBtn = document.getElementById("global-search-clear");
     var searchResults = document.getElementById("global-search-results");
 
+    function syncSearchClearBtn() {
+      if (searchClearBtn) {
+        searchClearBtn.hidden = !searchInput.value;
+      }
+    }
+    syncSearchClearBtn();
+
+    if (searchClearBtn) {
+      searchClearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        syncSearchClearBtn();
+        closeSearchDropdown();
+        searchInput.focus();
+      });
+    }
+
     searchInput.addEventListener("input", function () {
+      syncSearchClearBtn();
       updateSearchDropdown(searchInput.value);
     });
 
     searchInput.addEventListener("focus", function () {
+      syncSearchClearBtn();
       if (searchInput.value.trim()) {
         updateSearchDropdown(searchInput.value);
       }
     });
 
     searchInput.addEventListener("keydown", function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === "ArrowDown") {
         if (searchDropdownState.open) {
           ev.preventDefault();
@@ -3891,6 +3967,10 @@
         if (searchDropdownState.open) {
           ev.preventDefault();
           closeSearchDropdown();
+        } else if (searchInput.value) {
+          ev.preventDefault();
+          searchInput.value = "";
+          syncSearchClearBtn();
         }
       }
     });
@@ -3911,12 +3991,18 @@
     });
 
     searchResults.addEventListener("mousedown", function (ev) {
-      ev.preventDefault();
+      if (ev.target.closest(".search-option")) {
+        ev.preventDefault();
+      }
+    });
+
+    searchResults.addEventListener("click", function (ev) {
       var opt = ev.target.closest(".search-option");
       if (!opt) return;
       if (opt.dataset.searchAll) {
         var q = sanitizeQueryParam(searchInput.value);
         closeSearchDropdown();
+        searchInput.blur();
         navigate(buildHash("catalog", { q: q }));
         return;
       }
@@ -3924,6 +4010,7 @@
       var term = searchDropdownState.items[idx];
       if (term) {
         closeSearchDropdown();
+        searchInput.blur();
         navigate(buildHash("term", { id: term.id }));
       }
     });
@@ -4002,15 +4089,6 @@
             }
           }
         }
-        return;
-      }
-
-      // Ctrl+K / Cmd+K -> focus global search
-      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
-        ev.preventDefault();
-        closeDrawer(false);
-        searchInput.focus();
-        searchInput.select();
         return;
       }
 
@@ -4102,7 +4180,9 @@
       }
     });
 
-    window.addEventListener("hashchange", renderCurrentRoute);
+    window.addEventListener("hashchange", function () {
+      renderCurrentRoute({ scrollTop: true });
+    });
   }
 
   function bootstrap() {

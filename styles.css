@@ -413,13 +413,18 @@ select {
 .global-search-input {
   width: 100%;
   height: 36px;
-  padding: 0 64px 0 36px;
+  padding: 0 34px 0 36px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   font-size: 0.875rem;
   color: var(--text);
   transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.global-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .global-search-input:focus {
@@ -429,18 +434,26 @@ select {
   outline: none;
 }
 
-.search-kbd {
+.search-clear-btn {
   position: absolute;
-  right: 8px;
-  padding: 2px 6px;
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  pointer-events: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.search-clear-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .search-dropdown {
@@ -476,18 +489,21 @@ select {
 
 .search-option-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
 .search-option-name {
+  min-width: 0;
   font-weight: 600;
   font-size: 0.88rem;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .search-option-cat {
+  flex-shrink: 0;
   font-size: 0.72rem;
   color: var(--text-muted);
   white-space: nowrap;
@@ -2765,12 +2781,20 @@ body.is-study-focus .main-content {
     gap: 6px;
   }
 
-  .search-kbd {
-    display: none;
+  .global-search {
+    position: static;
+  }
+
+  .search-dropdown {
+    top: calc(100% + 4px);
+    left: 8px;
+    right: 8px;
+    max-height: min(440px, calc(100vh - var(--topbar) - 24px));
+    max-height: min(440px, calc(100dvh - var(--topbar) - 24px));
   }
 
   .global-search-input {
-    padding-right: 10px;
+    padding-right: 32px;
     font-size: 0.82rem;
   }
 
@@ -3192,8 +3216,14 @@ body.is-study-focus .main-content {
   .global-search-input {
     height: 32px;
     padding-left: 30px;
-    padding-right: 6px;
+    padding-right: 30px;
     font-size: 0.78rem;
+  }
+
+  .search-clear-btn {
+    right: 3px;
+    width: 26px;
+    height: 26px;
   }
 
   .search-icon {
