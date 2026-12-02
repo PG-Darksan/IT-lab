@@ -2,9 +2,9 @@
 
 IT技術用語の図鑑、資格・試験別の用語一覧、図解・実装例、選択式・文章題の学習機能を備えた、ビルド不要・オフライン動作対応の静的Webアプリケーションです。
 
-## 公開ページ（GitHub Pages）
+## 公開ページ
 
-- https://pg-darksan.github.io/IT-lab/
+- https://it-lab.hisator-notebook.com/
 
 ## 主な機能
 
