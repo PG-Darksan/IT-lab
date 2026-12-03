@@ -157,6 +157,8 @@
   var activeStudyCard = null; // transient study card state (not persisted)
   var studyExpandedDetail = false;
   var studyResetConfirmOpen = false;
+  var studyTtsSettingsOpen = false;
+  var lastAutoReadCardKey = "";
   var catalogFiltersOpen = false;
   var examsPageState = { q: "", group: "" };
   var lastTermContext = null; // keeps list context for prev/next & breadcrumbs
@@ -1202,6 +1204,7 @@
     var overlay = getModalOverlay(name);
     if (!overlay) return;
 
+    stopStudySpeech();
     closeSearchDropdown();
     if (drawerOpen) {
       closeDrawer(false, { suppressPendingAd: true });
@@ -2990,18 +2993,29 @@
     return out;
   }
 
+  function resolveTermContentLang(content) {
+    if (!content) return "ja";
+    if (content.source === "bundled-en") return "en";
+    if (content.source === "browser-translated") return lang();
+    return "ja";
+  }
+
   function buildTermQuestionChoices(question, scope) {
     var target = question.term;
     var isMeaning = question.kind === "meaning";
-    var getDisplay = function (tm) {
+    var getDisplayInfo = function (tm) {
       var c = window.ITLanguage.getTermContent(tm);
-      return isMeaning ? c.definition : c.name;
+      return {
+        text: isMeaning ? c.definition : c.name,
+        source: c.source,
+        lang: resolveTermContentLang(c)
+      };
     };
 
-    var correctText = getDisplay(target);
+    var targetInfo = getDisplayInfo(target);
     var usedTexts = Object.create(null);
-    usedTexts[correctText] = true;
-    var chosen = [{ text: correctText, isCorrect: true, origIndex: 0 }];
+    usedTexts[targetInfo.text] = true;
+    var chosen = [{ text: targetInfo.text, lang: targetInfo.lang, isCorrect: true, origIndex: 0 }];
 
     // Priority pools per Section 5
     var pools = [];
@@ -3014,8 +3028,7 @@
 
     // In non-Japanese UIs only some terms have bundled translations. Prefer distractors shown in the
     // same source language as the correct answer so the answer does not stand out by its language.
-    var sourceOf = function (tm) { return window.ITLanguage.getTermContent(tm).source; };
-    var targetSource = lang() === "ja" ? "" : sourceOf(target);
+    var targetSource = lang() === "ja" ? "" : targetInfo.source;
     var passes = targetSource ? [true, false] : [false];
 
     for (var pass = 0; pass < passes.length && chosen.length < 4; pass++) {
@@ -3025,11 +3038,11 @@
         for (var c = 0; c < candidates.length && chosen.length < 4; c++) {
           var cand = candidates[c];
           if (cand.id === target.id || studyState.hidden.has(cand.id)) continue;
-          if (sameSourceOnly && sourceOf(cand) !== targetSource) continue;
-          var text = getDisplay(cand);
-          if (!text || usedTexts[text]) continue;
-          usedTexts[text] = true;
-          chosen.push({ text: text, isCorrect: false, origIndex: chosen.length });
+          var info = getDisplayInfo(cand);
+          if (sameSourceOnly && info.source !== targetSource) continue;
+          if (!info.text || usedTexts[info.text]) continue;
+          usedTexts[info.text] = true;
+          chosen.push({ text: info.text, lang: info.lang, isCorrect: false, origIndex: chosen.length });
         }
       }
     }
@@ -3041,11 +3054,345 @@
     var indexed = scenario.choices.map(function (text, idx) {
       return {
         text: text,
+        lang: "ja",
         origIndex: idx,
         isCorrect: idx === scenario.correct
       };
     });
     return shuffleArray(indexed);
+  }
+
+  // Study Speech (Text-to-Speech) Helpers
+  function getSpeechApi() {
+    return window.ITSpeech || null;
+  }
+
+  function stopStudySpeech() {
+    var api = getSpeechApi();
+    if (api) api.stop();
+  }
+
+  function getStudyContentLang(card) {
+    if (!card || !card.question) return lang();
+    if (card.question.kind === "scenario") return "ja";
+    var content = card.question.term ? window.ITLanguage.getTermContent(card.question.term) : null;
+    return resolveTermContentLang(content);
+  }
+
+  function buildQuestionSpeechSegments(card) {
+    var api = getSpeechApi();
+    if (!api || !card || !card.question) return [];
+    var prefs = api.getPrefs();
+    var q = card.question;
+    var isScenario = q.kind === "scenario";
+    var uiLang = lang();
+    var contentLang = getStudyContentLang(card);
+    var termContent = q.term ? window.ITLanguage.getTermContent(q.term) : null;
+    var segments = [];
+
+    if (q.kind === "meaning") {
+      segments.push({ text: t("studyTypeMeaning"), lang: uiLang, target: "question" });
+      if (termContent && termContent.name) {
+        segments.push({ text: termContent.name, lang: contentLang, target: "question" });
+      }
+    } else if (q.kind === "identification") {
+      segments.push({ text: t("studyTypeIdentification"), lang: uiLang, target: "question" });
+      if (termContent && termContent.definition) {
+        segments.push({ text: termContent.definition, lang: contentLang, target: "question" });
+      }
+    } else if (isScenario && q.scenario && q.scenario.prompt) {
+      segments.push({ text: q.scenario.prompt, lang: "ja", target: "question" });
+    }
+
+    if (prefs.readChoices && Array.isArray(card.choices)) {
+      for (var i = 0; i < card.choices.length; i++) {
+        var ch = card.choices[i];
+        var chLang = isScenario ? "ja" : (ch.lang || contentLang);
+        var prefix = api.getChoicePrefix(chLang, i + 1);
+        segments.push({
+          text: prefix + ch.text,
+          lang: chLang,
+          target: "choice-" + i
+        });
+      }
+    }
+    return segments;
+  }
+
+  function buildFeedbackSpeechSegments(card) {
+    if (!card || !card.answered || !card.question) return [];
+    var q = card.question;
+    var isScenario = q.kind === "scenario";
+    var uiLang = lang();
+    var contentLang = getStudyContentLang(card);
+    var termContent = q.term ? window.ITLanguage.getTermContent(q.term) : null;
+    var segments = [];
+
+    var fbTitle = card.wasCorrect
+      ? t("studyCorrect")
+      : (card.skipped ? t("studySkipped") : t("studyIncorrect"));
+    segments.push({ text: fbTitle, lang: uiLang, target: "feedback" });
+
+    if (!card.wasCorrect) {
+      var correctChoice = card.choices.find(function (c) { return c.isCorrect; });
+      if (correctChoice) {
+        var ansLang = isScenario ? "ja" : (correctChoice.lang || contentLang);
+        if (uiLang === ansLang) {
+          segments.push({
+            text: t("studyCorrectAnswerLabel") + correctChoice.text,
+            lang: ansLang,
+            target: "feedback"
+          });
+        } else {
+          segments.push({ text: t("studyCorrectAnswerLabel"), lang: uiLang, target: "feedback" });
+          segments.push({ text: correctChoice.text, lang: ansLang, target: "feedback" });
+        }
+      }
+    }
+
+    var explanationText = isScenario
+      ? (q.scenario ? q.scenario.explanation : "")
+      : (termContent ? termContent.mechanism : "");
+    if (explanationText) {
+      segments.push({ text: explanationText, lang: contentLang, target: "feedback" });
+    }
+    return segments;
+  }
+
+  function speakStudyQuestion(card, opts) {
+    var api = getSpeechApi();
+    opts = opts || {};
+    if (!api || !api.isSupported()) {
+      if (!opts.isAuto) showToast(t("studyTtsUnsupported"));
+      return false;
+    }
+    if (!card) return false;
+    var segments = buildQuestionSpeechSegments(card);
+    if (!segments.length) return false;
+    return api.speakSegments(segments, {
+      kind: "question",
+      cardKey: card.key,
+      silentError: Boolean(opts.isAuto),
+      onError: function () { showToast(t("studyTtsError")); }
+    });
+  }
+
+  function speakStudyFeedback(card, opts) {
+    var api = getSpeechApi();
+    opts = opts || {};
+    if (!api || !api.isSupported()) {
+      if (!opts.isAuto) showToast(t("studyTtsUnsupported"));
+      return false;
+    }
+    if (!card || !card.answered) return false;
+    var segments = buildFeedbackSpeechSegments(card);
+    if (!segments.length) return false;
+    return api.speakSegments(segments, {
+      kind: "feedback",
+      cardKey: card.key,
+      silentError: Boolean(opts.isAuto),
+      onError: function () { showToast(t("studyTtsError")); }
+    });
+  }
+
+  function formatSpeechRate(rate) {
+    var num = Number(rate);
+    if (!isFinite(num)) return "1x";
+    return (Math.round(num * 100) / 100) + "x";
+  }
+
+  function buildVoiceOptionsHtml(voiceLang) {
+    var api = getSpeechApi();
+    if (!api || !api.isSupported()) return { html: "", count: 0 };
+    var list = api.getVoicesForLang(voiceLang);
+    var prefs = api.getPrefs();
+    var selectedUri = prefs.voices[api.normalizeLangKey(voiceLang)] || "";
+    var html = '<option value="">' + escapeHtml(t("studyTtsVoiceAuto")) + "</option>";
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var label = v.name + (v.lang ? " (" + v.lang + ")" : "");
+      html += '<option value="' + escapeHtml(v.voiceURI) + '"' +
+        (v.voiceURI === selectedUri ? " selected" : "") + ">" +
+        escapeHtml(label) + "</option>";
+    }
+    return { html: html, count: list.length };
+  }
+
+  function syncStudyTtsVoiceSelect() {
+    var api = getSpeechApi();
+    var row = document.getElementById("study-tts-voice-row");
+    var select = document.getElementById("study-tts-voice");
+    if (!api || !row || !select) return;
+    var voiceLang = select.dataset.voiceLang || getStudyContentLang(activeStudyCard);
+    var opts = buildVoiceOptionsHtml(voiceLang);
+    select.innerHTML = opts.html;
+    row.hidden = opts.count === 0;
+  }
+
+  function syncStudyTtsPrefsUi() {
+    var api = getSpeechApi();
+    if (!api || !api.isSupported()) return;
+    var prefs = api.getPrefs();
+
+    var chips = document.querySelectorAll("[data-tts-toggle]");
+    for (var i = 0; i < chips.length; i++) {
+      var key = chips[i].dataset.ttsToggle;
+      var on = Boolean(prefs[key]);
+      chips[i].classList.toggle("is-active", on);
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+
+    var rateBtns = document.querySelectorAll("[data-tts-rate]");
+    for (var r = 0; r < rateBtns.length; r++) {
+      var rv = Number(rateBtns[r].dataset.ttsRate);
+      var active = Math.abs(rv - prefs.rate) < 0.01;
+      rateBtns[r].classList.toggle("is-active", active);
+      rateBtns[r].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    var rateSelect = document.getElementById("study-tts-setup-rate");
+    if (rateSelect) {
+      rateSelect.value = String(prefs.rate);
+    }
+
+    var settingsBtn = document.getElementById("study-tts-settings-btn");
+    if (settingsBtn) {
+      settingsBtn.classList.toggle("has-auto", Boolean(prefs.autoRead));
+    }
+
+    syncStudyTtsVoiceSelect();
+  }
+
+  function syncStudyTtsUi() {
+    var api = getSpeechApi();
+    if (!api || !api.isSupported()) return;
+    var st = api.getState();
+    var cardKey = activeStudyCard ? activeStudyCard.key : "";
+    var isCurrentCard = Boolean(st.speaking && cardKey && st.cardKey === cardKey);
+    var isReadingQuestion = isCurrentCard && st.kind === "question";
+    var isReadingFeedback = isCurrentCard && st.kind === "feedback";
+
+    var qBtn = document.getElementById("study-tts-btn");
+    if (qBtn) {
+      qBtn.classList.toggle("is-speaking", isReadingQuestion);
+      qBtn.setAttribute("aria-pressed", isReadingQuestion ? "true" : "false");
+      var qAria = isReadingQuestion ? t("studyTtsStopAria") : t("studyTtsReadQuestionAria");
+      qBtn.setAttribute("aria-label", qAria);
+      qBtn.setAttribute("title", qAria + " (R)");
+      var qIcon = qBtn.querySelector(".ui-icon");
+      if (qIcon) qIcon.setAttribute("data-icon", isReadingQuestion ? "stop" : "volume");
+      var qLabel = qBtn.querySelector(".study-tts-btn-label");
+      if (qLabel) qLabel.textContent = isReadingQuestion ? t("studyTtsStop") : t("studyTtsRead");
+    }
+
+    var fbBtn = document.getElementById("study-tts-feedback-btn");
+    if (fbBtn) {
+      fbBtn.classList.toggle("is-speaking", isReadingFeedback);
+      fbBtn.setAttribute("aria-pressed", isReadingFeedback ? "true" : "false");
+      var fbAria = isReadingFeedback ? t("studyTtsStopAria") : t("studyTtsReadFeedbackAria");
+      fbBtn.setAttribute("aria-label", fbAria);
+      fbBtn.setAttribute("title", fbAria + " (R)");
+      var fbIcon = fbBtn.querySelector(".ui-icon");
+      if (fbIcon) fbIcon.setAttribute("data-icon", isReadingFeedback ? "stop" : "volume");
+      var fbLabel = fbBtn.querySelector(".study-tts-btn-label");
+      if (fbLabel) fbLabel.textContent = isReadingFeedback ? t("studyTtsStop") : t("studyTtsReadFeedback");
+    }
+
+    var targets = document.querySelectorAll("[data-tts-target]");
+    for (var i = 0; i < targets.length; i++) {
+      var active = Boolean(isCurrentCard && st.activeTarget && targets[i].dataset.ttsTarget === st.activeTarget);
+      targets[i].classList.toggle("is-tts-active", active);
+    }
+  }
+
+  function renderStudyTtsPanelHtml(voiceLang, isOpen) {
+    var api = getSpeechApi();
+    if (!api || !api.isSupported()) return "";
+    var prefs = api.getPrefs();
+    var toggles = [
+      { key: "autoRead", label: t("studyTtsAutoRead") },
+      { key: "readChoices", label: t("studyTtsReadChoices") },
+      { key: "readFeedback", label: t("studyTtsReadFeedbackAuto") }
+    ];
+    var togglesHtml = toggles.map(function (item) {
+      var on = Boolean(prefs[item.key]);
+      return (
+        '<button type="button" class="study-tts-chip' + (on ? " is-active" : "") +
+          '" data-tts-toggle="' + item.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          escapeHtml(item.label) +
+        "</button>"
+      );
+    }).join("");
+
+    var ratesHtml = api.RATES.map(function (rateVal) {
+      var active = Math.abs(rateVal - prefs.rate) < 0.01;
+      return (
+        '<button type="button" class="study-tts-rate-btn' + (active ? " is-active" : "") +
+          '" data-tts-rate="' + rateVal + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+          escapeHtml(formatSpeechRate(rateVal)) +
+        "</button>"
+      );
+    }).join("");
+
+    var voiceOpts = buildVoiceOptionsHtml(voiceLang);
+    return (
+      '<div class="study-tts-panel" id="study-tts-panel"' + (isOpen ? "" : " hidden") + ">" +
+        '<div class="study-tts-panel-row study-tts-toggle-row">' + togglesHtml + "</div>" +
+        '<div class="study-tts-panel-row study-tts-rate-row">' +
+          '<span class="study-tts-panel-label">' + escapeHtml(t("studyTtsRateLabel")) + "</span>" +
+          '<div class="study-tts-rate-group" role="group" aria-label="' + escapeHtml(t("studyTtsRateLabel")) + '">' +
+            ratesHtml +
+          "</div>" +
+        "</div>" +
+        '<div class="study-tts-panel-row study-tts-voice-row" id="study-tts-voice-row"' + (voiceOpts.count === 0 ? " hidden" : "") + ">" +
+          '<label class="study-tts-panel-label" for="study-tts-voice">' + escapeHtml(t("studyTtsVoiceLabel")) + "</label>" +
+          '<select class="field-select study-tts-voice-select" id="study-tts-voice" data-voice-lang="' + escapeHtml(voiceLang) + '">' +
+            voiceOpts.html +
+          "</select>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function bindStudyTtsControlEvents(rootEl) {
+    var api = getSpeechApi();
+    if (!api || !api.isSupported() || !rootEl) return;
+
+    var toggleBtns = rootEl.querySelectorAll("[data-tts-toggle]");
+    for (var i = 0; i < toggleBtns.length; i++) {
+      toggleBtns[i].addEventListener("click", function () {
+        var key = this.dataset.ttsToggle;
+        if (!key) return;
+        var current = api.getPrefs();
+        var patch = {};
+        patch[key] = !current[key];
+        api.updatePrefs(patch);
+      });
+    }
+
+    var rateBtns = rootEl.querySelectorAll("[data-tts-rate]");
+    for (var r = 0; r < rateBtns.length; r++) {
+      rateBtns[r].addEventListener("click", function () {
+        api.updatePrefs({ rate: Number(this.dataset.ttsRate) });
+      });
+    }
+
+    var rateSelect = rootEl.querySelector("#study-tts-setup-rate");
+    if (rateSelect) {
+      rateSelect.addEventListener("change", function () {
+        api.updatePrefs({ rate: Number(this.value) });
+      });
+    }
+
+    var voiceSelect = rootEl.querySelector("#study-tts-voice");
+    if (voiceSelect) {
+      voiceSelect.addEventListener("change", function () {
+        api.updatePrefs({
+          voiceLang: this.dataset.voiceLang || getStudyContentLang(activeStudyCard),
+          voiceURI: this.value
+        });
+      });
+    }
   }
 
   function prepareActiveCard(question, scope) {
@@ -3276,6 +3623,9 @@
     } else {
       activeStudyCard = null;
       studyExpandedDetail = false;
+      studyTtsSettingsOpen = false;
+      lastAutoReadCardKey = "";
+      stopStudySpeech();
       renderStudySetup(container, sp);
     }
   }
@@ -3350,6 +3700,46 @@
       );
     }).join("");
 
+    var speechApi = getSpeechApi();
+    var ttsSetupHtml = "";
+    if (speechApi && speechApi.isSupported()) {
+      var ttsPrefs = speechApi.getPrefs();
+      var setupToggles = [
+        { key: "autoRead", label: t("studyTtsAutoRead") },
+        { key: "readChoices", label: t("studyTtsReadChoices") },
+        { key: "readFeedback", label: t("studyTtsReadFeedbackAuto") }
+      ];
+      var setupTogglesHtml = setupToggles.map(function (item) {
+        var on = Boolean(ttsPrefs[item.key]);
+        return (
+          '<button type="button" class="study-tts-chip' + (on ? " is-active" : "") +
+            '" data-tts-toggle="' + item.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+            escapeHtml(item.label) +
+          "</button>"
+        );
+      }).join("");
+      var setupRateOptions = speechApi.RATES.map(function (rateVal) {
+        var selected = Math.abs(rateVal - ttsPrefs.rate) < 0.01 ? " selected" : "";
+        return '<option value="' + rateVal + '"' + selected + ">" + escapeHtml(formatSpeechRate(rateVal)) + "</option>";
+      }).join("");
+      ttsSetupHtml =
+        '<div class="study-tts-setup" id="study-tts-setup">' +
+          '<div class="study-tts-setup-head">' +
+            '<span class="control-label study-tts-setup-title">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="volume" aria-hidden="true"></span>' +
+              "<span>" + escapeHtml(t("studyTtsLabel")) + "</span>" +
+            "</span>" +
+            '<label class="study-tts-setup-rate-wrap">' +
+              '<span class="study-tts-setup-rate-label">' + escapeHtml(t("studyTtsRateLabel")) + "</span>" +
+              '<select id="study-tts-setup-rate" class="field-select study-tts-setup-rate-select" aria-label="' + escapeHtml(t("studyTtsRateLabel")) + '">' +
+                setupRateOptions +
+              "</select>" +
+            "</label>" +
+          "</div>" +
+          '<div class="study-tts-toggle-row">' + setupTogglesHtml + "</div>" +
+        "</div>";
+    }
+
     var resetAreaHtml = "";
     if (hasProgress) {
       if (studyResetConfirmOpen) {
@@ -3409,6 +3799,7 @@
             '<div class="study-stat is-review"><dt>' + escapeHtml(t("studyModeReview")) + "</dt><dd>" + reviewCount.toLocaleString() + "</dd></div>" +
             '<div class="study-stat is-passed"><dt>' + escapeHtml(learnedLabel) + "</dt><dd>" + split.passedCount.toLocaleString() + "</dd></div>" +
           "</dl>" +
+          ttsSetupHtml +
           emptyScenarioNotice +
           '<div class="study-start-actions">' +
             startBtnHtml +
@@ -3456,6 +3847,8 @@
       });
     }
 
+    bindStudyTtsControlEvents(container);
+
     var resetTrigger = document.getElementById("study-reset-trigger");
     if (resetTrigger) {
       resetTrigger.addEventListener("click", function () {
@@ -3495,6 +3888,8 @@
     var pct = totalQuestions ? Math.round((split.passedCount / totalQuestions) * 100) : 0;
 
     if (!keepCard) {
+      stopStudySpeech();
+      lastAutoReadCardKey = "";
       activeStudyCard = activeList.length ? prepareActiveCard(activeList[0], scope) : null;
       studyExpandedDetail = false;
     }
@@ -3505,6 +3900,8 @@
     var scopeName = scope ? scope.name : t("filterCategoryAll");
     var modeLabel = mode === "review" ? t("studyModeReview") : t("studyModeUnanswered");
     var remainingCount = activeList.length;
+    var speechApi = getSpeechApi();
+    var ttsSupported = Boolean(speechApi && speechApi.isSupported());
 
     var bookmarkBtnHtml = "";
     if (activeStudyCard && activeStudyCard.question.term) {
@@ -3521,6 +3918,8 @@
 
     var bodyHtml = "";
     if (!activeStudyCard) {
+      lastAutoReadCardKey = "";
+      stopStudySpeech();
       var noScenariosInScope = answerType === "scenario" && deck.scopeScenarios.length === 0;
       var emptyMsg = noScenariosInScope
         ? t("studyNoScenarioInScope")
@@ -3558,6 +3957,7 @@
       var isScenario = q.kind === "scenario";
       var isFormula = isScenario && q.scenario.choiceStyle === "formula";
       var termContent = q.term ? window.ITLanguage.getTermContent(q.term) : null;
+      var contentLang = getStudyContentLang(activeStudyCard);
 
       var typeBadgeText = q.kind === "meaning"
         ? t("studyTypeMeaning")
@@ -3577,6 +3977,34 @@
         ? '<div class="notice-banner is-info study-inline-notice">' + escapeHtml(t("studyScenarioJaNotice")) + "</div>"
         : "";
 
+      var ttsControlsHtml = "";
+      var ttsPanelHtml = "";
+      if (ttsSupported) {
+        var ttsSt = speechApi.getState();
+        var ttsPrefs = speechApi.getPrefs();
+        var isReadingQ = ttsSt.speaking && ttsSt.cardKey === activeStudyCard.key && ttsSt.kind === "question";
+        var qAria = isReadingQ ? t("studyTtsStopAria") : t("studyTtsReadQuestionAria");
+        ttsControlsHtml =
+          '<div class="study-tts-bar">' +
+            '<button type="button" class="btn btn-sm study-tts-btn' + (isReadingQ ? " is-speaking" : "") +
+              '" id="study-tts-btn" aria-pressed="' + (isReadingQ ? "true" : "false") +
+              '" aria-label="' + escapeHtml(qAria) +
+              '" title="' + escapeHtml(qAria) + ' (R)">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="' + (isReadingQ ? "stop" : "volume") + '" aria-hidden="true"></span>' +
+              '<span class="study-tts-btn-label">' + escapeHtml(isReadingQ ? t("studyTtsStop") : t("studyTtsRead")) + "</span>" +
+            "</button>" +
+            '<button type="button" class="icon-btn study-tts-settings-btn' +
+              (ttsPrefs.autoRead ? " has-auto" : "") +
+              (studyTtsSettingsOpen ? " is-open" : "") +
+              '" id="study-tts-settings-btn" aria-expanded="' + (studyTtsSettingsOpen ? "true" : "false") +
+              '" aria-controls="study-tts-panel" aria-label="' + escapeHtml(t("studyTtsSettings")) +
+              '" title="' + escapeHtml(t("studyTtsSettings")) + '">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="sliders" aria-hidden="true"></span>' +
+            "</button>" +
+          "</div>";
+        ttsPanelHtml = renderStudyTtsPanelHtml(contentLang, studyTtsSettingsOpen);
+      }
+
       var choicesHtml = activeStudyCard.choices.map(function (ch, idx) {
         var cls = "study-choice-btn";
         if (activeStudyCard.answered) {
@@ -3584,7 +4012,7 @@
           else if (ch.origIndex === activeStudyCard.selectedOrigIndex) cls += " is-wrong";
         }
         return (
-          '<button type="button" class="' + cls + '" data-choice-orig="' + ch.origIndex + '"' +
+          '<button type="button" class="' + cls + '" data-choice-orig="' + ch.origIndex + '" data-tts-target="choice-' + idx + '"' +
             (activeStudyCard.answered ? " disabled" : "") + ">" +
             '<span class="study-choice-index">' + (idx + 1) + "</span>" +
             '<span class="study-choice-text' + (isFormula ? " study-formula" : "") + '">' +
@@ -3607,11 +4035,28 @@
         var fbTitle = activeStudyCard.wasCorrect
           ? t("studyCorrect")
           : (activeStudyCard.skipped ? t("studySkipped") : t("studyIncorrect"));
+        var fbTtsBtnHtml = "";
+        if (ttsSupported) {
+          var fbTtsSt = speechApi.getState();
+          var isReadingFb = fbTtsSt.speaking && fbTtsSt.cardKey === activeStudyCard.key && fbTtsSt.kind === "feedback";
+          var fbAria = isReadingFb ? t("studyTtsStopAria") : t("studyTtsReadFeedbackAria");
+          fbTtsBtnHtml =
+            '<button type="button" class="btn btn-sm study-tts-btn study-tts-feedback-btn' + (isReadingFb ? " is-speaking" : "") +
+              '" id="study-tts-feedback-btn" aria-pressed="' + (isReadingFb ? "true" : "false") +
+              '" aria-label="' + escapeHtml(fbAria) +
+              '" title="' + escapeHtml(fbAria) + ' (R)">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="' + (isReadingFb ? "stop" : "volume") + '" aria-hidden="true"></span>' +
+              '<span class="study-tts-btn-label">' + escapeHtml(isReadingFb ? t("studyTtsStop") : t("studyTtsReadFeedback")) + "</span>" +
+            "</button>";
+        }
         feedbackHtml =
-          '<div class="study-feedback ' + fbClass + '" id="study-feedback" role="status">' +
-            '<div class="study-feedback-title">' +
-              '<span class="ui-icon ui-icon-sm" data-icon="' + fbIcon + '" aria-hidden="true"></span>' +
-              "<span>" + escapeHtml(fbTitle) + "</span>" +
+          '<div class="study-feedback ' + fbClass + '" id="study-feedback" role="status" data-tts-target="feedback">' +
+            '<div class="study-feedback-head">' +
+              '<div class="study-feedback-title">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="' + fbIcon + '" aria-hidden="true"></span>' +
+                "<span>" + escapeHtml(fbTitle) + "</span>" +
+              "</div>" +
+              fbTtsBtnHtml +
             "</div>" +
             (!activeStudyCard.wasCorrect && correctChoice
               ? '<p class="study-feedback-answer"><strong>' + escapeHtml(t("studyCorrectAnswerLabel")) + '</strong><span class="' +
@@ -3640,11 +4085,17 @@
         '<div class="study-card" id="study-card">' +
           '<div class="study-card-scroll" id="study-card-scroll">' +
             jaScenarioNotice +
+            '<div class="study-question-top">' +
+              '<div class="study-question-tags">' + typeBadgeHtml + domainBadgeHtml + "</div>" +
+              ttsControlsHtml +
+            "</div>" +
+            ttsPanelHtml +
             (promptHelper
-              ? '<p class="study-question-prompt">' + typeBadgeHtml + domainBadgeHtml + "<span>" + escapeHtml(promptHelper) + "</span></p>" +
-                '<h2 class="study-question-main' + (q.kind === "meaning" ? "" : " is-long") + '">' + escapeHtml(mainQuestionText) + "</h2>"
-              : '<div class="study-question-tags">' + typeBadgeHtml + domainBadgeHtml + "</div>" +
-                '<h2 class="study-question-main is-long">' + formatInlineCode(mainQuestionText) + "</h2>") +
+              ? '<p class="study-question-prompt">' + escapeHtml(promptHelper) + "</p>"
+              : "") +
+            '<h2 class="study-question-main' + (q.kind === "meaning" ? "" : " is-long") + '" data-tts-target="question">' +
+              (isScenario ? formatInlineCode(mainQuestionText) : escapeHtml(mainQuestionText)) +
+            "</h2>" +
             '<div class="study-choices">' + choicesHtml + "</div>" +
             feedbackHtml +
             expandedHtml +
@@ -3692,6 +4143,9 @@
       "</div>";
 
     function exitSession() {
+      studyTtsSettingsOpen = false;
+      lastAutoReadCardKey = "";
+      stopStudySpeech();
       navigate(setupHref);
     }
 
@@ -3708,12 +4162,20 @@
       }
     }
 
+    function maybeAutoReadFeedback() {
+      var api = getSpeechApi();
+      if (api && api.isSupported() && api.getPrefs().readFeedback && activeStudyCard && activeStudyCard.answered) {
+        speakStudyFeedback(activeStudyCard, { isAuto: true });
+      }
+    }
+
     function answerChoice(origIdx) {
       if (!activeStudyCard || activeStudyCard.answered) return;
       var chosenObj = activeStudyCard.choices.find(function (c) { return c.origIndex === origIdx; });
       if (!chosenObj) return;
       var isCorrect = Boolean(chosenObj.isCorrect);
 
+      stopStudySpeech();
       activeStudyCard.answered = true;
       activeStudyCard.skipped = false;
       activeStudyCard.selectedOrigIndex = origIdx;
@@ -3723,10 +4185,12 @@
 
       renderStudyView(container, params, true);
       revealFeedbackScroll();
+      maybeAutoReadFeedback();
     }
 
     function markDontKnow() {
       if (!activeStudyCard || activeStudyCard.answered) return false;
+      stopStudySpeech();
       activeStudyCard.answered = true;
       activeStudyCard.skipped = true;
       activeStudyCard.selectedOrigIndex = -1;
@@ -3736,6 +4200,7 @@
 
       renderStudyView(container, params, true);
       revealFeedbackScroll();
+      maybeAutoReadFeedback();
       return true;
     }
 
@@ -3763,8 +4228,76 @@
       return true;
     }
 
+    function toggleStudyQuestionSpeech() {
+      if (!activeStudyCard) return false;
+      var api = getSpeechApi();
+      if (!api || !api.isSupported()) {
+        showToast(t("studyTtsUnsupported"));
+        return true;
+      }
+      var st = api.getState();
+      if (st.speaking && st.kind === "question" && st.cardKey === activeStudyCard.key) {
+        stopStudySpeech();
+      } else {
+        speakStudyQuestion(activeStudyCard, { isAuto: false });
+      }
+      return true;
+    }
+
+    function toggleStudyFeedbackSpeech() {
+      if (!activeStudyCard || !activeStudyCard.answered) return false;
+      var api = getSpeechApi();
+      if (!api || !api.isSupported()) {
+        showToast(t("studyTtsUnsupported"));
+        return true;
+      }
+      var st = api.getState();
+      if (st.speaking && st.kind === "feedback" && st.cardKey === activeStudyCard.key) {
+        stopStudySpeech();
+      } else {
+        speakStudyFeedback(activeStudyCard, { isAuto: false });
+      }
+      return true;
+    }
+
+    function toggleStudyReadShortcut() {
+      if (!activeStudyCard) return false;
+      var api = getSpeechApi();
+      if (!api || !api.isSupported()) {
+        showToast(t("studyTtsUnsupported"));
+        return true;
+      }
+      var st = api.getState();
+      if (st.speaking) {
+        stopStudySpeech();
+        return true;
+      }
+      if (activeStudyCard.answered) {
+        speakStudyFeedback(activeStudyCard, { isAuto: false });
+      } else {
+        speakStudyQuestion(activeStudyCard, { isAuto: false });
+      }
+      return true;
+    }
+
+    function setTtsSettingsOpen(open) {
+      studyTtsSettingsOpen = Boolean(open);
+      var panel = document.getElementById("study-tts-panel");
+      var btn = document.getElementById("study-tts-settings-btn");
+      if (panel) panel.hidden = !studyTtsSettingsOpen;
+      if (btn) {
+        btn.classList.toggle("is-open", studyTtsSettingsOpen);
+        btn.setAttribute("aria-expanded", studyTtsSettingsOpen ? "true" : "false");
+      }
+      if (studyTtsSettingsOpen) {
+        syncStudyTtsVoiceSelect();
+      }
+    }
+
     function goNextQuestion() {
       if (!activeStudyCard || !activeStudyCard.answered) return;
+      stopStudySpeech();
+      lastAutoReadCardKey = "";
       studyExpandedDetail = false;
       var nextDeck = buildStudyDeck(category, answerType);
       var nextPool = nextDeck.questions.filter(function (qItem) {
@@ -3803,9 +4336,30 @@
       bmBtn.addEventListener("click", toggleStudyBookmark);
     }
 
+    var ttsBtn = document.getElementById("study-tts-btn");
+    if (ttsBtn) {
+      ttsBtn.addEventListener("click", toggleStudyQuestionSpeech);
+    }
+
+    var ttsFbBtn = document.getElementById("study-tts-feedback-btn");
+    if (ttsFbBtn) {
+      ttsFbBtn.addEventListener("click", toggleStudyFeedbackSpeech);
+    }
+
+    var ttsSettingsBtn = document.getElementById("study-tts-settings-btn");
+    if (ttsSettingsBtn) {
+      ttsSettingsBtn.addEventListener("click", function () {
+        setTtsSettingsOpen(!studyTtsSettingsOpen);
+      });
+    }
+
+    bindStudyTtsControlEvents(container);
+
     var restartBtn = document.getElementById("study-restart-scope-btn");
     if (restartBtn) {
       restartBtn.addEventListener("click", function () {
+        stopStudySpeech();
+        lastAutoReadCardKey = "";
         resetDeckProgress(deck);
         navigate(buildHash("study", { category: category, answer: answerType, play: "1" }));
       });
@@ -3828,6 +4382,19 @@
       });
     }
 
+    syncStudyTtsUi();
+
+    if (
+      activeStudyCard &&
+      !activeStudyCard.answered &&
+      ttsSupported &&
+      speechApi.getPrefs().autoRead &&
+      lastAutoReadCardKey !== activeStudyCard.key
+    ) {
+      lastAutoReadCardKey = activeStudyCard.key;
+      speakStudyQuestion(activeStudyCard, { isAuto: true });
+    }
+
     activeStudyKeyNav = {
       answerByPosition: function (pos) {
         if (!activeStudyCard || activeStudyCard.answered) return false;
@@ -3844,7 +4411,14 @@
       },
       toggleDetail: toggleStudyDetail,
       toggleBookmark: toggleStudyBookmark,
-      exit: exitSession
+      toggleRead: toggleStudyReadShortcut,
+      exit: function () {
+        if (studyTtsSettingsOpen) {
+          setTtsSettingsOpen(false);
+          return;
+        }
+        exitSession();
+      }
     };
   }
 
@@ -3865,6 +4439,7 @@
 
   // Main Route Dispatcher
   function renderCurrentRoute(options) {
+    stopStudySpeech();
     resetViewAbort();
     closeDrawer(false);
     closeSearchDropdown();
@@ -3874,6 +4449,8 @@
     var parsed = parseHash();
     if (!isStudyFocusRoute(parsed)) {
       document.body.classList.remove("is-study-focus");
+      studyTtsSettingsOpen = false;
+      lastAutoReadCardKey = "";
     }
     renderChrome(parsed);
 
@@ -3914,6 +4491,7 @@
       window.ITLanguage.setLang(langSelectEl.value);
     });
     window.ITLanguage.onChange(function () {
+      stopStudySpeech();
       renderCurrentRoute();
     });
 
@@ -4117,8 +4695,9 @@
         }
       }
 
-      // Study mode shortcuts: 1-4 answer, 0/? reveal, Enter/Space/ArrowRight next, D detail, B bookmark, Escape exit
+      // Study mode shortcuts: 1-4 answer, 0/? reveal, R read aloud, Enter/Space/ArrowRight next, D detail, B bookmark, Escape exit
       if (activeStudyKeyNav && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if (ev.isComposing || ev.keyCode === 229) return;
         var focusTag = document.activeElement ? document.activeElement.tagName : "";
         if (focusTag === "INPUT" || focusTag === "TEXTAREA" || focusTag === "SELECT") return;
         if (/^[1-9]$/.test(ev.key)) {
@@ -4127,6 +4706,10 @@
         }
         if (ev.key === "0" || ev.key === "?") {
           if (activeStudyKeyNav.dontKnow && activeStudyKeyNav.dontKnow()) ev.preventDefault();
+          return;
+        }
+        if (ev.key === "r" || ev.key === "R") {
+          if (activeStudyKeyNav.toggleRead && activeStudyKeyNav.toggleRead()) ev.preventDefault();
           return;
         }
         if (ev.key === "Enter" || ev.key === "ArrowRight" || ev.key === " ") {
@@ -4193,6 +4776,20 @@
     loadLastStudy();
     loadHomeGroup();
     bindGlobalEvents();
+
+    var speechApi = getSpeechApi();
+    if (speechApi) {
+      speechApi.onStateChange(function () {
+        syncStudyTtsUi();
+      });
+      speechApi.onPrefsChange(function () {
+        syncStudyTtsPrefsUi();
+      });
+      speechApi.onVoicesChange(function () {
+        syncStudyTtsVoiceSelect();
+      });
+    }
+
     renderCurrentRoute();
 
     var licenseApi = getLicenseApi();

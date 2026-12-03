@@ -3813,6 +3813,307 @@ body.is-study-focus .main-content {
   }
 }
 
+/* Study Speech (Read-Aloud) Controls & Highlights */
+.study-tts-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.study-tts-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.study-tts-setup-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.study-tts-setup-rate-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.study-tts-setup-rate-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.study-tts-setup-rate-wrap .study-tts-setup-rate-select {
+  width: auto;
+  min-width: 72px;
+  height: 30px;
+  padding: 0 24px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.study-question-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.study-question-top .study-question-tags {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.study-tts-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.study-tts-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.study-tts-feedback-btn:not(.is-speaking) {
+  background: var(--surface);
+}
+
+.btn.study-tts-btn:hover:not(:disabled) {
+  color: var(--primary);
+  border-color: var(--primary-soft-border);
+  background: var(--primary-soft);
+}
+
+.btn.study-tts-btn.is-speaking {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn.study-tts-btn.is-speaking:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #ffffff;
+}
+
+.study-tts-settings-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.study-tts-settings-btn.is-open {
+  background: var(--primary-soft);
+  border-color: var(--primary-soft-border);
+  color: var(--primary);
+}
+
+.study-tts-settings-btn.has-auto::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 1.5px solid var(--surface);
+}
+
+.study-tts-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.study-tts-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+}
+
+.study-tts-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.study-tts-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.study-tts-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.study-tts-chip.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.study-tts-panel-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.study-tts-rate-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.study-tts-rate-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.study-tts-rate-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.study-tts-rate-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.study-tts-voice-row .study-tts-voice-select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  font-size: 0.8rem;
+}
+
+.study-feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.study-feedback-head .study-feedback-title {
+  margin-bottom: 0;
+}
+
+/* Active Read-Aloud Highlights (zero layout shift) */
+.study-question-main.is-tts-active {
+  background: var(--primary-soft);
+  border-radius: 6px;
+  box-shadow: 0 0 0 5px var(--primary-soft), 0 0 0 6px var(--primary-soft-border);
+}
+
+.study-choice-btn.is-tts-active:not(.is-correct):not(.is-wrong) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px rgba(48, 76, 202, 0.14);
+}
+
+.study-choice-btn.is-tts-active.is-correct,
+.study-choice-btn.is-tts-active.is-wrong {
+  box-shadow: 0 0 0 2px rgba(48, 76, 202, 0.25);
+}
+
+.study-feedback.is-tts-active {
+  box-shadow: 0 0 0 2px rgba(48, 76, 202, 0.22);
+}
+
+@media (max-width: 640px) {
+  .study-tts-setup {
+    padding: 8px 10px;
+  }
+
+  .study-tts-setup-rate-wrap .study-tts-setup-rate-select {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .study-question-top {
+    margin-bottom: 6px;
+  }
+
+  .study-tts-btn {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+  }
+
+  .study-tts-settings-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .study-tts-panel {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .study-tts-chip {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+
+  .study-tts-rate-btn {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .term-card.slide-next,

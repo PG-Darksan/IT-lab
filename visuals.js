@@ -342,6 +342,42 @@
       ctx.lineTo(27, 35);
       ctx.stroke();
     },
+    volume: function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(8, 19);
+      ctx.lineTo(15, 19);
+      ctx.lineTo(25, 11);
+      ctx.lineTo(25, 37);
+      ctx.lineTo(15, 29);
+      ctx.lineTo(8, 29);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(26, 24, 7, -Math.PI * 0.34, Math.PI * 0.34);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(26, 24, 13.5, -Math.PI * 0.36, Math.PI * 0.36);
+      ctx.stroke();
+    },
+    stop: function (ctx) {
+      drawRoundedRect(ctx, 13, 13, 22, 22, 4);
+      ctx.fill();
+    },
+    sliders: function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(8, 13);
+      ctx.lineTo(40, 13);
+      ctx.moveTo(8, 24);
+      ctx.lineTo(40, 24);
+      ctx.moveTo(8, 35);
+      ctx.lineTo(40, 35);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(17, 13, 4, 0, Math.PI * 2);
+      ctx.arc(31, 24, 4, 0, Math.PI * 2);
+      ctx.arc(21, 35, 4, 0, Math.PI * 2);
+      ctx.fill();
+    },
 
     // Category icons (18 domains)
     fundamentals: function (ctx) {
