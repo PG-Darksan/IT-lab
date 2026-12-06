@@ -971,15 +971,15 @@
     var lic = getLicenseStatus();
     var adFree = Boolean(lic.isAdFree);
 
-    var headerAdBtn = document.getElementById("header-ad-btn");
-    if (headerAdBtn) {
-      headerAdBtn.hidden = adFree;
-      headerAdBtn.setAttribute("aria-label", t("adHeaderAria"));
-      headerAdBtn.title = t("adHeaderAria");
-    }
-    var headerAdTag = document.getElementById("header-ad-tag");
-    if (headerAdTag) {
-      headerAdTag.textContent = t("adHeaderTag");
+    var adSlot = document.getElementById("ad-slot");
+    if (adSlot) {
+      adSlot.hidden = adFree;
+      var slotTag = document.getElementById("ad-slot-tag");
+      if (slotTag) slotTag.textContent = t("adLabel");
+      var slotDesc = document.getElementById("ad-slot-desc");
+      if (slotDesc) slotDesc.textContent = t("adHeadline");
+      var slotLink = document.getElementById("ad-slot-link");
+      if (slotLink) slotLink.textContent = t("adVisit");
     }
 
     var sidebarBtn = document.getElementById("sidebar-adfree-btn");
@@ -1073,32 +1073,7 @@
       liChecked.textContent = t("adFreeLastChecked", { date: formatDateTime(lic.verifiedAt) });
       metaList.appendChild(liChecked);
     }
-    if (!lic.isAdFree && licenseApi) {
-      var nextAt = licenseApi.getNextAdAt();
-      if (nextAt) {
-        var mins = Math.max(0, Math.ceil((nextAt - Date.now()) / 60000));
-        var liNext = document.createElement("li");
-        liNext.id = "license-next-ad-info";
-        liNext.textContent = mins === 0 ? t("adFreeNextAdSoon") : t("adFreeNextAdIn", { min: mins });
-        metaList.appendChild(liNext);
-      }
-    }
     if (metaList.children.length > 0) statusBox.appendChild(metaList);
-
-    if (!lic.isAdFree && licenseApi) {
-      var previewWrap = document.createElement("div");
-      previewWrap.className = "license-preview-wrap";
-      var previewBtn = document.createElement("button");
-      previewBtn.type = "button";
-      previewBtn.className = "btn btn-sm";
-      previewBtn.id = "ad-preview-btn";
-      previewBtn.textContent = t("adFreePreview");
-      previewBtn.addEventListener("click", function () {
-        licenseApi.triggerAdPreview();
-      });
-      previewWrap.appendChild(previewBtn);
-      statusBox.appendChild(previewWrap);
-    }
 
     body.appendChild(statusBox);
 
@@ -1298,6 +1273,7 @@
   // options.preview: settings preview (doesn't count as shown)
   // options.manual: opened from the header ad button (counts as shown; opens over other modals)
   function showAdPopupDialog(options) {
+    return; // 画面中央の広告は廃止 (末尾の 1 枠のみ)
     var preview = Boolean(options && options.preview);
     var manual = Boolean(options && options.manual);
     if (!preview && !manual && getLicenseStatus().isAdFree) return;
@@ -4620,7 +4596,7 @@
       });
     }
 
-    ["ad", "adfree"].forEach(function (modalKey) {
+    ["adfree"].forEach(function (modalKey) {
       var overlay = getModalOverlay(modalKey);
       if (!overlay) return;
       var pressStartedOnOverlay = false;
@@ -4794,9 +4770,6 @@
 
     var licenseApi = getLicenseApi();
     if (licenseApi) {
-      licenseApi.setAdTriggerHandler(function (opts) {
-        showAdPopupDialog(opts);
-      });
       licenseApi.onChange(function () {
         applyLicenseUi();
       });
