@@ -20,7 +20,7 @@
         "法務チームのロールを営業ロール階層の最上位に配置し、プロファイルで商談の編集権限を無効化する"
       ],
       correct: 1,
-      explanation: "OWD が「非公開」の場合、通常のオブジェクト参照権限（権限セット／プロファイル）だけでは他者所有レコードは閲覧できません。条件に基づく共有ルールで特定条件（金額 >= 1,000 万円）のレコードアクセスだけを法務公開グループへ開放するのが最小権限に沿う正解です。OWD を公開参照のみにすると全商談が全社員に見えてしまい、「すべて表示（View All）」は共有設定をバイパスして全商談が見えてしまいます。またロール階層最上位に置くと 1,000 万円未満の配下商談もすべて閲覧可能になってしまいます。"
+      explanation: "OWD が「非公開」だと、通常のオブジェクト参照権限（権限セット／プロファイル）だけでは他者所有のレコードを閲覧できない。条件に基づく共有ルールで、特定条件（金額 >= 1,000 万円）のレコードへのアクセスだけを法務公開グループへ開放するのが最小権限に沿う正解。OWD を公開参照のみにすると全商談が全社員に見え、「すべて表示（View All）」は共有設定をバイパスして全商談が見える。ロール階層の最上位に置くと 1,000 万円未満の配下商談もすべて閲覧できてしまう。"
     },
     {
       id: "sc-sf-admin-muting-permset",
@@ -35,7 +35,7 @@
         "新入社員用の権限セットグループを作成して既存の権限セットを割り当て、ミュート権限セット（Muting Permission Set）を追加して「レポートのエクスポート」と「商談の削除」をミュートする"
       ],
       correct: 3,
-      explanation: "権限セットグループにミュート権限セットを組み合わせると、既存の構成権限セットを複製・改変せずに特定権限だけを例外的に無効化でき、保守性が飛躍的に高まります。Salesforce の権限は加算モデルのため、プロファイル側でオフにしても権限セットで付与された権限は上書き・剥奪できません。また既存グループの構成権限セットを直接変更すると既存 45 名へ影響します。"
+      explanation: "権限セットグループにミュート権限セットを組み合わせれば、既存の構成権限セットを複製・改変せずに特定の権限だけを例外的に無効化でき、保守性が高まる。Salesforce の権限は加算モデルなので、プロファイル側でオフにしても権限セットで付与された権限は上書き・剥奪できない。既存グループの構成権限セットを直接変更すると既存 45 名へ影響する。"
     },
     {
       id: "sc-sf-admin-login-ip-vs-trusted-ip",
@@ -50,7 +50,7 @@
         "［ログイン時間帯］を平日の営業時間のみに設定し、IP 範囲は組織全体で未設定のままにする"
       ],
       correct: 1,
-      explanation: "プロファイルの「ログイン IP 範囲（Login IP Ranges）」は範囲外 IP からのログイン要求自体を即座にブロックします。一方、組織レベルの「信頼済み IP 範囲（Trusted IP Ranges）」は範囲内からのログイン時に ID 検証を省略するための設定であり、範囲外からのアクセスを拒否する機能ではありません。「IP アドレスにセッションをロック」はログイン後のセッション乗っ取り対策です。"
+      explanation: "プロファイルの「ログイン IP 範囲（Login IP Ranges）」は範囲外 IP からのログイン要求自体をブロックする。組織レベルの「信頼済み IP 範囲（Trusted IP Ranges）」は範囲内からのログイン時に ID 検証を省略する設定で、範囲外からのアクセスを拒否する機能ではない。「IP アドレスにセッションをロック」はログイン後のセッション乗っ取り対策。"
     },
     {
       id: "sc-sf-admin-fls-vs-page-layout",
@@ -65,7 +65,7 @@
         "サポート担当者用のレコードタイプを作成し、与信スコアを入力規則で編集禁止にする"
       ],
       correct: 2,
-      explanation: "項目レベルセキュリティ（FLS）は UI だけでなくレポート、リストビュー、グローバル検索、API すべてに一貫して適用される唯一の項目アクセス制御です。ページレイアウトや Lightning App Builder の表示条件（Dynamic Forms）は画面表示を制御するだけであり、ユーザーがレポートやリストビューを作成すれば値を閲覧できてしまいます。"
+      explanation: "項目レベルセキュリティ（FLS）は、UI だけでなくレポート、リストビュー、グローバル検索、API のすべてに一貫して適用される唯一の項目アクセス制御。ページレイアウトや Lightning App Builder の表示条件（Dynamic Forms）は画面表示を制御するだけで、ユーザーがレポートやリストビューを作成すれば値を閲覧できてしまう"
     },
     {
       id: "sc-sf-admin-validation-vs-required",
@@ -80,7 +80,7 @@
         "Dynamic Forms の表示条件でフェーズが失注のときだけ「失注理由」を表示し、UI 上で必須に設定する"
       ],
       correct: 2,
-      explanation: "条件付き必須（特定フェーズ時のみ必須）を UI・Data Loader・API すべてで確実に強制するには入力規則（Validation Rule）が最適です。項目定義のシステム必須では新規作成時（初期フェーズ）から入力が必要になってしまい、ページレイアウトや Dynamic Forms の必須設定は UI 経由のみに適用され API / Data Loader 更新を止められません。"
+      explanation: "条件付き必須（特定フェーズ時のみ必須）を UI・Data Loader・API のすべてで確実に強制するには入力規則（Validation Rule）が最適。項目定義のシステム必須では新規作成時（初期フェーズ）から入力が必要になり、ページレイアウトや Dynamic Forms の必須設定は UI 経由にしか適用されず、API / Data Loader 更新を止められない"
     },
     {
       id: "sc-sf-admin-record-types-process",
@@ -95,7 +95,7 @@
         "プロファイルごとにフェーズ選択リストの項目レベルセキュリティを個別設定する"
       ],
       correct: 0,
-      explanation: "商談のフェーズ（Stage）は特殊な標準選択リストであり、レコードタイプで直接値を選ぶのではなく、まず「セールスプロセス（Sales Process）」で使用するフェーズ値を定義し、それをレコードタイプへ紐づけます（ケースはサポートプロセス、リードはリードプロセス）。ページレイアウトはレコードタイプ×プロファイルで割り当て可能です。"
+      explanation: "商談のフェーズ（Stage）は特殊な標準選択リストで、レコードタイプで直接値を選ばず、まず「セールスプロセス（Sales Process）」で使用するフェーズ値を定義してレコードタイプへ紐づける（ケースはサポートプロセス、リードはリードプロセス）。ページレイアウトはレコードタイプ×プロファイルで割り当てられる"
     },
     {
       id: "sc-sf-admin-import-wizard-vs-loader",
@@ -110,7 +110,7 @@
         "データエクスポートサービス（Weekly Export Service）"
       ],
       correct: 1,
-      explanation: "データインポートウィザードは最大 5 万件までのブラウザ手動操作向けで、商談（Opportunity）オブジェクト自体をサポートしていません。5 万件超（最大 500 万件）・商談を含む全標準／カスタムオブジェクト対応・コマンドライン（CLI）による夜間自動スケジュール実行には Data Loader が必要です。"
+      explanation: "データインポートウィザードは最大 5 万件までのブラウザ手動操作向けで、商談（Opportunity）オブジェクト自体をサポートしていない。5 万件超（最大 500 万件）・商談を含む全標準／カスタムオブジェクト対応・コマンドライン（CLI）による夜間自動スケジュール実行には Data Loader が必要"
     },
     {
       id: "sc-sf-admin-dynamic-dashboard",
@@ -125,7 +125,7 @@
         "各マネージャーに「すべてのデータの参照」権限を付与し、ダッシュボードフィルタを手動選択させる"
       ],
       correct: 0,
-      explanation: "動的ダッシュボード（［ダッシュボード閲覧者］として実行）を使うと、ダッシュボードを開いた本人の共有設定・ロール階層権限でソースレポートが実行されます。ソースレポート側を「私のチームの商談」にすることで、1 つのダッシュボードで各マネージャー配下の数値だけを安全に表示できます。実行ユーザーを管理者に固定すると全社データが見えてしまいます。"
+      explanation: "動的ダッシュボード（［ダッシュボード閲覧者］として実行）では、ダッシュボードを開いた本人の共有設定・ロール階層権限でソースレポートが実行される。ソースレポート側を「私のチームの商談」にすれば、1 つのダッシュボードで各マネージャー配下の数値だけを安全に表示できる。実行ユーザーを管理者に固定すると全社データが見えてしまう。"
     },
     {
       id: "sc-sf-admin-before-vs-after-flow",
@@ -140,7 +140,7 @@
         "画面フロー（Screen Flow）を作成し、保存後に営業担当者がボタンを押して項目を更新する"
       ],
       correct: 1,
-      explanation: "トリガとなった「同一レコードの項目値」を更新するだけであれば、保存前フロー（高速項目更新 / Fast Field Updates）が最適です。レコードが DB に書き込まれる前にメモリ上で値を変更するため追加の DML 発行が不要で、保存後フロー（After-Save）より最大 10 倍高速かつ再帰トリガのリスクも抑えられます。関連レコード作成やメール送信が必要な場合のみ保存後フローを使います。"
+      explanation: "トリガとなった「同一レコードの項目値」を更新するだけなら、保存前フロー（高速項目更新 / Fast Field Updates）が最適。レコードが DB に書き込まれる前にメモリ上で値を変えるため追加の DML 発行が要らず、保存後フロー（After-Save）より最大 10 倍高速で、再帰トリガのリスクも抑えられる。関連レコード作成やメール送信が必要な場合だけ保存後フローを使う。"
     },
     {
       id: "sc-sf-admin-approval-process",
@@ -155,7 +155,7 @@
         "条件に基づく共有ルールで申請中だけ商談を「参照のみ」へ変更する"
       ],
       correct: 1,
-      explanation: "承認申請中のレコードロック・承認者指定（上長階層やキュー）・承認／却下後の自動項目更新とロック制御を一貫して宣言的に実装できるのは「承認プロセス（Approval Process）」です。エスカレーションルールはケース専用であり、共有ルールはレコード所有者の編集権限を制限できません。"
+      explanation: "承認申請中のレコードロック、承認者指定（上長階層やキュー）、承認／却下後の自動項目更新とロック制御を一貫して宣言的に実装できるのは「承認プロセス（Approval Process）」。エスカレーションルールはケース専用で、共有ルールはレコード所有者の編集権限を制限できない"
     },
 
     // =========================================================================
@@ -174,7 +174,7 @@
         "主従関係では積み上げ集計項目を作成できないため、参照関係のままクロスオブジェクト数式で合計を計算する"
       ],
       correct: 1,
-      explanation: "主従関係（Master-Detail）ではすべての子レコードに必ず親レコードが存在する必要があります。そのため既存の参照関係（Lookup）を主従関係へ変換するには、既存の子レコード全件の参照項目に値が入力されていることが前提条件です。またクロスオブジェクト数式は子→親の参照用であり、親側で複数子の合計を算出することはできません。"
+      explanation: "主従関係（Master-Detail）では全子レコードに親レコードが必須。そのため参照関係（Lookup）から主従関係へ変換するには、既存の子レコード全件の参照項目に値が入っている必要がある。クロスオブジェクト数式は子→親の参照用で、親側で複数子の合計は出せない。"
     },
     {
       id: "sc-sf-appbuilder-junction-object",
@@ -189,7 +189,7 @@
         "「受講申込」オブジェクトを作成し、「受講者」へ参照関係、「講座」へ主従関係を 1 つずつ作成する"
       ],
       correct: 2,
-      explanation: "Salesforce で多対多リレーションを構築し、双方の親での積み上げ集計やカスケード削除を実現する標準パターンは「連結オブジェクト（Junction Object）」に 2 つの主従関係を作成することです。なお最初に作成した主従関係がプライマリ主となり、連結オブジェクトのルック＆フィールや所有権・共有を継承します。"
+      explanation: "Salesforce で多対多リレーションを作り、双方の親での積み上げ集計やカスケード削除を実現する標準パターンは、「連結オブジェクト（Junction Object）」に 2 つの主従関係を作ること。最初に作成した主従関係がプライマリ主となり、連結オブジェクトのルック＆フィールや所有権・共有を継承する"
     },
     {
       id: "sc-sf-appbuilder-external-id-upsert",
@@ -204,7 +204,7 @@
         "テキストエリア（ロング）項目に ERP 製品コードを保存し、外部 ID として設定する"
       ],
       correct: 1,
-      explanation: "外部システムの業務キーを「外部 ID（External ID）」かつ「ユニーク（一意）」項目（テキスト／数値／メール型）として定義すると、Data Loader や API の Upsert 操作で Salesforce ID なしに既存レコードを照合・更新し、未登録分だけを新規作成できます。テキストエリア（ロング）は外部 ID に設定できません。"
+      explanation: "外部システムの業務キーを「外部 ID（External ID）」かつ「ユニーク（一意）」項目（テキスト／数値／メール型）として定義すると、Data Loader や API の Upsert で Salesforce ID なしに既存レコードを照合・更新し、未登録分だけ新規作成できる。テキストエリア（ロング）は外部 ID に設定できない"
     },
     {
       id: "sc-sf-appbuilder-schema-builder",
@@ -219,7 +219,7 @@
         "スキーマビルダーで作成したオブジェクトは本番環境でしか画面表示できない"
       ],
       correct: 1,
-      explanation: "Schema Builder はオブジェクトやリレーションを視覚的に素早く一括作成できる一方、作成したカスタム項目をページレイアウトへ自動配置しないという有名な仕様（試験頻出ポイント）があります。作成後にページレイアウトまたは Lightning App Builder（Dynamic Forms）へ配置する必要があります。"
+      explanation: "Schema Builder はオブジェクトやリレーションを視覚的に一括作成できるが、作成したカスタム項目をページレイアウトへ自動配置しない（試験頻出）。作成後にページレイアウトか Lightning App Builder（Dynamic Forms）へ配置する必要がある"
     },
     {
       id: "sc-sf-appbuilder-rollup-limitation",
@@ -234,7 +234,7 @@
         "取引先のレポートにサマリー数式を追加すれば、取引先レコードの項目値自体も自動更新される"
       ],
       correct: 2,
-      explanation: "積み上げ集計項目（Roll-Up Summary）は主従関係（Master-Detail）でのみ利用可能であり（一部標準オブジェクトの例外を除く）、参照関係（Lookup）のカスタムオブジェクト間では作成できません。参照関係のまま親項目へ集計値を自動保持しレポートでも活用するには、Record-Triggered Flow（作成・更新時および削除時）で子レコードを集計して親を更新する設計が宣言的ベストプラクティスです。"
+      explanation: "積み上げ集計項目（Roll-Up Summary）は主従関係（Master-Detail）でのみ使え（一部標準オブジェクトの例外を除く）、参照関係（Lookup）のカスタムオブジェクト間では作成できない。参照関係のまま親項目に集計値を保持しレポートでも使うには、Record-Triggered Flow（作成・更新時および削除時）で子レコードを集計して親を更新するのが宣言的ベストプラクティス"
     },
     {
       id: "sc-sf-appbuilder-cross-object-formula",
@@ -249,7 +249,7 @@
         "ケース作成時のみ親の値をコピーするデフォルト値数式を設定する"
       ],
       correct: 0,
-      explanation: "クロスオブジェクト数式（例：`TEXT(Account.Rating)`）はレコード参照時に親オブジェクトの値をリアルタイム計算して表示するため、親の値が変更された瞬間に全子レコードおよびレポートに反映され、データ重複や更新フローのメンテナンスも不要です。デフォルト値数式は新規作成時にしか評価されず、親更新に追従しません。"
+      explanation: "クロスオブジェクト数式（例：`TEXT(Account.Rating)`）は参照時に親オブジェクトの値をリアルタイム計算して表示するため、親の値の変更が即座に全子レコードとレポートに反映され、データ重複や更新フローの保守も不要。デフォルト値数式は新規作成時にしか評価されず、親の更新に追従しない"
     },
     {
       id: "sc-sf-appbuilder-custom-permission-vr",
@@ -264,7 +264,7 @@
         "入力規則は使わず、金額項目をページレイアウト上で全員参照のみにする"
       ],
       correct: 1,
-      explanation: "入力規則やフローの例外制御にカスタム権限（Custom Permission）＋権限セットを用いると、ルール式にプロファイル名やユーザー ID をハードコードせずに済み、権限セットの割り当てだけで柔軟に例外対象を追加・剥奪できます。なおシステム管理者プロファイルであっても通常の入力規則はバイパスされません。"
+      explanation: "入力規則やフローの例外制御にカスタム権限（Custom Permission）＋権限セットを使うと、ルール式にプロファイル名やユーザー ID をハードコードせずに済み、権限セットの割り当てだけで例外対象を追加・剥奪できる。システム管理者プロファイルでも通常の入力規則はバイパスされない"
     },
     {
       id: "sc-sf-appbuilder-dynamic-forms",
@@ -279,7 +279,7 @@
         "コンパクトレイアウト（Compact Layout）に条件付きセクションを追加する"
       ],
       correct: 1,
-      explanation: "Lightning App Builder の動的フォーム（Dynamic Forms）を使えば、従来のページレイアウト単体では不可能だった「項目単位・セクション単位の動的な表示条件（レコード項目値、ユーザー権限、デバイス種別など）」をノーコードで設定でき、レコードタイプやページレイアウトの乱立を防げます。"
+      explanation: "Lightning App Builder の動的フォーム（Dynamic Forms）なら、ページレイアウト単体ではできなかった「項目単位・セクション単位の動的な表示条件（レコード項目値、ユーザー権限、デバイス種別など）」をノーコードで設定でき、レコードタイプやページレイアウトの乱立を防げる"
     },
     {
       id: "sc-sf-appbuilder-quick-action",
@@ -294,7 +294,7 @@
         "新しいレコードタイプを作成し、全ユーザーに強制割り当てする"
       ],
       correct: 1,
-      explanation: "オブジェクト固有のクイックアクション（レコードの作成）は親レコードのコンテキストを自動的に引き継げるため、関連オブジェクト作成時に親レコードの項目値を事前定義項目値（Predefined Field Values）として自動セットでき、モバイルでも最小項目で素早く入力できます。グローバルアクションは特定レコードに紐づかないため親レコード項目を参照できません。"
+      explanation: "オブジェクト固有のクイックアクション（レコードの作成）は親レコードのコンテキストを引き継ぐため、親レコードの項目値を事前定義項目値（Predefined Field Values）として自動セットでき、モバイルでも最小項目で素早く入力できる。グローバルアクションは特定レコードに紐づかないため親レコード項目を参照できない"
     },
     {
       id: "sc-sf-appbuilder-sandbox-types",
@@ -309,7 +309,7 @@
         "(1) Scratch Org ／ (2) Developer Sandbox"
       ],
       correct: 2,
-      explanation: "Partial Copy Sandbox は Sandbox テンプレートで選んだオブジェクトのサンプルデータ（最大 5 GB）を含み 5 日ごとに更新できるため UAT に最適です。Full Sandbox は本番データ・メタデータを丸ごと複製でき負荷試験・ステージングに最適ですが更新間隔は 29 日です。Developer / Developer Pro には本番レコードデータはコピーされません。"
+      explanation: "Partial Copy Sandbox は Sandbox テンプレートで選んだオブジェクトのサンプルデータ（最大 5 GB）を含み、5 日ごとに更新できるため UAT に最適。Full Sandbox は本番データ・メタデータを丸ごと複製でき負荷試験・ステージングに最適だが、更新間隔は 29 日。Developer / Developer Pro には本番レコードデータはコピーされない。"
     },
 
     // =========================================================================
@@ -328,7 +328,7 @@
         "`global` アクセス修飾子を付ければ共有ルールが自動適用される"
       ],
       correct: 2,
-      explanation: "`inherited sharing` を指定すると、呼び出し元が `with sharing` なら共有適用、`without sharing` なら共有バイパスと柔軟に引き継ぎつつ、エントリポイント（Aura/LWC コンポーネント、VF、REST サービス等）から直接実行された場合は安全側の `with sharing` として動作します。共有キーワードを省略した場合、直接実行時はシステムコンテキスト（共有無視）となるためセキュリティリスクになります。"
+      explanation: "`inherited sharing` を指定すると、呼び出し元が `with sharing` なら共有適用、`without sharing` なら共有バイパスを引き継ぎ、エントリポイント（Aura/LWC コンポーネント、VF、REST サービス等）から直接実行された場合は安全側の `with sharing` として動く。共有キーワードを省略すると、直接実行時はシステムコンテキスト（共有無視）となりセキュリティリスクになる"
     },
     {
       id: "sc-sf-dev-order-of-execution",
@@ -343,7 +343,7 @@
         "`before update` トリガ内で必ず `update Trigger.new;` を呼び出して値を確定させる"
       ],
       correct: 0,
-      explanation: "Salesforce の保存実行順序では、Before トリガはシステム／カスタム入力規則および DB 保存の前に実行されます。`before insert / before update` で `Trigger.new` の項目を変更すれば追加の DML 不要で保存され、入力規則の評価にも間に合います。`before` トリガ内で `Trigger.new` に対して DML を行うと例外が発生し、`after` トリガで自レコードを再更新すると余計な DML と再帰を招きます。"
+      explanation: "Salesforce の保存実行順序では、Before トリガはシステム／カスタム入力規則と DB 保存の前に実行される。`before insert / before update` で `Trigger.new` の項目を変えれば追加の DML なしで保存され、入力規則の評価にも間に合う。`before` トリガ内で `Trigger.new` に DML を行うと例外になり、`after` トリガで自レコードを再更新すると余計な DML と再帰を招く。"
     },
     {
       id: "sc-sf-dev-recursion-bulk",
@@ -358,7 +358,7 @@
         "トリガの冒頭で `isExecuted = false;` を毎回リセットすれば再帰もチャンク問題も解決する"
       ],
       correct: 1,
-      explanation: "400 件の一括 DML は同一トランザクション内で 200 件×2 回のトリガチャンクとして実行されます。Apex の static 変数はトランザクション終了まで生存するため、単純な Boolean フラグだと 2 回目の 200 件がすべて弾かれてしまいます。処理済みレコード ID を `static Set<Id>` で追跡するか、`Trigger.oldMap` と比較して実際に値が変わったレコードだけ処理するのが正しい設計です。"
+      explanation: "400 件の一括 DML は同一トランザクション内で 200 件×2 回のトリガチャンクとして実行される。Apex の static 変数はトランザクション終了まで残るため、単純な Boolean フラグだと 2 回目の 200 件がすべて弾かれる。処理済みレコード ID を `static Set<Id>` で追跡するか、`Trigger.oldMap` と比較して値が変わったレコードだけ処理するのが正しい設計。"
     },
     {
       id: "sc-sf-dev-async-apex",
@@ -373,7 +373,7 @@
         "`Schedulable` インターフェースを 1 分ごとに起動する構成"
       ],
       correct: 1,
-      explanation: "`Queueable` Apex は sObject やカスタムクラスなどの非プリミティブ型を引数に取れ、`System.enqueueJob()` でジョブ ID を取得して監視でき、さらにジョブ内から次の Queueable ジョブをチェインできます。`@future` はプリミティブ型（またはそのコレクション）しか引数に取れず、ジョブ ID も返さず、`@future` から別の `@future` を呼べません。"
+      explanation: "`Queueable` Apex は sObject やカスタムクラスなど非プリミティブ型を引数に取れ、`System.enqueueJob()` で得たジョブ ID で監視でき、ジョブ内から次の Queueable ジョブをチェインできる。`@future` はプリミティブ型（またはそのコレクション）しか引数に取れず、ジョブ ID も返さず、`@future` から別の `@future` を呼べない"
     },
     {
       id: "sc-sf-dev-mixed-dml",
@@ -388,7 +388,7 @@
         "`User` の挿入直前に `Test.startTest()` を置けば同一コンテキストでも例外が出なくなる"
       ],
       correct: 1,
-      explanation: "Salesforce ではセキュリティ権限の再計算整合性を保つため、同一トランザクション内で設定オブジェクト（User、Group、PermissionSetAssignment 等）と通常オブジェクト（Account、Opportunity 等）の DML を混在させると `MIXED_DML_OPERATION` 例外が発生します。テストコードでは `System.runAs` ブロックで分離し、本番処理では Queueable / `@future` で別トランザクションに分離します。"
+      explanation: "Salesforce では同一トランザクション内で設定オブジェクト（User、Group、PermissionSetAssignment 等）と通常オブジェクト（Account、Opportunity 等）の DML を混在させると、権限再計算の整合性を保つため `MIXED_DML_OPERATION` 例外が発生する。テストコードでは `System.runAs` ブロックで、本番処理では Queueable / `@future` で別トランザクションに分離する"
     },
     {
       id: "sc-sf-dev-partial-dml",
@@ -403,7 +403,7 @@
         "`Database.insert(contacts, true);` を実行して部分成功を有効化する"
       ],
       correct: 1,
-      explanation: "通常の `insert contacts;`（および第 2 引数 `allOrNone = true` の `Database.insert`）は 1 件でも失敗するとリスト全体がロールバックされます。部分成功を許可しつつ 1 回の DML でバルク処理するには `Database.insert(contacts, false)` を使い、戻り値の `Database.SaveResult` 配列から失敗レコードとエラーメッセージを取得します。ループ内 DML はガバナ制限（150 回上限）に抵触するアンチパターンです。"
+      explanation: "通常の `insert contacts;`（および第 2 引数 `allOrNone = true` の `Database.insert`）は 1 件でも失敗するとリスト全体がロールバックされる。部分成功を許して 1 回の DML でバルク処理するには `Database.insert(contacts, false)` を使い、戻り値の `Database.SaveResult` 配列から失敗レコードとエラーメッセージを取得する。ループ内 DML はガバナ制限（150 回上限）に抵触するアンチパターン。"
     },
     {
       id: "sc-sf-dev-soql-user-mode",
@@ -418,7 +418,7 @@
         "`without sharing` を宣言したうえで SOQL の `WHERE OwnerId = :UserInfo.getUserId()` だけを追加する"
       ],
       correct: 1,
-      explanation: "`with sharing` はレコード共有ルールのみを強制し、オブジェクト権限（CRUD）や項目レベルセキュリティ（FLS）は強制しません。SOQL の `WITH USER_MODE` と DML の `as user`（または `Database.queryWithBinds(..., AccessLevel.USER_MODE)` / `Security.stripInaccessible()`）を用いることで、CRUD・FLS・共有設定を一貫してユーザー権限で強制できます。"
+      explanation: "`with sharing` はレコード共有ルールだけを強制し、オブジェクト権限（CRUD）や項目レベルセキュリティ（FLS）は強制しない。SOQL の `WITH USER_MODE` と DML の `as user`（または `Database.queryWithBinds(..., AccessLevel.USER_MODE)` / `Security.stripInaccessible()`）を使えば、CRUD・FLS・共有設定をまとめてユーザー権限で強制できる"
     },
     {
       id: "sc-sf-dev-lwc-wire-vs-imperative",
@@ -433,7 +433,7 @@
         "ボタンクリック時に `window.location.reload()` を呼べば `@wire` のまま DML が成功する"
       ],
       correct: 0,
-      explanation: "`@wire` アダプタと `@AuraEnabled(cacheable=true)` はリアクティブなデータ読み取りとクライアントキャッシュ専用であり、メソッド内で DML を行うと実行時エラーになります。ボタン押下などのユーザー操作による更新処理は、`cacheable=true` を付けない Apex メソッドを JS から命令的（Imperative）に `async/await` または `.then()` で呼び出し、必要に応じて `refreshApex` や `notifyRecordUpdateAvailable` で画面を同期します。"
+      explanation: "`@wire` アダプタと `@AuraEnabled(cacheable=true)` はリアクティブなデータ読み取りとクライアントキャッシュ専用で、メソッド内で DML を行うと実行時エラーになる。ボタン押下などによる更新は、`cacheable=true` なしの Apex メソッドを JS から命令的（Imperative）に `async/await` か `.then()` で呼び、必要なら `refreshApex` や `notifyRecordUpdateAvailable` で画面を同期する"
     },
     {
       id: "sc-sf-dev-lwc-communication",
@@ -448,7 +448,7 @@
         "ブラウザの `localStorage` に値を書き込み、1 秒ごとの `setInterval` でポーリングする"
       ],
       correct: 2,
-      explanation: "LWC の通信は、親→子が `@api` プロパティ／メソッド、子→親が `CustomEvent`、そして DOM 階層上で無関係なコンポーネント間（LWC 同士だけでなく Aura・Visualforce 間も含む）の疎結合通信には Lightning Message Service（LMS）を使用するのが標準ベストプラクティスです。"
+      explanation: "LWC の通信は、親→子が `@api` プロパティ／メソッド、子→親が `CustomEvent`、DOM 階層上で無関係なコンポーネント間（LWC 同士に加え Aura・Visualforce 間も含む）の疎結合通信は Lightning Message Service（LMS）が標準ベストプラクティス"
     },
     {
       id: "sc-sf-dev-test-callout-async",
@@ -463,7 +463,7 @@
         "`Test.stopTest()` の内側にアサーションを書けば非同期ジョブの完了を自動で待機する"
       ],
       correct: 1,
-      explanation: "Apex テストでは実際の外部 HTTP 通信は禁止されているため `HttpCalloutMock`（または `StaticResourceCalloutMock`）と `Test.setMock` が必須です。さらに非同期 Apex（Queueable / Batch / Future）は `Test.stopTest()` が呼ばれた時点で同期的に完了するため、必ず `Test.startTest()`〜`Test.stopTest()` 内でジョブ投入し、`Test.stopTest()` の「後」で DB 結果を検証します。"
+      explanation: "Apex テストでは実際の外部 HTTP 通信が禁止されているため、`HttpCalloutMock`（または `StaticResourceCalloutMock`）と `Test.setMock` が必須。非同期 Apex（Queueable / Batch / Future）は `Test.stopTest()` の時点で同期的に完了するため、`Test.startTest()`〜`Test.stopTest()` 内でジョブを投入し、`Test.stopTest()` の「後」で DB 結果を検証する"
     },
 
     // =========================================================================
@@ -482,7 +482,7 @@
         "取引開始時に商談は自動作成されないため、必ず Screen Flow で商談を手動作成させる"
       ],
       correct: 0,
-      explanation: "リードのカスタム項目は取引開始（Convert）時に自動引き継ぎされません。リードオブジェクトの［リードの項目の対応付け（Map Lead Fields）］で、取引先・取引先責任者・商談の互換データ型カスタム項目へマッピングを設定する必要があります。リード割り当てルールはリードの所有者／キュー振り分け専用です。"
+      explanation: "リードのカスタム項目は取引開始（Convert）時に自動では引き継がれない。リードオブジェクトの［リードの項目の対応付け（Map Lead Fields）］で、取引先・取引先責任者・商談の互換データ型カスタム項目へのマッピング設定が必要。リード割り当てルールはリードの所有者／キュー振り分け専用。"
     },
     {
       id: "sc-sf-sales-campaign-influence",
@@ -497,7 +497,7 @@
         "リードを取引開始せずにキャンペーンの下にぶら下げたまま売上集計する"
       ],
       correct: 1,
-      explanation: "商談の「主キャンペーンソース」は 1 件のキャンペーンしか紐づけられません。複数のキャンペーン貢献度（初回接触・均等配分・最終接触など）を計測するには、商談に関与するキーマンを「取引先責任者の役割（Contact Roles）」として登録したうえで、カスタマイズ可能なキャンペーンインフルエンスを有効化します。"
+      explanation: "商談の「主キャンペーンソース」には 1 件のキャンペーンしか紐づけられない。複数キャンペーンの貢献度（初回接触・均等配分・最終接触など）を計測するには、関与するキーマンを「取引先責任者の役割（Contact Roles）」として登録し、カスタマイズ可能なキャンペーンインフルエンスを有効化する"
     },
     {
       id: "sc-sf-sales-etm-vs-teams",
@@ -512,7 +512,7 @@
         "取引先の条件に基づく共有ルールだけで売上予測の集計軸を構築する"
       ],
       correct: 2,
-      explanation: "エンタープライズテリトリー管理（ETM）は、地域・業種・規模などの属性ルールで取引先を柔軟に複数テリトリーへ自動割り当てでき、計画モデルでの事前シミュレーション・切り替え、およびテリトリー階層ベースのコラボレーション売上予測に対応します。取引先チームは個別案件のアドホックな協業向けであり、ロール階層は組織人事構造を表すため頻繁な営業エリア再編には向きません。"
+      explanation: "エンタープライズテリトリー管理（ETM）は、地域・業種・規模などの属性ルールで取引先を複数テリトリーへ自動割り当てでき、計画モデルでの事前シミュレーション・切り替えと、テリトリー階層ベースのコラボレーション売上予測に対応する。取引先チームは個別案件のアドホックな協業向け、ロール階層は組織人事構造を表すもので、頻繁な営業エリア再編には向かない"
     },
     {
       id: "sc-sf-sales-account-contact-rel",
@@ -527,7 +527,7 @@
         "個人取引先（Person Accounts）を有効化すれば法人兼務を自動管理できる"
       ],
       correct: 1,
-      explanation: "「複数の取引先への取引先責任者（Account Contact Relationships）」を有効化すると、1 件の取引先責任者を主取引先（直接）に加えて複数社（間接）へ関連づけられ、会社ごとの役割・開始日・有効フラグまで管理できます。カスタム参照項目を増やす設計はレポート集計や兼務社数増加に弱く、個人取引先は B2C 個人顧客向け機能です。"
+      explanation: "「複数の取引先への取引先責任者（Account Contact Relationships）」を有効化すると、1 件の取引先責任者を主取引先（直接）に加えて複数社（間接）へ関連づけ、会社ごとの役割・開始日・有効フラグまで管理できる。カスタム参照項目を増やす設計はレポート集計や兼務社数の増加に弱く、個人取引先は B2C 個人顧客向けの機能"
     },
     {
       id: "sc-sf-sales-pricebooks-quotes",
@@ -542,7 +542,7 @@
         "見積を作成すると商談商品の金額は自動的に最新見積で上書きされるため同期操作は不要である"
       ],
       correct: 0,
-      explanation: "Salesforce の商品管理では、カスタム価格表へ追加する前に必ず「標準価格表」への価格登録が必要です。また 1 つの商談には複数見積を作成できますが、商談商品と双方向同期できるのは同時に 1 つの見積だけであり、明示的に「同期の開始」を行うことで商談金額・商品明細が自動一致します。"
+      explanation: "Salesforce の商品管理では、カスタム価格表へ追加する前に「標準価格表」への価格登録が必須。1 つの商談に複数の見積を作成できるが、商談商品と双方向同期できるのは同時に 1 つの見積だけで、「同期の開始」を行うと商談金額・商品明細が自動で一致する"
     },
     {
       id: "sc-sf-sales-collaborative-forecasting",
@@ -557,7 +557,7 @@
         "すべての商談の売上予測分類を「パイプライン」のみに統一する"
       ],
       correct: 1,
-      explanation: "コラボレーション売上予測で「累積売上予測ロールアップ」を有効化すると、クローズ→コミット（クローズ＋コミット）→最善ケース（クローズ＋コミット＋最善ケース）→オープンパイプラインと段階的な見込額を一目で把握でき、マネージャー調整機能により元の商談金額を書き換えずに予測補正値を記録できます。"
+      explanation: "コラボレーション売上予測で「累積売上予測ロールアップ」を有効化すると、クローズ→コミット（クローズ＋コミット）→最善ケース（クローズ＋コミット＋最善ケース）→オープンパイプラインと段階的な見込額を一覧でき、マネージャー調整機能で元の商談金額を書き換えずに予測補正値を記録できる"
     },
     {
       id: "sc-sf-sales-eac-reporting",
@@ -572,7 +572,7 @@
         "EAC はカレンダー予定のみを同期し、メールは一切同期しない仕様である"
       ],
       correct: 1,
-      explanation: "Einstein 活動キャプチャ（EAC）で取り込まれたメールデータは（標準構成では）Salesforce のコア Activity レコードとして保存されないため、標準レポートビルダーの活動レポートには直接出てこないのが Sales Cloud コンサルタント試験の超頻出ポイントです。集計・分析には活動メトリクス項目や Activity 360 / 活動ダッシュボードを利用します。"
+      explanation: "Einstein 活動キャプチャ（EAC）で取り込んだメールデータは（標準構成では）Salesforce のコア Activity レコードとして保存されないため、標準レポートビルダーの活動レポートには直接出てこない（Sales Cloud コンサルタント試験の頻出点）。集計・分析には活動メトリクス項目や Activity 360 / 活動ダッシュボードを使う"
     },
     {
       id: "sc-sf-sales-path-kanban",
@@ -587,7 +587,7 @@
         "商談のフェーズごとに別々のカスタムアプリを作成する"
       ],
       correct: 0,
-      explanation: "セールスパス（Sales Path）はレコードタイプごとに商談フェーズの進行バーを表示し、フェーズ別の重要項目（Key Fields）と「成功へのガイダンス（チェックリストやスクリプト等）」を提示して営業プロセスを標準化できる標準機能です。カンバンビューと組み合わせればパイプライン全体の視覚管理も可能です。"
+      explanation: "セールスパス（Sales Path）はレコードタイプごとに商談フェーズの進行バーを表示し、フェーズ別の重要項目（Key Fields）と「成功へのガイダンス（チェックリストやスクリプト等）」を示して営業プロセスを標準化する標準機能。カンバンビューと組み合わせればパイプライン全体も視覚管理できる"
     },
     {
       id: "sc-sf-sales-agentforce-sdr-coach",
@@ -602,7 +602,7 @@
         "インバウンド一次対応：Agentforce Sales Coach Agent ／ ピッチ練習：Agentforce SDR Agent"
       ],
       correct: 0,
-      explanation: "Agentforce SDR Agent は 24 時間 365 日、見込み客（リード）からの質問応答・ヒアリング・異議処理・営業担当者のカレンダー参照によるミーティング予約まで自律的に実施します。一方、Agentforce Sales Coach Agent は商談ステージに応じたロールプレイ練習と客観的なフィードバックで営業スキル向上を支援します。"
+      explanation: "Agentforce SDR Agent は 24 時間 365 日、見込み客（リード）からの質問応答・ヒアリング・異議処理から、営業担当者のカレンダーを参照したミーティング予約までを自律的に行う。Agentforce Sales Coach Agent は商談ステージに応じたロールプレイ練習と客観的なフィードバックで営業スキル向上を支援する"
     },
     {
       id: "sc-sf-sales-data-cloud-upsell",
@@ -617,7 +617,7 @@
         "利用ログを CSV に圧縮して取引先レコードのファイル添付へ毎日アップロードする"
       ],
       correct: 1,
-      explanation: "数億行規模の利用ログを CRM オブジェクトへ直接投入するとストレージコストと性能が破綻します。Salesforce Data Cloud の Zero Copy Data Federation を使えば Snowflake 等の外部データを物理複製せず統合参照でき、計算済みインサイトやデータアクションで閾値超過時に Sales Cloud 側の Flow／商談生成をリアルタイム発火できます。"
+      explanation: "数億行規模の利用ログを CRM オブジェクトへ直接投入するとストレージコストと性能が破綻する。Salesforce Data Cloud の Zero Copy Data Federation なら Snowflake 等の外部データを物理複製せずに統合参照でき、計算済みインサイトやデータアクションで閾値超過時に Sales Cloud 側の Flow／商談生成をリアルタイムに発火できる"
     },
 
     // =========================================================================
@@ -636,7 +636,7 @@
         "(1) Web-to-Lead ルール ／ (2) 承認プロセス ／ (3) 共有ルール"
       ],
       correct: 0,
-      explanation: "Service Cloud の 3 大標準ケースルールは役割が明確に分かれています。初期の所有者／キュー決定が「ケース割り当てルール」、顧客への初回自動返信が「ケース自動応答ルール」、経過時間（営業時間考慮）に応じた未解決ケースの上位エスカレーション・通知が「ケースエスカレーションルール」です。"
+      explanation: "Service Cloud の 3 大標準ケースルールの役割は、初期の所有者／キュー決定が「ケース割り当てルール」、顧客への初回自動返信が「ケース自動応答ルール」、経過時間（営業時間考慮）に応じた未解決ケースの上位エスカレーション・通知が「ケースエスカレーションルール」"
     },
     {
       id: "sc-sf-service-entitlement-milestones",
@@ -651,7 +651,7 @@
         "ナレッジ記事に SLA 時間を記載し、エージェントが各自タイマーで計測する"
       ],
       correct: 1,
-      explanation: "顧客ごとの保守契約レベルに応じた複数段階の SLA（初回応答・回避策・解決）、期限前の警告アクション、超過時の違反アクション、および「顧客返信待ち」中のタイマー一時停止（IsStopped）を精密に管理できるのがエンタイトルメントプロセスとマイルストーンです。エスカレーションルールには一時停止や多段階タイマー可視化がありません。"
+      explanation: "顧客ごとの保守契約レベルに応じた複数段階の SLA（初回応答・回避策・解決）、期限前の警告アクション、超過時の違反アクション、「顧客返信待ち」中のタイマー一時停止（IsStopped）を管理できるのがエンタイトルメントプロセスとマイルストーン。エスカレーションルールには一時停止や多段階タイマーの可視化がない"
     },
     {
       id: "sc-sf-service-omnichannel-routing",
@@ -666,7 +666,7 @@
         "エージェントがリストビューから好きなケースを手動で引き取る（チェリーピッキング）運用にする"
       ],
       correct: 1,
-      explanation: "多軸条件（言語 × 製品 × 顧客ランク等）をキューベースだけで組むとキュー数が爆発します。Omni-Channel フローとスキルベースルーティングを使えば、ケース属性や顧客ランクから必要スキルと優先度を動的に割り当て、ステータスベース／タブベースのキャパシティ管理と組み合わせて最適なエージェントへ自動配分できます。"
+      explanation: "多軸条件（言語 × 製品 × 顧客ランク等）をキューだけで組むとキュー数が爆発する。Omni-Channel フローとスキルベースルーティングなら、ケース属性や顧客ランクから必要スキルと優先度を動的に割り当て、ステータスベース／タブベースのキャパシティ管理と組み合わせて最適なエージェントへ自動配分できる"
     },
     {
       id: "sc-sf-service-knowledge-categories",
@@ -681,7 +681,7 @@
         "データカテゴリは検索ラベル専用であり、閲覧権限の制御には一切使えない"
       ],
       correct: 0,
-      explanation: "Lightning Knowledge では、データカテゴリ（Data Categories）で階層分類とプロファイル／権限セット／ロール別の可視性制御を行い、公開チャネル（内部・顧客・パートナー・公開）で対象読者を制御します。また記事ライフサイクル（ドラフト→レビュー承認→公開→アーカイブ）とケースへの記事添付を組み合わせて解決率を高めます。"
+      explanation: "Lightning Knowledge では、データカテゴリ（Data Categories）で階層分類とプロファイル／権限セット／ロール別の可視性を制御し、公開チャネル（内部・顧客・パートナー・公開）で対象読者を制御する。記事ライフサイクル（ドラフト→レビュー承認→公開→アーカイブ）とケースへの記事添付を組み合わせて解決率を高める"
     },
     {
       id: "sc-sf-service-experience-deflection",
@@ -696,7 +696,7 @@
         "FAQ を 1 本の長い PDF にまとめてトップページに貼るだけにする"
       ],
       correct: 1,
-      explanation: "Experience Cloud のセルフサービスポータルに Case Deflection コンポーネントを配置すると、顧客が問い合わせ内容を入力した瞬間に該当する Knowledge 記事が動的に推薦され、起票前に自己解決へ誘導できます。さらに Customer Community ライセンスにより顧客自身が自分のケース状況を確認でき、電話・メール負荷を大幅削減できます。"
+      explanation: "Experience Cloud のセルフサービスポータルに Case Deflection コンポーネントを置くと、顧客が問い合わせ内容を入力した時点で該当する Knowledge 記事が推薦され、起票前に自己解決へ誘導できる。Customer Community ライセンスで顧客が自分のケース状況を確認でき、電話・メールの負荷を減らせる"
     },
     {
       id: "sc-sf-service-console-macros",
@@ -711,7 +711,7 @@
         "ケース割り当てルールでクローズ時に自動返信を送る"
       ],
       correct: 1,
-      explanation: "Service Console のマクロ（Macros）は、メール送信・クイックテキスト挿入・項目更新・ケースクローズなど複数ステップの反復画面操作を 1 クリックで自動実行する機能です（クイックテキスト単体は定型文の挿入のみ）。一括マクロ（Bulk Macros）を使えばリストビュー上の複数ケースへ同時適用も可能です。"
+      explanation: "Service Console のマクロ（Macros）は、メール送信・クイックテキスト挿入・項目更新・ケースクローズなど複数ステップの反復操作を 1 クリックで自動実行する（クイックテキスト単体は定型文の挿入のみ）。一括マクロ（Bulk Macros）ならリストビュー上の複数ケースへ同時に適用できる"
     },
     {
       id: "sc-sf-service-field-service",
@@ -726,7 +726,7 @@
         "Omni-Channel のチャットルーティングで現地エンジニアの移動経路を計算する"
       ],
       correct: 1,
-      explanation: "オンサイト派遣保守の標準ソリューションは Salesforce Field Service です。作業指示（Work Order）・作業指示品目・サービス予定（Service Appointment）を中心に、サービステリトリー・営業時間・スキル・スケジュールポリシーで最適ディスパッチを行い、オフライン対応の専用モバイルアプリで地下や工場内でも報告・署名取得ができます。"
+      explanation: "オンサイト派遣保守の標準ソリューションは Salesforce Field Service。作業指示（Work Order）・作業指示品目・サービス予定（Service Appointment）を中心に、サービステリトリー・営業時間・スキル・スケジュールポリシーで最適ディスパッチを行い、オフライン対応の専用モバイルアプリで地下や工場内でも報告・署名取得ができる"
     },
     {
       id: "sc-sf-service-cloud-voice",
@@ -741,7 +741,7 @@
         "Email-to-Case に音声ファイルを転送すればリアルタイム文字起こしされる"
       ],
       correct: 0,
-      explanation: "Service Cloud Voice はクラウドテレフォニー（Amazon Connect 等やパートナー CTI）を Service Console・Omni-Channel へネイティブ統合し、リアルタイム通話文字起こし、会話連動のナレッジ／Next Best Action 推薦、AI による通話後要約（Work Summaries）でオペレーターの対応品質と後処理時間（ACW）を劇的に改善します。"
+      explanation: "Service Cloud Voice はクラウドテレフォニー（Amazon Connect 等やパートナー CTI）を Service Console・Omni-Channel へネイティブ統合し、リアルタイム通話文字起こし、会話連動のナレッジ／Next Best Action 推薦、AI による通話後要約（Work Summaries）でオペレーターの対応品質と後処理時間（ACW）を改善する"
     },
     {
       id: "sc-sf-service-kpi-fcr-aht",
@@ -756,7 +756,7 @@
         "ケースの作成自体を禁止し、件数指標を下げる"
       ],
       correct: 1,
-      explanation: "AHT（平均処理時間）単独の過度な追求は、エージェントが問題を根本解決せず急いで通話終了・別部署転送を行う逆インセンティブを生み、初回解決率（FCR）と CSAT を悪化させます。Service Cloud コンサルティングでは AHT と FCR・CSAT のバランスを取り、ナレッジ・スキルベースルーティング・Service Console 効率化で本質的に解決速度を高めるのが正解です。"
+      explanation: "AHT（平均処理時間）だけを追うと、エージェントが根本解決せずに急いで通話を終えたり別部署へ転送したりする逆インセンティブが生まれ、初回解決率（FCR）と CSAT が悪化する。Service Cloud コンサルティングでは AHT と FCR・CSAT のバランスを取り、ナレッジ・スキルベースルーティング・Service Console の効率化で解決速度を高めるのが正解"
     },
     {
       id: "sc-sf-service-agentforce-handoff",
@@ -771,7 +771,7 @@
         "AI エージェントのシステムプロンプトだけでクレーム客へ一律返金処理を無制限に実行させる"
       ],
       correct: 1,
-      explanation: "Agentforce Service Agent の強みは、定型問い合わせの自律解決（ケース削減）と、複雑な判断や感情的配慮が必要な場面での Human-in-the-Loop（有人転送）の両立です。トピックの指示でエスカレーション基準を定義し、Omni-Channel フロー経由で会話コンテキストと要約を添えて有人エージェントへ転送することで、顧客に同じ説明を繰り返させず解決品質を高められます。"
+      explanation: "Agentforce Service Agent の強みは、定型問い合わせの自律解決（ケース削減）と、複雑な判断や感情的配慮が要る場面での Human-in-the-Loop（有人転送）の両立。トピックの指示でエスカレーション基準を定め、Omni-Channel フロー経由で会話コンテキストと要約を添えて有人エージェントへ転送すれば、顧客に同じ説明を繰り返させずに済む"
     },
 
     // =========================================================================
@@ -790,7 +790,7 @@
         "キャンセル用アクションの名前を英数字の連番（Action_01 等）に変えて説明文を空欄にする"
       ],
       correct: 0,
-      explanation: "Atlas Reasoning Engine は、各トピックの「分類説明（Classification Description）」「スコープ（Scope）」およびアクションの説明文（Description）をもとに自然言語で適切なトピックとアクションを推論選択します。境界が曖昧・重複していると誤分類が起きるため、明確で排他的な説明と、実行順序・業務制約を具体的に記した Instructions が不可欠です。"
+      explanation: "Atlas Reasoning Engine は、各トピックの「分類説明（Classification Description）」「スコープ（Scope）」とアクションの説明文（Description）をもとに、自然言語で適切なトピックとアクションを推論・選択する。境界が曖昧・重複していると誤分類が起きるため、明確で排他的な説明と、実行順序・業務制約を具体的に書いた Instructions が不可欠"
     },
     {
       id: "sc-sf-agentforce-action-selection",
@@ -805,7 +805,7 @@
         "すべて Prompt Template のみで CRM 更新と外部 REST API 署名計算まで実行する"
       ],
       correct: 1,
-      explanation: "Agentforce のカスタムアクションは用途別に使い分けます。CRM 内の宣言的な複数ステップ検索・更新には Autolaunched Flow、複雑な計算・独自暗号署名や外部 REST 連携などコードが必要な処理には `@InvocableMethod` 付き Apex、自然な要約・文章生成には Prompt Template を割り当てるのがベストプラクティスです。"
+      explanation: "Agentforce のカスタムアクションは用途で使い分ける。CRM 内の宣言的な複数ステップ検索・更新には Autolaunched Flow、複雑な計算・独自暗号署名や外部 REST 連携などコードが要る処理には `@InvocableMethod` 付き Apex、自然な要約・文章生成には Prompt Template を割り当てるのがベストプラクティス"
     },
     {
       id: "sc-sf-agentforce-user-security",
@@ -820,7 +820,7 @@
         "社外向け Service Agent にもログイン社員と同じプロファイルを割り当て、全オブジェクトへの削除権限を付与する"
       ],
       correct: 1,
-      explanation: "社外向け（未認証／ポータル顧客向け）の Agentforce Service Agent は専用の Agent User として動作するため、必要最小限のオブジェクト・項目・フロー実行権限だけをカスタム権限セットで付与することが極めて重要です。一方、社内向けエージェントは原則として実行ユーザー（ログイン中の社員）の権限と共有ルールを継承し、権限外データの漏洩を防ぎます。"
+      explanation: "社外向け（未認証／ポータル顧客向け）の Agentforce Service Agent は専用の Agent User として動くため、必要最小限のオブジェクト・項目・フロー実行権限だけをカスタム権限セットで付与する。社内向けエージェントは原則として実行ユーザー（ログイン中の社員）の権限と共有ルールを継承し、権限外データの漏洩を防ぐ"
     },
     {
       id: "sc-sf-agentforce-prompt-template-types",
@@ -835,7 +835,7 @@
         "(1) Flex ／ (2) Record Summary"
       ],
       correct: 1,
-      explanation: "Prompt Builder のテンプレート種別は目的に応じて明確に分かれています。Lightning レコードページ（Dynamic Forms）上の単一項目へ生成結果を直接埋めるのは「Field Generation」、営業メール作成は「Sales Emails」、複数オブジェクトや自由入力を組み合わせて Flow・Apex・Agentforce アクションから汎用的に呼ぶのが「Flex」テンプレートです。"
+      explanation: "Prompt Builder のテンプレート種別は目的で分かれる。Lightning レコードページ（Dynamic Forms）上の単一項目へ生成結果を直接埋めるのは「Field Generation」、営業メール作成は「Sales Emails」、複数オブジェクトや自由入力を組み合わせて Flow・Apex・Agentforce アクションから汎用的に呼ぶのは「Flex」テンプレート"
     },
     {
       id: "sc-sf-agentforce-dynamic-grounding",
@@ -850,7 +850,7 @@
         "差し込み項目に SQL の `JOIN` 文を直接記述する"
       ],
       correct: 1,
-      explanation: "標準の差し込み項目は主に単一レコードおよび親参照項目向けです。関連リストの条件絞り込み・件数制限・集計結果などを宣言的にプロンプトへグラウンディングするには、Prompt Builder 専用の「テンプレートトリガプロンプトフロー（Template-Triggered Prompt Flow）」でレコードを取得し、`Add Prompt Instructions` 要素でテキスト注入するのが推奨パターンです（より複雑な処理は Apex リソースも可）。"
+      explanation: "標準の差し込み項目は主に単一レコードと親参照項目向け。関連リストの条件絞り込み・件数制限・集計結果などを宣言的にグラウンディングするには、Prompt Builder 専用の「テンプレートトリガプロンプトフロー（Template-Triggered Prompt Flow）」でレコードを取得し、`Add Prompt Instructions` 要素でテキスト注入するのが推奨パターン（より複雑な処理は Apex リソースも可）"
     },
     {
       id: "sc-sf-agentforce-rag-retrievers",
@@ -865,7 +865,7 @@
         "Identity Resolution の名寄せルールだけで PDF 内の文章をベクトル検索する"
       ],
       correct: 0,
-      explanation: "Salesforce の RAG アーキテクチャでは、Data Cloud の非構造化データ（PDF、HTML、Knowledge 記事等）に対して「検索インデックス（Search Index）」を構築し、チャンク分割と埋め込みベクトル化を行います。そこから自動／カスタム生成される「Retriever（リトリーバー）」を Prompt Builder や Agentforce から呼び出すことで、ハイブリッド検索（ベクトル＋キーワード）による高精度グラウンディングを実現します。"
+      explanation: "Salesforce の RAG アーキテクチャでは、Data Cloud の非構造化データ（PDF、HTML、Knowledge 記事等）に「検索インデックス（Search Index）」を構築してチャンク分割と埋め込みベクトル化を行う。そこから自動／カスタム生成される「Retriever（リトリーバー）」を Prompt Builder や Agentforce から呼び出し、ハイブリッド検索（ベクトル＋キーワード）でグラウンディングする"
     },
     {
       id: "sc-sf-agentforce-data-cloud-dmo",
@@ -880,7 +880,7 @@
         "DLO から直接 Agentforce へ接続すれば重複顧客は自動的に統合される"
       ],
       correct: 1,
-      explanation: "Data Cloud の標準データパイプラインは「Data Streams（外部ソース取込）→ DLO（生データ格納）→ DMO（標準化されたデータモデルへマッピング）→ Identity Resolution（一致ルールで同一人物判定、調整ルールで優先値を決定し Unified Individual を生成）」の順で動作し、この統合プロファイルが Agentforce の根拠データになります。"
+      explanation: "Data Cloud の標準データパイプラインは「Data Streams（外部ソース取込）→ DLO（生データ格納）→ DMO（標準化されたデータモデルへマッピング）→ Identity Resolution（一致ルールで同一人物判定、調整ルールで優先値を決定し Unified Individual を生成）」の順。この統合プロファイルが Agentforce の根拠データになる"
     },
     {
       id: "sc-sf-agentforce-trust-layer-masking",
@@ -895,7 +895,7 @@
         "ログイン IP 範囲の制限"
       ],
       correct: 1,
-      explanation: "Einstein Trust Layer の Data Masking は、LLM へプロンプトを送信する直前にパターンベース（メール・クレカ・電話番号等）および項目ベースの PII をプレースホルダトークンへ置換し、外部 LLM から返却された応答をユーザーへ表示する前に元の値へデマスクします。Prompt Defense はプロンプトインジェクション対策、Toxicity Detection は有害表現のスコアリング機能です。"
+      explanation: "Einstein Trust Layer の Data Masking は、LLM へプロンプトを送る直前にパターンベース（メール・クレカ・電話番号等）と項目ベースの PII をプレースホルダトークンへ置換し、外部 LLM の応答をユーザーへ表示する前に元の値へデマスクする。Prompt Defense はプロンプトインジェクション対策、Toxicity Detection は有害表現のスコアリング機能"
     },
     {
       id: "sc-sf-agentforce-zdr-audit",
@@ -910,7 +910,7 @@
         "監査ログの保存先は外部 LLM ベンダーのダッシュボードのみである"
       ],
       correct: 1,
-      explanation: "Einstein Trust Layer では、ゲートウェイ経由で接続する外部 LLM プロバイダと Zero Data Retention（ZDR）契約を結んでおり、プロンプト・応答が外部保存されたりモデル学習に使われたりしません。同時に、自社側の Data Cloud に監査証跡（プロンプト・マスク前後・応答・有害性スコア・ユーザーフィードバック）を蓄積してガバナンス監査や品質改善に活用できます。"
+      explanation: "Einstein Trust Layer は、ゲートウェイ経由で接続する外部 LLM プロバイダと Zero Data Retention（ZDR）契約を結んでおり、プロンプト・応答が外部に保存されたりモデル学習に使われたりしない。自社側の Data Cloud には監査証跡（プロンプト・マスク前後・応答・有害性スコア・ユーザーフィードバック）が蓄積され、ガバナンス監査や品質改善に使える"
     },
     {
       id: "sc-sf-agentforce-testing-center",
@@ -925,7 +925,7 @@
         "Data Loader でテスト発話をケースレコードとして一括挿入すれば自動評価される"
       ],
       correct: 0,
-      explanation: "Agentforce Testing Center は、CSV 読み込みや AI 生成による多数のユーザー発話テストケースをバッチ実行し、Expected Topic・Expected Actions・Expected Outcome の 3 観点でエージェントの推論精度と応答品質を定量評価できる標準ツールです。リリース前検証やリグレッションテストに必須となります。"
+      explanation: "Agentforce Testing Center は、CSV 読み込みや AI 生成による多数のユーザー発話テストケースをバッチ実行し、Expected Topic・Expected Actions・Expected Outcome の 3 観点でエージェントの推論精度と応答品質を定量評価する標準ツール。リリース前検証やリグレッションテストに使う"
     }
   ];
 

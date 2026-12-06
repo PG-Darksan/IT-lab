@@ -20,7 +20,7 @@
         "Apache License 2.0 は強いコピーレフト（感染性）を持つため、社内利用のみであってもソースコードの一般公開が義務付けられる"
       ],
       correct: 1,
-      explanation: "MIT ライセンスや Apache License 2.0 はパーミッシブ（寛容型）ライセンスであり、著作権表示やライセンス文の記載などの条件を満たせばプロプライエタリ製品に組み込んでも自社部分のソース公開義務は生じません。さらに Apache 2.0 は明示的な特許ライセンス条項と特許報復条項を備えています。GPLv2/v3 は強いコピーレフトを持ち、ライブラリを静的・動的リンクして二次的著作物として配布する場合は原則として結合製品全体のソースコードを同一ライセンスで公開する義務が生じます。なお GPL でも外部へ配布せず社内利用のみであれば公開義務は発生しません（AGPL のネットワーク提供を除く）。"
+      explanation: "MIT ライセンスや Apache License 2.0 はパーミッシブ（寛容型）ライセンスで、著作権表示やライセンス文の記載などの条件を満たせば、プロプライエタリ製品に組み込んでも自社部分のソース公開義務は生じない。Apache 2.0 は明示的な特許ライセンス条項と特許報復条項も備える。GPLv2/v3 は強いコピーレフトを持ち、ライブラリを静的・動的リンクして二次的著作物として配布する場合、原則として結合製品全体のソースコードを同一ライセンスで公開する義務が生じる。GPL でも外部へ配布せず社内利用だけなら公開義務はない（AGPL のネットワーク提供を除く）。"
     },
     {
       id: "sc-lnx2-le-redirection-pipe",
@@ -35,7 +35,7 @@
         "`backup.sh > /var/log/backup.log 2>&1` と書けばログ保存と画面へのリアルタイム出力の両方を同時に実現できる"
       ],
       correct: 2,
-      explanation: "Bash などのシェルはリダイレクトを左から右へ順に評価します。`2>&1 > /var/log/backup.log` では最初に FD 2 を「その時点の FD 1（端末）」へ複製し、次に FD 1 だけをファイルへ切り替えるため、標準エラーは端末に残ってしまいます。ログファイル保存と画面表示を両立するには、`2>&1` で標準エラーを標準出力へ合流させたうえでパイプで `tee` に渡す `backup.sh 2>&1 | tee /var/log/backup.log`（追記なら `tee -a`）が正解です。`> file 2>&1` は両方ファイルへ保存しますが画面には表示されず、通常のパイプ `|` だけでは標準出力しか次コマンドへ渡りません。"
+      explanation: "Bash などのシェルはリダイレクトを左から右へ順に評価する。`2>&1 > /var/log/backup.log` では、まず FD 2 を「その時点の FD 1（端末）」へ複製し、次に FD 1 だけをファイルへ切り替えるため、標準エラーは端末に残る。ログ保存と画面表示を両立するには、`2>&1` で標準エラーを標準出力へ合流させてからパイプで `tee` に渡す `backup.sh 2>&1 | tee /var/log/backup.log`（追記なら `tee -a`）が正解。`> file 2>&1` は両方をファイルへ保存するが画面には出ず、通常のパイプ `|` だけでは標準出力しか次のコマンドへ渡らない。"
     },
     {
       id: "sc-lnx2-le-dir-exec-perm",
@@ -50,7 +50,7 @@
         "`summary.txt` の所有者が `root` のままではグループメンバーが読めないため、`chown alice /srv/reports/summary.txt` が必須である"
       ],
       correct: 0,
-      explanation: "Linux のディレクトリにおいて、`r` 権限は「ファイル名一覧の取得（`ls`）」のみを許可し、ディレクトリ内への移動（`cd`）や配下ファイルの inode 参照・読み取り（`cat`、`ls -l`）にはディレクトリ自身の実行権（`x`：サーチ／トラバース権限）が必須です。したがって `chmod g+x /srv/reports` でグループへ `x` を付与するのが最小権限に沿う正解です。テキストファイルの読み取りにファイル側の `x` やディレクトリ側の `w` は不要であり、`summary.txt` には既にグループ `r` があるため所有者変更も不要です。"
+      explanation: "ディレクトリの `r` は「ファイル名一覧の取得（`ls`）」だけを許可し、内部への移動（`cd`）や配下ファイルの inode 参照・読み取り（`cat`、`ls -l`）にはディレクトリ自身の実行権（`x`：サーチ／トラバース権限）が要る。よって最小権限に沿う正解は `chmod g+x /srv/reports`。テキストファイルの読み取りにファイル側の `x` やディレクトリ側の `w` は不要で、`summary.txt` は既にグループ `r` を持つので所有者変更も要らない。"
     },
     {
       id: "sc-lnx2-le-tar-compression",
@@ -65,7 +65,7 @@
         "`tar -cJf app.tar.xz /var/log/app` で高圧縮な xz アーカイブを作成し、`tar -tJf app.tar.xz` で内容一覧を確認後、`tar -xJf app.tar.xz -C /tmp/restore` で指定ディレクトリへ展開する"
       ],
       correct: 3,
-      explanation: "Linux の代表的な圧縮方式では、`gzip`（`-z`）が高速・標準圧縮、`bzip2`（`-j`）が中間、`xz`（`-J`）が CPU 負荷・時間は大きいものの最も高い圧縮率（特にテキストログで顕著）を実現します。また `tar -t` で展開前にファイル一覧を確認でき、展開先ディレクトリ変更には `-C <dir>` オプションを使用します。`tar -xf archive /tmp/restore` はアーカイブ内の `/tmp/restore` というメンバだけを抽出する指定になってしまい、`gzip -r` は各ファイルを個別に `.gz` 化するだけで単一アーカイブにはなりません。`tar -d` は差分比較（`--diff`）オプションです。"
+      explanation: "`gzip`（`-z`）は高速・標準圧縮、`bzip2`（`-j`）は中間、`xz`（`-J`）は CPU 負荷と時間が大きい代わりに圧縮率が最も高い（テキストログで特に顕著）。`tar -t` で展開前にファイル一覧を確認でき、展開先は `-C <dir>` で指定する。`tar -xf archive /tmp/restore` はアーカイブ内の `/tmp/restore` というメンバだけを抽出する指定になり、`gzip -r` は各ファイルを個別に `.gz` 化するだけで単一アーカイブにならない。`tar -d` は差分比較（`--diff`）オプション。"
     },
     {
       id: "sc-lnx2-le-passwd-shadow",
@@ -80,7 +80,7 @@
         "第 3・第 4 フィールドの `33:33` はパスワードの最小・最大有効日数であり、サービスアカウントでも `/bin/bash` を設定しないとデーモンを起動できない"
       ],
       correct: 1,
-      explanation: "Linux では `ls -l` や `ps` などの一般コマンドが UID をユーザー名に変換するため `/etc/passwd` は全ユーザーから読み取り可能（`0644`）である必要があります。そのままパスワードハッシュを置くとオフライン辞書攻撃の対象になるため、第 2 フィールドにプレースホルダ `x` を置き、実際のソルト付きパスワードハッシュや有効期限を `/etc/shadow`（`0640` や `0000`）へ分離するシャドウパスワード方式を採用しています。第 3・第 4 フィールドは UID・プライマリ GID であり、補助グループは `/etc/group` で管理されます。サービスアカウントは対話ログインを防ぐため `/usr/sbin/nologin` にするのが標準であり、デーモン起動自体は可能です。"
+      explanation: "`ls -l` や `ps` などが UID をユーザー名に変換するため、`/etc/passwd` は全ユーザーが読める（`0644`）必要がある。ここにパスワードハッシュを置くとオフライン辞書攻撃の対象になるので、第 2 フィールドはプレースホルダ `x` とし、ソルト付きハッシュや有効期限は `/etc/shadow`（`0640` や `0000`）へ分離する（シャドウパスワード方式）。第 3・第 4 フィールドは UID・プライマリ GID で、補助グループは `/etc/group` で管理する。サービスアカウントは対話ログインを防ぐため `/usr/sbin/nologin` にするのが標準で、デーモンは起動できる。"
     },
     {
       id: "sc-lnx2-le-proc-net-triage",
@@ -95,7 +95,7 @@
         "`top` でロードアベレージが 0 になるまで待機すれば、ハングしたプロセスは自動的に SIGKILL で再起動される"
       ],
       correct: 2,
-      explanation: "`ss -tlnp` はリッスン中の TCP ソケット（`-tl`）を名前解決せず数値表示（`-n`）し、該当プロセス情報（`-p`）とともに確認できる標準コマンドです。プロセス終了時はまずデフォルトシグナルの `SIGTERM`（`kill -15` / `kill 4820`）を送り、アプリケーションがトラップしてバッファフラッシュやソケット切断などのクリーンアップを完了できるようにします。`kill -9`（SIGKILL）はプロセスに捕捉させず強制終了するためデータ破損の危険があり最終手段です。また `ping` は ICMP 用であり TCP ポート番号指定はできず、`kill -1`（SIGHUP）は通常設定リロードに使われます。"
+      explanation: "`ss -tlnp` はリッスン中の TCP ソケット（`-tl`）を名前解決せず数値表示（`-n`）し、プロセス情報（`-p`）と併せて確認できる。終了時はまずデフォルトシグナルの `SIGTERM`（`kill -15` / `kill 4820`）を送り、アプリがトラップしてバッファフラッシュやソケット切断などのクリーンアップを済ませられるようにする。`kill -9`（SIGKILL）は捕捉させずに強制終了するためデータ破損の危険があり、最終手段。`ping` は ICMP 用で TCP ポートを指定できず、`kill -1`（SIGHUP）は通常設定リロードに使う。"
     },
 
     // =========================================================================
@@ -114,7 +114,7 @@
         "`mount -o remount,rw /` でルートを読み書き可能にしたうえで `blkid` で対象パーティションの UUID を調べ、`/etc/fstab` を `UUID=...` 形式（必要に応じて非必須ボリュームへ `nofail` オプション付与）へ修正し、`mount -a` で検証してから再起動する"
       ],
       correct: 3,
-      explanation: "デバイス名（`/dev/sdb1` 等）はディスク追加やコントローラ初期化順序で変わり得るため、`/etc/fstab` には `blkid` や `lsblk -f` で取得した不変の `UUID=`（または `LABEL=`）を使うのが原則です。Emergency Mode で `/` が読み取り専用のままでは `/etc/fstab` を保存できないため、まず `mount -o remount,rw /` で再マウントします。またデータ用など起動必須でない外部ボリュームには `nofail` を付けると欠損時でも起動停止を防げ、再起動前に `mount -a`（または `findmnt --verify`）で構文・マウント検証を行うのが鉄則です。`mkfs.ext4` は既存データを破壊します。"
+      explanation: "デバイス名（`/dev/sdb1` 等）はディスク追加やコントローラ初期化順序で変わり得るので、`/etc/fstab` には `blkid` や `lsblk -f` で得た不変の `UUID=`（または `LABEL=`）を使う。Emergency Mode で `/` が読み取り専用のままでは `/etc/fstab` を保存できないため、まず `mount -o remount,rw /` で再マウントする。起動に必須でないデータ用ボリュームには `nofail` を付ければ欠損時も起動が止まらない。再起動前に `mount -a`（または `findmnt --verify`）で構文とマウントを検証する。`mkfs.ext4` は既存データを破壊する。"
     },
     {
       id: "sc-lnx2-l1-special-perm-umask",
@@ -129,7 +129,7 @@
         "`chmod 2770 /srv/share`（SGID のみ）を設定すれば、同じ `devteam` メンバー同士による他人ファイルの削除も自動的に禁止される"
       ],
       correct: 0,
-      explanation: "ディレクトリに対する SGID（`2000`）は配下に新規作成されるファイル・サブディレクトリの所有グループを親ディレクトリと同一（`devteam`）に継承させ、スティッキービット（`1000`）はディレクトリに書き込み権があっても所有者・ディレクトリ所有者・root 以外による削除やリネームを禁止します。両方を組み合わせた `3770`（`drwxrws--T` / `drwxrws--t`）に加え、既定 `umask 0022` だと新規ファイルが `644`（グループ書込不可）になるため、`umask 0002` にしてグループ書き込み可（`664`/`775`）にするのが正解です。SUID（`4000`）は Linux のディレクトリではグループ継承を行わず、`1777` 単独ではグループ継承が効きません。"
+      explanation: "ディレクトリの SGID（`2000`）は、配下に新規作成するファイル・サブディレクトリの所有グループを親と同じ（`devteam`）にする。スティッキービット（`1000`）は、書き込み権があっても所有者・ディレクトリ所有者・root 以外による削除やリネームを禁止する。両方を組み合わせた `3770`（`drwxrws--T` / `drwxrws--t`）に加え、既定の `umask 0022` では新規ファイルが `644`（グループ書込不可）になるため、`umask 0002` でグループ書き込み可（`664`/`775`）にするのが正解。SUID（`4000`）は Linux のディレクトリではグループ継承を行わず、`1777` 単独でもグループ継承は効かない。"
     },
     {
       id: "sc-lnx2-l1-hardlink-vs-symlink",
@@ -144,7 +144,7 @@
         "シンボリックリンク（`ln -s`）を作成すれば同一 inode を共有するため、元ファイル `/var/data/app.conf` を削除しても `/etc/app/app.conf` から引き続きデータを読み取れる"
       ],
       correct: 2,
-      explanation: "inode 番号は各ファイルシステム内で一意に管理されるため、同一 inode を直接参照するハードリンクは異なるファイルシステム（マウントポイント）を跨いで作成できず `EXDEV`（Invalid cross-device link）エラーになります。別パーティション間やディレクトリへのリンクには、独立した inode に参照先パス文字列を格納するシンボリックリンク（`ln -s`）を使います。元ファイルを削除した場合、ハードリンクはリンクカウントが 0 になるまでデータが残りますが、シンボリックリンクは参照先を失いリンク切れ（dangling symlink）になります。"
+      explanation: "inode 番号はファイルシステムごとに一意なので、同一 inode を直接参照するハードリンクは別のファイルシステム（マウントポイント）を跨げず、`EXDEV`（Invalid cross-device link）エラーになる。別パーティション間やディレクトリへのリンクには、独立した inode に参照先パス文字列を格納するシンボリックリンク（`ln -s`）を使う。元ファイルを削除すると、ハードリンクはリンクカウントが 0 になるまでデータが残るが、シンボリックリンクは参照先を失いリンク切れ（dangling symlink）になる。"
     },
     {
       id: "sc-lnx2-l1-systemd-target-deps",
@@ -159,7 +159,7 @@
         "`systemctl disable graphical.target` を実行し、`webapp.service` には `Requires=` を削除して `After=postgresql.service` だけを残せば PostgreSQL も自動起動される"
       ],
       correct: 1,
-      explanation: "`systemctl set-default multi-user.target` は `/etc/systemd/system/default.target` のシンボリックリンクを書き換えて次回起動時のターゲットを永続変更します（`isolate` は現在のランタイム切替のみ）。また systemd では依存関係（`Requires=` / `Wants=`）と起動順序（`After=` / `Before=`）が意図的に分離されており、`Requires=` だけでは並列起動されてしまいます。起動順序を保証するには `After=postgresql.service` の併記が必須です。逆に `After=` だけでは対象ユニットの起動をトリガーしません。また現代の systemd 環境では `/etc/inittab` は使用されません。"
+      explanation: "`systemctl set-default multi-user.target` は `/etc/systemd/system/default.target` のシンボリックリンクを書き換え、次回起動以降のターゲットを永続変更する（`isolate` は現在のランタイム切替のみ）。systemd では依存関係（`Requires=` / `Wants=`）と起動順序（`After=` / `Before=`）が分離されており、`Requires=` だけでは並列起動される。順序を保証するには `After=postgresql.service` の併記が必須で、逆に `After=` だけでは対象ユニットの起動をトリガーしない。現代の systemd 環境では `/etc/inittab` は使われない。"
     },
     {
       id: "sc-lnx2-l1-pkg-apt-dnf",
@@ -174,7 +174,7 @@
         "`apt update` だけを実行すれば未設定パッケージの依存関係が自動的にダウンロードされ、設定ファイル削除には `apt autoremove` のみを行えばよい"
       ],
       correct: 0,
-      explanation: "低レベルツールの `dpkg -i`（RPM 系では `rpm -ivh`）はリポジトリへのアクセス機能を持たないため、不足している依存パッケージを自動取得できません。高レベルツールの `apt install ./monitoring-agent.deb`（RHEL 系では `dnf install ./pkg.rpm`）を使うか、`dpkg -i` 失敗直後に `apt-get -f install`（`--fix-broken`）を実行することで依存関係を自動解決できます。また `apt remove` や `dpkg -r` は `/etc` 配下の設定ファイルを残すため、設定ごと完全削除するには `apt purge`（`dpkg -P`）を使います。`--force-all` は依存破損のまま導入して実行時エラーを招きます。"
+      explanation: "低レベルツールの `dpkg -i`（RPM 系では `rpm -ivh`）はリポジトリにアクセスできず、不足する依存パッケージを自動取得できない。高レベルツールの `apt install ./monitoring-agent.deb`（RHEL 系では `dnf install ./pkg.rpm`）を使うか、`dpkg -i` 失敗直後に `apt-get -f install`（`--fix-broken`）を実行すれば依存関係を自動解決できる。`apt remove` や `dpkg -r` は `/etc` 配下の設定ファイルを残すので、設定ごと消すには `apt purge`（`dpkg -P`）を使う。`--force-all` は依存が壊れたまま導入し、実行時エラーを招く。"
     },
     {
       id: "sc-lnx2-l1-cron-vs-systemd-timer",
@@ -189,7 +189,7 @@
         "crontab 内の `%` は改行文字として解釈されるため `\\%` へエスケープが必要（さらに cron の最小 `PATH` にも注意）であり、停止中のキャッチアップと `journald` 統合まで満たすには `OnCalendar=*-*-* 03:00:00` と `Persistent=true` を設定した systemd `.timer` + `.service` へ移行するのが最適である"
       ],
       correct: 3,
-      explanation: "Vixie cron の仕様上、コマンド行中の `%` はエスケープ（`\\%`）しない限り改行として扱われ、`date +%F` が途中で分断されて構文エラーになります（また cron は最小限の `PATH` しか持たない点も頻出の罠です）。さらに通常の cron は停止中に逃したジョブを補完しません。systemd タイマーユニットで `OnCalendar=` と `Persistent=true` を設定すれば、最終実行時刻を記録して起動後に未実行分を自動キャッチアップでき、実行結果の標準出力・標準エラーも `journalctl -u` で一元管理できます。"
+      explanation: "Vixie cron ではコマンド行の `%` はエスケープ（`\\%`）しない限り改行として扱われ、`date +%F` が分断されて構文エラーになる（cron が最小限の `PATH` しか持たない点も頻出の罠）。通常の cron は停止中に逃したジョブを補完しない。systemd タイマーユニットで `OnCalendar=` と `Persistent=true` を設定すれば、最終実行時刻を記録して起動後に未実行分を自動キャッチアップでき、標準出力・標準エラーも `journalctl -u` で一元管理できる。"
     },
 
     // =========================================================================
@@ -208,7 +208,7 @@
         "`find /var/log/app -name '*.log' -exec awk '$9==500 {print $1}' {} + | uniq -c | sort -n | tail -n 5`"
       ],
       correct: 2,
-      explanation: "空白を含むファイル名を `find | xargs` へ渡すと空白で引数分割されてエラーになるため、`-print0 | xargs -0` で NULL 文字区切りにするのが鉄則です。さらに複数ファイル検索時に `grep` が行頭へ付けるファイル名プレフィックスを `-h`（`--no-filename`）で抑止して `awk '{print $1}'` で IP を抽出し、`uniq -c` は隣接する重複行しか数えないため必ず事前に `sort` してから `uniq -c | sort -rn | head -n 5` で降順上位 5 件を出します。他の選択肢は空白ファイル名で壊れる、`sort` を省略して `uniq -c` が正しく集計できない、`sort -u` で件数を失うなどの欠陥があります。"
+      explanation: "空白を含むファイル名を `find | xargs` へ渡すと空白で引数が分割されるため、`-print0 | xargs -0` で NULL 文字区切りにする。複数ファイル検索で `grep` が行頭に付けるファイル名プレフィックスを `-h`（`--no-filename`）で抑え、`awk '{print $1}'` で IP を抽出する。`uniq -c` は隣接する重複行しか数えないので、先に `sort` してから `uniq -c | sort -rn | head -n 5` で降順上位 5 件を出す。他の選択肢は空白ファイル名で壊れる、`sort` を省いて `uniq -c` が正しく集計できない、`sort -u` で件数を失うなどの欠陥がある。"
     },
     {
       id: "sc-lnx2-lpic1-grub2-boot-param",
@@ -223,7 +223,7 @@
         "`grub.cfg` は起動時に毎回自動再生成される仕様のため、`/etc/default/grub` の書式ミスではなく `initramfs` の再構築（`dracut`）漏れだけが原因である"
       ],
       correct: 1,
-      explanation: "`/etc/default/grub` は設定テンプレートに過ぎず、編集後は必ず `grub2-mkconfig -o /boot/grub2/grub.cfg`（ディストリビューションにより EFI パスまたは `update-grub`）を実行して GRUB2 実体設定へ反映する必要があります（RHEL 9 等 BLS 環境では `grubby --update-kernel=ALL --args=...` も利用可能）。また一時的に 1 回だけブートパラメータを変えるには、GRUB2 メニュー画面で対象エントリを選び `e` キーで編集画面に入り、`linux`（または `linuxefi`）行の末尾に `systemd.unit=rescue.target` などを追記して `Ctrl+x`（または `F10`）で起動します。`/proc/cmdline` は読み取り専用のカーネル情報であり編集できません。"
+      explanation: "`/etc/default/grub` はテンプレートにすぎず、編集後に `grub2-mkconfig -o /boot/grub2/grub.cfg`（ディストリビューションにより EFI パスまたは `update-grub`）で GRUB2 の実設定へ反映する（RHEL 9 等の BLS 環境では `grubby --update-kernel=ALL --args=...` も可）。1 回だけパラメータを変えるには、GRUB2 メニューで対象エントリを選んで `e` で編集し、`linux`（または `linuxefi`）行の末尾に `systemd.unit=rescue.target` などを追記して `Ctrl+x`（または `F10`）で起動する。`/proc/cmdline` は読み取り専用のカーネル情報で編集できない。"
     },
     {
       id: "sc-lnx2-lpic1-inode-exhaustion",
@@ -238,7 +238,7 @@
         "`df -i` を確認する。`IUse%` が `100%` なら大量の小ファイル（メールキューやセッションファイル等）による inode 枯渇が原因であり、ファイル数が異常に多いディレクトリを特定して不要ファイルを削除すれば空き inode が回復する"
       ],
       correct: 3,
-      explanation: "ext4 などのファイルシステムでは、データブロック容量（`df -h`）に余裕があっても、ファイルごとに 1 つ消費する inode テーブルが上限に達すると新規ファイル作成が `ENOSPC`（No space left on device）で失敗します。`df -i` で `IUse% 100%` を確認し、`for d in /var/*; do echo \"$(find \"$d\" | wc -l) $d\"; done` などで大量の小ファイル（`/var/spool/postfix/maildrop` や一時セッション等）を特定・削除します。ext4 の inode 総数は `mkfs.ext4` 作成時に固定されるためオンライン増加はできず、XFS へのオンライン変換も存在しません。"
+      explanation: "ext4 などではデータブロック容量（`df -h`）に余裕があっても、ファイルごとに 1 つ消費する inode が尽きると新規作成が `ENOSPC`（No space left on device）で失敗する。`df -i` で `IUse% 100%` を確かめ、`for d in /var/*; do echo \"$(find \"$d\" | wc -l) $d\"; done` などで大量の小ファイル（`/var/spool/postfix/maildrop` や一時セッション等）を特定して削除する。ext4 の inode 総数は `mkfs.ext4` 時に固定されオンラインで増やせず、XFS へのオンライン変換もない。"
     },
     {
       id: "sc-lnx2-lpic1-ssh-key-auth",
@@ -253,7 +253,7 @@
         "`id_ed25519`（秘密鍵）の内容をサーバ側の `/home/ops/.ssh/authorized_keys` に追記すればエラーが解消される"
       ],
       correct: 0,
-      explanation: "OpenSSH は既定で `StrictModes yes` が有効であり、他者が書き換えられる権限（グループ・その他への `w` 権限）がホームディレクトリ、`~/.ssh`、`authorized_keys` に付いていると鍵改ざんリスクとみなして認証を拒否します。`~/.ssh` を `700`、`authorized_keys` を `600`、所有者を本人へ修正し、公開鍵ログインが成功することを別ターミナルで検証してから `PasswordAuthentication no` 等を適用します。設定反映前に `sshd -t` で構文エラーがないか検査し、現行セッションを保ったまま `reload` するのが締め出し防止の鉄則です。秘密鍵は決してサーバへ置いてはいけません。"
+      explanation: "OpenSSH は既定で `StrictModes yes` が有効で、ホームディレクトリ、`~/.ssh`、`authorized_keys` に他者が書き換えられる権限（グループ・その他への `w` 権限）があると、鍵改ざんのリスクとみなして認証を拒否する。`~/.ssh` を `700`、`authorized_keys` を `600`、所有者を本人に直し、公開鍵ログインの成功を別ターミナルで確かめてから `PasswordAuthentication no` 等を適用する。反映前に `sshd -t` で構文エラーを検査し、現行セッションを保ったまま `reload` すれば締め出しを防げる。秘密鍵はサーバへ置かない。"
     },
     {
       id: "sc-lnx2-lpic1-network-route-dns",
@@ -268,7 +268,7 @@
         "NetworkManager を停止せず `systemctl restart systemd-journald` を実行すれば、直前に実行した `ip route` の内容が設定ファイルへ自動保存される"
       ],
       correct: 2,
-      explanation: "`ip route add`（旧 `route add` も同様）は稼働中カーネルのルーティングテーブルを変更するのみで再起動すると失われます。また `systemd-resolved` 環境では `/etc/resolv.conf` が `/run/systemd/resolve/stub-resolv.conf` 等へのシンボリックリンクとして管理されており、手動編集は上書きされます。NetworkManager 管理下では `nmcli connection modify`（または Ubuntu の `netplan`）で静的ルートと DNS を定義し、`nmcli con up` で適用することで再起動後も確実に維持されます。適用後は `ip route get 10.20.0.10` や `resolvectl status` で確認できます。"
+      explanation: "`ip route add`（旧 `route add` も同様）は稼働中カーネルのルーティングテーブルを変えるだけで、再起動で消える。`systemd-resolved` 環境の `/etc/resolv.conf` は `/run/systemd/resolve/stub-resolv.conf` 等へのシンボリックリンクで、手動編集は上書きされる。NetworkManager 管理下では `nmcli connection modify`（Ubuntu なら `netplan`）で静的ルートと DNS を定義し、`nmcli con up` で適用すれば再起動後も残る。確認は `ip route get 10.20.0.10` や `resolvectl status` で行う。"
     },
     {
       id: "sc-lnx2-lpic1-shared-libs",
@@ -283,7 +283,7 @@
         "`chmod +x /opt/mathfast/lib/libmathfast.so.2` を実行して `/usr/bin` にシンボリックリンクを張れば動的リンカが自動検索する"
       ],
       correct: 1,
-      explanation: "動的リンク実行ファイルが要求する共有ライブラリは `ldd <binary>` で確認できます。動的リンカ（`ld-linux.so`）のシステム全体検索パスへ独自ディレクトリを恒久追加するには、`/etc/ld.so.conf.d/*.conf` にパスを記載したあと `ldconfig` を実行してバイナリキャッシュ `/etc/ld.so.cache` を更新するのが正規手順です。`LD_LIBRARY_PATH` は実行時の個別プロセス環境変数（しかも SUID バイナリではセキュリティ上無視される）に過ぎず、`/etc/ld.so.cache` はバイナリファイルのため直接編集できません。また `/usr/bin` は実行コマンド用であり標準ライブラリ検索パスではありません。"
+      explanation: "動的リンク実行ファイルが要求する共有ライブラリは `ldd <binary>` で確認できる。動的リンカ（`ld-linux.so`）のシステム全体の検索パスへ独自ディレクトリを恒久追加するには、`/etc/ld.so.conf.d/*.conf` にパスを書き、`ldconfig` でバイナリキャッシュ `/etc/ld.so.cache` を更新する。`LD_LIBRARY_PATH` は実行時のプロセスごとの環境変数にすぎず（SUID バイナリではセキュリティ上無視される）、`/etc/ld.so.cache` はバイナリファイルなので直接編集できない。`/usr/bin` は実行コマンド用で、標準ライブラリ検索パスではない。"
     },
 
     // =========================================================================
@@ -302,7 +302,7 @@
         "`insmod` コマンドは `modprobe` より高機能で依存関係も自動解決するため、今後のモジュール制御はすべて `insmod` と `/boot/config-*` の直接編集で行う"
       ],
       correct: 0,
-      explanation: "`sysctl -w` や `/proc/sys/` への書き込みは稼働中メモリのみの一時変更であり、永続化には `/etc/sysctl.d/*.conf` へ記述して `sysctl --system` で適用します。また `/etc/modprobe.d/` の `blacklist` 指令はハードウェア自動検出（udev 等）によるロードは防ぎますが、別モジュールやプログラムが明示的に `modprobe cramfs` を要求すると読み込まれてしまいます。`install cramfs /bin/true`（または `/bin/false`）を設定するとモジュールロード処理自体がダミーコマンドに置き換わり完全に抑止できます。なお依存関係を解決するのは `insmod` ではなく `modprobe` です。"
+      explanation: "`sysctl -w` や `/proc/sys/` への書き込みは稼働中メモリだけの一時変更で、永続化には `/etc/sysctl.d/*.conf` に書いて `sysctl --system` で適用する。`/etc/modprobe.d/` の `blacklist` 指令はハードウェア自動検出（udev 等）によるロードは防ぐが、別モジュールやプログラムが明示的に `modprobe cramfs` を要求すると読み込まれる。`install cramfs /bin/true`（または `/bin/false`）を設定すればロード処理自体がダミーコマンドに置き換わり、完全に抑止できる。依存関係を解決するのは `insmod` ではなく `modprobe`。"
     },
     {
       id: "sc-lnx2-l2-bind-zone-dnssec",
@@ -317,7 +317,7 @@
         "プライマリ側ゾーンファイルの SOA レコードの `Serial` 番号を増加させ忘れたためセカンダリが変更を検知できていない。`Serial` をインクリメントしてリロードし、`allow-transfer` をセカンダリ IP＋TSIG 鍵に限定するとともに、DNSSEC 署名（RRSIG）の有効期限管理と親ゾーン DS レコードとの整合性を維持する"
       ],
       correct: 3,
-      explanation: "BIND のゾーン転送（AXFR/IXFR）では、セカンダリがプライマリの SOA `Serial` 値（慣例的に `YYYYMMDDnn`）を比較し、大きい値に増えている場合のみ差分・全量を取得します。レコードを編集しても Serial を上げ忘れると同期されません。またゾーン情報漏洩を防ぐため `allow-transfer` にセカンダリの IP と TSIG 共通鍵認証を指定します（TCP 53 番を全遮断すると AXFR や大きな DNSSEC 応答が壊れます）。DNSSEC では親ゾーンの DS レコードと子ゾーンの KSK（DNSKEY）の不整合や RRSIG 期限切れが検証リゾルバでの `SERVFAIL` を引き起こします。"
+      explanation: "BIND のゾーン転送（AXFR/IXFR）では、セカンダリがプライマリの SOA `Serial`（慣例的に `YYYYMMDDnn`）を比べ、増えたときだけ差分・全量を取得する。Serial を上げ忘れると同期されない。ゾーン情報の漏洩防止には `allow-transfer` にセカンダリの IP と TSIG 共通鍵認証を指定する（TCP 53 番を全遮断すると AXFR や大きな DNSSEC 応答が壊れる）。DNSSEC では親ゾーンの DS レコードと子ゾーンの KSK（DNSKEY）の不整合や RRSIG の期限切れが、検証リゾルバで `SERVFAIL` を起こす。"
     },
     {
       id: "sc-lnx2-l2-nginx-tls-xff",
@@ -332,7 +332,7 @@
         "Nginx で `proxy_pass` の代わりに `return 301` を使えば、バックエンドが常にクライアントの実 IP を TCP レベルで直接受信できる"
       ],
       correct: 1,
-      explanation: "L7 リバースプロキシ経由では TCP 接続元がプロキシ自身（`10.0.1.10`）になるため、エッジプロキシが実際の接続元 `$remote_addr` と元スキーム `$scheme` を `X-Real-IP` / `X-Forwarded-For` / `X-Forwarded-Proto` として付与して転送します。ただしクライアントは任意の `X-Forwarded-For` を偽装できるため、インターネット境界のプロキシでは外部からの偽装値を信用せず `$remote_addr` を基準にし、バックエンド側も `set_real_ip_from 10.0.1.10;`（`0.0.0.0/0` は厳禁）と信頼できるプロキシからのヘッダだけを解釈する構成が必須です。"
+      explanation: "L7 リバースプロキシ経由では TCP 接続元がプロキシ自身（`10.0.1.10`）になるため、エッジプロキシが実際の接続元 `$remote_addr` と元スキーム `$scheme` を `X-Real-IP` / `X-Forwarded-For` / `X-Forwarded-Proto` として付けて転送する。クライアントは `X-Forwarded-For` を偽装できるので、インターネット境界のプロキシは外部からの値を信用せず `$remote_addr` を基準にし、バックエンドも `set_real_ip_from 10.0.1.10;`（`0.0.0.0/0` は厳禁）で信頼できるプロキシからのヘッダだけを解釈する"
     },
     {
       id: "sc-lnx2-l2-nfsv4-root-squash",
@@ -347,7 +347,7 @@
         "`/etc/exports` を編集したあとは NFS サーバの OS ごと再起動しない限り変更が一切反映されない"
       ],
       correct: 2,
-      explanation: "NFS は既定で `root_squash` が有効になっており、クライアント側の `root` からのアクセスを非特権ユーザー（`nobody` / `nfsnobody`）へ変換します。これにより万一クライアント端末の root が乗っ取られても、NFS サーバ上の共有領域へ root 所有の悪意あるファイルを作成する権限昇格を防いでいます。`no_root_squash` はバックアップサーバなど極めて限定的な要件以外では避けるべきであり、通常の共有書き込みは一般ユーザー／グループ権限で設計します。なお NFSv4 は TCP 2049 番の単一ポートのみで動作し、設定反映は `exportfs -ra` でオンライン実行可能です。"
+      explanation: "NFS は既定で `root_squash` が有効で、クライアントの `root` からのアクセスを非特権ユーザー（`nobody` / `nfsnobody`）へ変換する。これでクライアント端末の root が乗っ取られても、サーバの共有領域へ root 所有の悪意あるファイルを作る権限昇格を防げる。`no_root_squash` はバックアップサーバなど限定的な要件以外では避け、通常の共有書き込みは一般ユーザー／グループ権限で設計する。NFSv4 は TCP 2049 番の単一ポートだけで動作し、設定は `exportfs -ra` でオンライン反映できる。"
     },
     {
       id: "sc-lnx2-l2-pam-control-flags",
@@ -362,7 +362,7 @@
         "PAM 設定ファイルの変更は `sshd` だけでなくカーネル再起動を行わない限り絶対に適用されない"
       ],
       correct: 0,
-      explanation: "PAM の制御フラグにおいて、`sufficient` は「先行する `required` に失敗がなければ、このモジュールが成功した時点で残りのモジュールを評価せず直ちに成功を返す」という短絡挙動を持ちます（失敗しても無視されて次へ進みます）。そのため `pam_unix.so` の後ろに置いた `pam_access.so` や `pam_faillock.so` はパスワード正解時にバイパスされてしまいます。`required`（失敗を記録しつつ最後まで実行）や `requisite`（失敗した瞬間に即座に拒否終了）を `sufficient` より前に配置するのが正しい設計です。"
+      explanation: "PAM の制御フラグ `sufficient` は「先行する `required` に失敗がなければ、このモジュールが成功した時点で残りのモジュールを評価せず直ちに成功を返す」という短絡挙動を持つ（失敗しても無視して次へ進む）。そのため `pam_unix.so` の後ろの `pam_access.so` や `pam_faillock.so` は、パスワード正解時にバイパスされる。`required`（失敗を記録しつつ最後まで実行）や `requisite`（失敗した瞬間に拒否終了）を `sufficient` より前に置くのが正しい設計。"
     },
     {
       id: "sc-lnx2-l2-systemd-cgroups-v2",
@@ -377,7 +377,7 @@
         "`systemctl edit report-gen.service` でドロップイン（`/etc/systemd/system/report-gen.service.d/override.conf`）を作成し、`[Service]` に `MemoryHigh=4G`、`MemoryMax=6G`、`CPUQuota=200%` を設定して `systemctl daemon-reload`・再適用する"
       ],
       correct: 3,
-      explanation: "`systemctl edit <unit>` は `/etc/systemd/system/<unit>.d/override.conf` に差分設定を作成するため、パッケージアップデートで `/usr/lib/systemd/system/` のベンダー定義が更新されても設定が消えません。cgroups v2 の `MemoryHigh` は超過時にプロセスへメモリ回収プレッシャーとスロットリングを掛けるソフトリミット、`MemoryMax` は超過時にその cgroup 内で OOM Killer を発動させて他サービスへの波及を防ぐハードリミットです（`MemoryHigh < MemoryMax` の順で設定）。`CPUQuota=200%` は 2 論理 CPU 分に制限します。なお `/etc/security/limits.conf` は PAM セッション向けであり systemd デーモンには適用されません。"
+      explanation: "`systemctl edit <unit>` は `/etc/systemd/system/<unit>.d/override.conf` に差分設定を作るため、パッケージ更新で `/usr/lib/systemd/system/` のベンダー定義が変わっても設定は消えない。cgroups v2 の `MemoryHigh` は超過時にメモリ回収プレッシャーとスロットリングを掛けるソフトリミット、`MemoryMax` は超過時にその cgroup 内で OOM Killer を発動させ他サービスへの波及を防ぐハードリミット（`MemoryHigh < MemoryMax` の順で設定）。`CPUQuota=200%` は 2 論理 CPU 分に制限する。`/etc/security/limits.conf` は PAM セッション向けで、systemd デーモンには適用されない。"
     },
 
     // =========================================================================
@@ -396,7 +396,7 @@
         "SPF レコードはメール本文の改ざん検知を行う公開鍵署名の仕組みであるため、DKIM を設定していれば SPF やリレー制限は不要である"
       ],
       correct: 1,
-      explanation: "Postfix でオープンリレーを防ぐ基本は `mynetworks` を信頼済み内部セグメントのみに限定したうえで、`smtpd_recipient_restrictions`（または `smtpd_relay_restrictions`）に `permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination` を配置し、未認証の外部宛て中継を拒否することです。SMTP ポート 25 は暗号化非対応の外部 MTA とも相互接続する必要があるため日和見 TLS（`may`）を用い、クライアント送信用の 587 番では `encrypt` で暗号化を強制します。SPF は送信元 IP を TXT レコードで宣言する仕組みであり、許可外を厳格拒否（HardFail）させるには `-all` を指定します（`+all` は全 IP 許可になり逆効果）。"
+      explanation: "Postfix でオープンリレーを防ぐには、`mynetworks` を信頼済みの内部セグメントに限り、`smtpd_recipient_restrictions`（または `smtpd_relay_restrictions`）に `permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination` を置いて未認証の外部宛て中継を拒否する。ポート 25 は暗号化非対応の外部 MTA ともつなぐ必要があるので日和見 TLS（`may`）とし、クライアント送信用の 587 番は `encrypt` で暗号化を強制する。SPF は送信元 IP を TXT レコードで宣言する仕組みで、許可外を厳格拒否（HardFail）させるには `-all` を指定する（`+all` は全 IP 許可で逆効果）。"
     },
     {
       id: "sc-lnx2-lpic2-raid-mdadm",
@@ -411,7 +411,7 @@
         "RAID 6 は 4 本のディスクで 3 本同時故障まで耐えられるうえ、RAID 10 より常にランダムライト性能が高い"
       ],
       correct: 2,
-      explanation: "RAID 5 はランダムライト 1 回ごとに旧データ・旧パリティ読み出しと新データ・新パリティ書き込み（計 4 I/O）のライトペナルティが発生し、さらに 8 TB クラスの大容量 HDD ではリビルドに長時間を要してその間の追加故障リスク（URE 等）が高まります。ランダムライト重視の DB ではパリティ計算不要でリビルドも高速な RAID 10 が最適です（容量効率優先かつ 2 本同時故障耐性が必要なら RAID 6）。また最も重要な原則として、RAID は物理ディスク故障への可用性対策に過ぎず、誤った `DELETE` や `rm -rf`、ランサムウェア暗号化は即座に全ディスクへ反映されるため、バックアップの代替には一切なりません。"
+      explanation: "RAID 5 はランダムライト 1 回ごとに旧データ・旧パリティの読み出しと新データ・新パリティの書き込み（計 4 I/O）のライトペナルティが生じ、8 TB クラスの大容量 HDD ではリビルドが長引いてその間の追加故障リスク（URE 等）が高まる。ランダムライト重視の DB には、パリティ計算が不要でリビルドも速い RAID 10 が最適（容量効率優先で 2 本同時故障耐性が要るなら RAID 6）。RAID は物理ディスク故障への可用性対策にすぎず、誤った `DELETE` や `rm -rf`、ランサムウェア暗号化は即座に全ディスクへ反映されるため、バックアップの代わりにはならない。"
     },
     {
       id: "sc-lnx2-lpic2-bottleneck-triage",
@@ -426,7 +426,7 @@
         "Linux のロードアベレージは実行可能（`R`）だけでなくディスク I/O 待ちの割込不可スリープ（`D`）も含む。`b=11`・`wa=71%`・高 `si/so`・`%util=99.8%` から、メモリ不足による激しいスワッピング（スラッシング）とストレージ I/O 飽和が根本原因であり、メモリ消費プロセスの特定・増設や I/O 削減を優先すべきである"
       ],
       correct: 3,
-      explanation: "Linux のロードアベレージは CPU 実行待ち（`R`）だけでなく、ストレージ I/O 完了待ちなどの Uninterruptible Sleep（`D` 状態、`vmstat` の `b` 列）もカウントに含みます。本ケースでは `r=1`・`us=12%` と CPU 演算自体は余力がある一方、`b=11`、`wa=71%`（I/O 待ち CPU 時間）、`si`/`so`（大量のスワップイン／アウト）、`iostat` の `%util` 約 100% と高い `await` が観測されており、メモリ逼迫によるスラッシングがディスク I/O を飽和させている典型例です。CPU だけを増やしても改善せず、メモリ消費原因の解消や RAM 増設・ストレージ改善が必要です。"
+      explanation: "Linux のロードアベレージは CPU 実行待ち（`R`）に加え、I/O 完了待ちなどの Uninterruptible Sleep（`D` 状態、`vmstat` の `b` 列）も数える。本ケースは `r=1`・`us=12%` で CPU に余力がある一方、`b=11`、`wa=71%`（I/O 待ち CPU 時間）、`si`/`so`（大量のスワップイン／アウト）、`iostat` の `%util` 約 100% と高い `await` から、メモリ逼迫によるスラッシングがディスク I/O を飽和させていると分かる。CPU を増やしても改善せず、メモリ消費原因の解消や RAM 増設・ストレージ改善が要る。"
     },
     {
       id: "sc-lnx2-lpic2-chrony-logrotate",
@@ -441,7 +441,7 @@
         "`lsof` はネットワークソケット専用のツールであり、削除済みファイルを握るプロセスは `df -i` でのみ特定できる"
       ],
       correct: 0,
-      explanation: "Linux ではファイルへのリンク（ディレクトリエントリ）を `rm` や `mv` で消しても、いずれかのプロセスがそのファイルの FD を開いたまま保持している限り実データブロックは解放されません。`lsof +L1` でリンク数 0 の `(deleted)` ファイルを開くプロセスを特定し、デーモンへ `SIGHUP`／`reload`（`logrotate` の `postrotate` スクリプト）を送って新ログを開き直させるのが定石です（再オープン非対応なら `copytruncate`）。また `chrony` は起動直後の大きなズレ以外はクロック周波数を微調整する slew 方式で時刻を滑らかに合わせ、ログ順序や証明書検証の破綻を防ぎます。"
+      explanation: "Linux では `rm` や `mv` でファイルへのリンク（ディレクトリエントリ）を消しても、プロセスがその FD を開いたまま保持している限り実データブロックは解放されない。`lsof +L1` でリンク数 0 の `(deleted)` ファイルを開くプロセスを特定し、デーモンへ `SIGHUP`／`reload`（`logrotate` の `postrotate` スクリプト）を送って新ログを開き直させるのが定石（再オープン非対応なら `copytruncate`）。`chrony` は起動直後の大きなズレ以外はクロック周波数を微調整する slew 方式で時刻を滑らかに合わせ、ログ順序や証明書検証の破綻を防ぐ。"
     },
     {
       id: "sc-lnx2-lpic2-ssh-proxyjump-tunnel",
@@ -456,7 +456,7 @@
         "踏み台サーバの `sshd_config` で `GatewayPorts yes` を設定し、`ssh -L 0.0.0.0:15432:10.0.2.50:5432` で全インターフェースに公開する"
       ],
       correct: 1,
-      explanation: "ローカルポートフォワーディング `-L 127.0.0.1:15432:10.0.2.50:5432` は管理端末のループバック `15432` 番への接続を SSH 暗号化トンネル経由で踏み台から `10.0.2.50:5432` へ転送します（`-R` は逆方向のリモートフォワード）。また多段 SSH 接続において `ProxyJump`（`-J`）は踏み台上で TCP 転送のみを行い、管理端末と最終宛先の間で直接エンドツーエンド認証・暗号化を確立するため、踏み台へ秘密鍵を置く必要も、侵害時に悪用され得る `ssh -A`（Agent Forwarding ソケット）を踏み台に露出させるリスクも排除できます。"
+      explanation: "ローカルポートフォワーディング `-L 127.0.0.1:15432:10.0.2.50:5432` は、管理端末のループバック `15432` 番への接続を SSH 暗号化トンネルで踏み台から `10.0.2.50:5432` へ転送する（`-R` は逆方向のリモートフォワード）。多段接続の `ProxyJump`（`-J`）は踏み台で TCP 転送だけを行い、管理端末と最終宛先の間で直接エンドツーエンドの認証・暗号化を確立するので、踏み台に秘密鍵を置く必要も、侵害時に悪用され得る `ssh -A`（Agent Forwarding ソケット）を踏み台に露出させるリスクもない"
     },
     {
       id: "sc-lnx2-lpic2-backup-rsync",
@@ -471,7 +471,7 @@
         "差分バックアップ（Differential）は前回バックアップ（前日分）からの変更のみを保存するため、週の後半でもバックアップサイズが最小に保たれる"
       ],
       correct: 2,
-      explanation: "`rsync --link-dest=<前回世代ディレクトリ>` は前回世代と同一内容・同一属性のファイルをコピーせずハードリンクで参照共有するため、増分並みの小さな追加容量と高速転送で、各世代ディレクトリが独立した完全なスナップショットのように振る舞います。また `--delete` を伴う `rsync` では `-n`（`--dry-run`）で削除・上書き対象を事前確認し、転送元末尾の `/` の有無（`/data/` は中身、`/data` はディレクトリ自体）に細心の注意を払います。なお増分バックアップは「前回バックアップ以降の差分」でリストアに全増分世代の順次適用が必要、差分バックアップは「前回フル以降の全差分」でリストアはフル＋最新差分の 2 段階で済む、という対比が逆になっています。"
+      explanation: "`rsync --link-dest=<前回世代ディレクトリ>` は前回と同一内容・同一属性のファイルをコピーせずハードリンクで共有するので、増分並みの小さな追加容量と高速転送で、各世代が独立した完全なスナップショットとして使える。`--delete` 付きの `rsync` は `-n`（`--dry-run`）で削除・上書き対象を事前確認し、転送元末尾の `/` の有無（`/data/` は中身、`/data` はディレクトリ自体）に注意する。増分バックアップは「前回バックアップ以降の差分」でリストアに全増分世代の順次適用が要り、差分バックアップは「前回フル以降の全差分」でリストアはフル＋最新差分の 2 段階で済む。誤りの選択肢はこの対比が逆。"
     },
 
     // =========================================================================
@@ -490,7 +490,7 @@
         "`samba-tool domain provision --use-rfc2307` で AD DC をプロビジョニングし、統合された `samba-ad-dc`（`samba`）デーモンを起動したうえで、クライアントの DNS 参照先を Samba 内蔵 DNS（または `BIND9_DLZ`）へ向けて `_ldap._tcp`・`_kerberos._tcp` の SRV レコードを解決できるようにする"
       ],
       correct: 3,
-      explanation: "Samba AD DC は `samba-tool domain provision`（UNIX UID/GID 属性を使う場合は `--use-rfc2307`）で構築し、旧来の個別サービス（`smbd`/`nmbd`/`winbindd`）を無効化して統合デーモン `samba`（`samba-ad-dc.service`）を起動します。Active Directory のドメイン参加や認証では、クライアントが DNS の SRV レコード（`_ldap._tcp.dc._msdcs.<realm>`、`_kerberos._tcp.<realm>` 等）を引いて DC を発見するため、外部 DNS や `/etc/hosts` では解決できず、必ず Samba 内部 DNS または `BIND9_DLZ` 連携 DNS を参照させる必要があります。"
+      explanation: "Samba AD DC は `samba-tool domain provision`（UNIX UID/GID 属性を使うなら `--use-rfc2307`）で構築し、旧来の `smbd`/`nmbd`/`winbindd` を無効化して統合デーモン `samba`（`samba-ad-dc.service`）を起動する。AD のドメイン参加や認証では、クライアントが DNS の SRV レコード（`_ldap._tcp.dc._msdcs.<realm>`、`_kerberos._tcp.<realm>` 等）で DC を探すため、外部 DNS や `/etc/hosts` では解決できず、Samba 内部 DNS か `BIND9_DLZ` 連携 DNS を参照させる"
     },
     {
       id: "sc-lnx2-l300-samba-acl-xattr",
@@ -505,7 +505,7 @@
         "共有ディレクトリを FAT32 でフォーマットしてマウントすれば、Windows 互換の NTFS ACL をネイティブに保存できる"
       ],
       correct: 0,
-      explanation: "POSIX の基本 `rwx`（さらには POSIX ACL でも）には、Windows NTFS ACL が持つ「明示的な拒否（Deny）ACE」「細分化された継承フラグ」「所有権取得権限」などを完全に表現できない制約があります。Samba で `vfs objects = acl_xattr` と `map acl inherit = yes` を有効にすると、Windows の完全な NT セキュリティ記述子をファイルシステムの拡張属性（`security.NTACL`）にそのまま格納でき、RSAT やエクスプローラから Windows ファイルサーバ同等の権限管理が可能になります（Windows 専用共有で POSIX `mask` との干渉を避けるには `acl_xattr:ignore system acls = yes` も併用します）。"
+      explanation: "POSIX の基本 `rwx`（POSIX ACL でも）では、Windows NTFS ACL の「明示的な拒否（Deny）ACE」「細分化された継承フラグ」「所有権取得権限」などを完全には表現できない。Samba で `vfs objects = acl_xattr` と `map acl inherit = yes` を有効にすると、Windows の NT セキュリティ記述子をファイルシステムの拡張属性（`security.NTACL`）にそのまま格納でき、RSAT やエクスプローラから Windows ファイルサーバと同等の権限管理ができる（Windows 専用共有で POSIX `mask` との干渉を避けるには `acl_xattr:ignore system acls = yes` も併用する）"
     },
     {
       id: "sc-lnx2-l300-openldap-dit-slapcat",
@@ -520,7 +520,7 @@
         "`slapcat` は必ず `slapd` をアンインストールしてから実行する必要があり、`userPassword` の保護には `by * read` を先頭に置くのが正しい"
       ],
       correct: 1,
-      explanation: "OpenLDAP のアクセス制御（`olcAccess`）は上から順に評価され、最初にマッチした `to <対象>` 句（およびその中の最初にマッチした `by <主体>` 句）で評価が確定する First-Match 原則です（`break` 制御を使わない限り後続は読まれません）。そのため `to * by * read` が先頭にあると `userPassword` まで全ユーザーに読み取られてしまいます。より限定的な `attrs=userPassword` ルールを上位に置く必要があります。またバックアップは稼働中 DB ファイルの単純コピーではなく、`slapcat`（`-n 0` で `cn=config`、`-n 1` で DIT データ）を使って一貫した LDIF を出力し、リストア時は `slapd` 停止下で `slapadd`＋所有者修正を行います。"
+      explanation: "OpenLDAP のアクセス制御（`olcAccess`）は上から順に評価され、最初にマッチした `to <対象>` 句（とその中で最初にマッチした `by <主体>` 句）で確定する First-Match 原則（`break` 制御を使わない限り後続は読まれない）。そのため `to * by * read` が先頭にあると `userPassword` まで全ユーザーに読まれるので、より限定的な `attrs=userPassword` ルールを上に置く。バックアップは稼働中 DB ファイルの単純コピーではなく `slapcat`（`-n 0` で `cn=config`、`-n 1` で DIT データ）で一貫した LDIF を出力し、リストアは `slapd` 停止下で `slapadd`＋所有者修正を行う。"
     },
     {
       id: "sc-lnx2-l300-ldap-starttls-ldaps",
@@ -535,7 +535,7 @@
         "StartTLS は TCP 636 番ポート専用プロトコルであるため、`-H ldaps://10.0.10.5:389` と指定し直せば証明書検証を通過する"
       ],
       correct: 2,
-      explanation: "StartTLS（TCP 389 番）でクライアントが `TLS_REQCERT demand` を設定している場合、信頼済み CA（`TLS_CACERT`）による署名検証に加えて「接続先ホスト名がサーバ証明書の SAN（または CN）と一致すること」を厳格に検証します。IP アドレス `10.0.10.5` で接続すると `DNS:ldap01.example.com` と不一致になるため、FQDN で接続して DNS 解決させるのが正解です。`TLS_REQCERT never` は証明書検証を無効化し MITM に無防備になります。また `-Z` は StartTLS 失敗時に平文のまま続行してしまう危険があるため、暗号化を強制するには `-ZZ` を使います。"
+      explanation: "StartTLS（TCP 389 番）で `TLS_REQCERT demand` だと、信頼済み CA（`TLS_CACERT`）による署名に加え「接続先ホスト名がサーバ証明書の SAN（または CN）と一致すること」を厳格に検証する。IP アドレス `10.0.10.5` で接続すると `DNS:ldap01.example.com` と一致しないので、FQDN で接続して DNS で解決させる。`TLS_REQCERT never` は証明書検証を無効にし、MITM に無防備になる。`-Z` は StartTLS 失敗時に平文で続行するため、暗号化の強制には `-ZZ` を使う。"
     },
     {
       id: "sc-lnx2-l300-kerberos-kdc-ntp",
@@ -550,7 +550,7 @@
         "Kerberos はリプレイ攻撃を防ぐためオーセンティケータにタイムスタンプを含め、KDC とクライアント間の時刻差が既定 300 秒（5 分）を超えると認証を拒否する。`chrony`（NTP）で KDC・全ホストの時刻を正確に同期したうえで、AS から TGT を取得（`kinit`）→ TGS からサービスチケット取得（`klist` で確認）の流れを正常化する"
       ],
       correct: 3,
-      explanation: "Kerberos では、ユーザーがまず `kinit` で KDC の AS（Authentication Server）から TGT を取得し、次にその TGT を TGS（Ticket Granting Server）へ提示して各サービス用のサービスチケットを受け取ります。チケットやオーセンティケータの盗聴・再送（リプレイ攻撃）を防ぐためタイムスタンプ検証を行っており、既定の許容ズレ（`clockskew = 300` 秒＝5 分）を超過すると `Clock skew too great` で拒否されます。`clockskew` を極端に広げるのはリプレイ耐性を損なうため厳禁であり、KDC を含めた全サーバで `chrony`/NTP による正確な時刻同期を保つのが必須要件です。"
+      explanation: "Kerberos では、まず `kinit` で KDC の AS（Authentication Server）から TGT を取得し、その TGT を TGS（Ticket Granting Server）へ提示して各サービス用のサービスチケットを受け取る。チケットやオーセンティケータの盗聴・再送（リプレイ攻撃）を防ぐためタイムスタンプを検証しており、既定の許容ズレ（`clockskew = 300` 秒＝5 分）を超えると `Clock skew too great` で拒否される。`clockskew` を極端に広げるとリプレイ耐性を損なうため厳禁で、KDC を含む全サーバで `chrony`/NTP による正確な時刻同期を保つ必要がある。"
     },
     {
       id: "sc-lnx2-l300-freeipa-sssd-cache",
@@ -565,7 +565,7 @@
         "SSSD のキャッシュをクリアするには `/etc/ipa/default.conf` を削除して毎回 `ipa-client-install --uninstall` をやり直す必要がある"
       ],
       correct: 0,
-      explanation: "FreeIPA クライアントでは SSSD（System Security Services Daemon）が NSS（`/etc/nsswitch.conf` の `sss`）と PAM（`pam_sss.so`）の橋渡しを担います。`/etc/sssd/sssd.conf` で `cache_credentials = True` を有効にしておくと、オンライン認証成功時にソルト付きハッシュ化した認証情報がローカル LDB キャッシュ（`/var/lib/sss/db/`）へ安全に保存され、FreeIPA サーバへ到達できないオフライン状態でも認証を継続できます。グループ変更や sudo ルール更新を即時反映したいときは `sss_cache -E`（全キャッシュ無効化）や `sss_cache -u <user>` を使用します。"
+      explanation: "FreeIPA クライアントでは SSSD（System Security Services Daemon）が NSS（`/etc/nsswitch.conf` の `sss`）と PAM（`pam_sss.so`）を橋渡しする。`/etc/sssd/sssd.conf` で `cache_credentials = True` にすると、オンライン認証の成功時にソルト付きハッシュの認証情報がローカル LDB キャッシュ（`/var/lib/sss/db/`）に保存され、サーバに届かないオフライン時も認証できる。グループや sudo ルールの変更を即時反映するには `sss_cache -E`（全キャッシュ無効化）や `sss_cache -u <user>` を使う。"
     },
 
     // =========================================================================
@@ -584,7 +584,7 @@
         "証明書に有効期限（`notAfter`）を設定しておけば、秘密鍵が漏洩した場合でも CRL や OCSP などの失効確認機構は一切不要である"
       ],
       correct: 2,
-      explanation: "堅牢な PKI 運用ではルート CA をオフライン（エアギャップ）保管し、日常の証明書発行は中間 CA が担います。各サーバは自身で秘密鍵を生成して外部へ出さず、公開鍵とサブジェクト／SAN 情報のみを含む CSR（Certificate Signing Request）を CA へ渡して署名を受けます。失効確認では、CRL はサイズ肥大化や更新間隔（`nextUpdate`）の遅延が課題になり、通常の OCSP はクライアントが毎回 CA へ問い合わせるためレイテンシや閲覧先プライバシーの懸念があります。Web サーバが署名済み OCSP 応答を代理キャッシュしてハンドシェイクに添付する OCSP Stapling がこれらを一挙に解決します。"
+      explanation: "PKI ではルート CA をオフライン（エアギャップ）保管し、日常の証明書発行は中間 CA が担う。各サーバは秘密鍵を自分で生成して外に出さず、公開鍵とサブジェクト／SAN 情報だけを含む CSR（Certificate Signing Request）を CA に渡して署名を受ける。失効確認では、CRL はサイズ肥大化と更新間隔（`nextUpdate`）の遅れが、通常の OCSP は毎回の CA 問い合わせによるレイテンシと閲覧先プライバシーが課題。Web サーバが署名済み OCSP 応答を代理キャッシュしてハンドシェイクに添付する OCSP Stapling がこれらを解決する。"
     },
     {
       id: "sc-lnx2-l3ss-luks-dmcrypt",
@@ -599,7 +599,7 @@
         "キースロット 0 を先に `cryptsetup luksKillSlot` で消去してから、後から `cryptsetup luksAddKey` で新しいパスフレーズを登録するのが安全な順序である"
       ],
       correct: 1,
-      explanation: "LUKS（LUKS1 は最大 8 スロット、LUKS2 は最大 32 スロット）は、データ領域を暗号化するマスターキー（Volume Key）を各キースロットのパスフレーズ／鍵ファイルで二重暗号化してヘッダ内に保持しています。そのため `luksAddKey` で新鍵を追加してロック解除できることを確認したあと、旧スロットを `luksKillSlot` / `luksRemoveKey` で消去すれば 10 TB のデータ本体を再暗号化せずに瞬時にパスフレーズを更新できます（先に唯一のスロットを消すとロックアウトされます）。また LUKS ヘッダ（マスターキー暗号文・ソルト等）が破損するとパスフレーズを知っていても復号不能になるため、`luksHeaderBackup` のオフライン保管が必須です。"
+      explanation: "LUKS（LUKS1 は最大 8 スロット、LUKS2 は最大 32 スロット）は、データ領域を暗号化するマスターキー（Volume Key）を各キースロットのパスフレーズ／鍵ファイルで二重暗号化してヘッダ内に保持する。そのため `luksAddKey` で新鍵を追加してロック解除を確かめ、旧スロットを `luksKillSlot` / `luksRemoveKey` で消去すれば、10 TB のデータ本体を再暗号化せずにパスフレーズを更新できる（先に唯一のスロットを消すとロックアウトされる）。LUKS ヘッダ（マスターキー暗号文・ソルト等）が壊れるとパスフレーズを知っていても復号できないので、`luksHeaderBackup` のオフライン保管が必須。"
     },
     {
       id: "sc-lnx2-l3ss-apparmor-vs-selinux",
@@ -614,7 +614,7 @@
         "SELinux 環境では `cp` でも `mv` でも必ずコピー元ファイルのセキュリティコンテキストがそのまま引き継がれるため、`restorecon` が必要になることはない"
       ],
       correct: 0,
-      explanation: "AppArmor はパスベースの MAC（強制アクセス制御）であり、プロファイル記述が直感的な反面、対象ファイルのパスが変わる（`mv` やハードリンク）と一致するルールが変わります。運用時は `aa-complain` でブロックせずログ記録のみ行い、`aa-logprof` で監査ログから不足ルールを精査・追加したうえで `aa-enforce` に戻します。対して SELinux は inode の拡張属性に保存されたラベル（`user:role:type:level`）に基づく Type Enforcement であり、同一ファイルシステム内の `mv` は inode ごと移動するため元のラベルを保持します（一方 `cp` は新規 inode 作成となり宛先ディレクトリの既定ラベルを継承します）。"
+      explanation: "AppArmor はパスベースの MAC（強制アクセス制御）で、プロファイルを直感的に書ける反面、対象ファイルのパスが変わる（`mv` やハードリンク）と一致するルールも変わる。運用時は `aa-complain` でブロックせずログ記録だけ行い、`aa-logprof` で監査ログから不足ルールを精査・追加してから `aa-enforce` に戻す。SELinux は inode の拡張属性に保存したラベル（`user:role:type:level`）に基づく Type Enforcement で、同一ファイルシステム内の `mv` は inode ごと移るため元のラベルを保つ（`cp` は新規 inode を作り、宛先ディレクトリの既定ラベルを継承する）。"
     },
     {
       id: "sc-lnx2-l3ss-auditd-rules",
@@ -629,7 +629,7 @@
         "`/etc/audit/rules.d/50-identity.rules` に `-w /etc/shadow -p wa -k identity_mod` と `-w /etc/sudoers -p wa -k identity_mod` を記述し（必要に応じ末尾ファイルへ `-e 2` で再起動まで改ざん不可化）、`augenrules --load` で適用する。調査時は `ausearch -k identity_mod -i` や `aureport` を利用する"
       ],
       correct: 3,
-      explanation: "`auditctl` で直接投入したルールは再起動で消えるため、`/etc/audit/rules.d/*.rules` に記述して `augenrules --load` で `/etc/audit/audit.rules` を生成・読み込みます（`auditd.service` は改ざん防止のため `RefuseManualStop=yes` になっている環境が多い点にも注意）。`-p wa` は書き込み（`w`）と属性変更（`a`）を監視し（`r` は読み取りでノイズ過多、`x` は実行）、末尾に `-e 2` を置くと再起動するまでルール変更・停止を禁止（immutable）できます（`-e 0` は監査無効化）。調査には生ログの人間可読変換を行う `ausearch -k <key> -i`（`auid` で `sudo`/`su` 前の元のログインユーザーも追跡可能）やサマリ出力の `aureport` を使います。"
+      explanation: "`auditctl` で入れたルールは再起動で消えるので、`/etc/audit/rules.d/*.rules` に書いて `augenrules --load` で `/etc/audit/audit.rules` を生成・読み込む（`auditd.service` は改ざん防止で `RefuseManualStop=yes` の環境が多い）。`-p wa` は書き込み（`w`）と属性変更（`a`）を監視する（`r` は読み取りでノイズ過多、`x` は実行）。末尾の `-e 2` で再起動までルール変更・停止を禁止（immutable）できる（`-e 0` は監査無効化）。調査は `ausearch -k <key> -i`（人間可読に変換、`auid` で `sudo`/`su` 前の元のログインユーザーも追える）やサマリを出す `aureport` で行う。"
     },
     {
       id: "sc-lnx2-l3ss-wireguard-vpn",
@@ -644,7 +644,7 @@
         "IPsec（strongSwan）と WireGuard はどちらもポート番号を使わない L2 プロトコルであり、NAT 配下では一切通信できない"
       ],
       correct: 2,
-      explanation: "WireGuard は Linux カーネル標準統合（5.6+）の高速・省コード（約 4,000 行）VPN であり、暗号スイートを Noise プロトコル／ChaCha20-Poly1305／Curve25519／BLAKE2s に固定することで暗号ダウングレード攻撃を防ぎ、未認証パケットには応答しないためスキャン耐性にも優れます。また `AllowedIPs` が「許可送信元フィルタ」と「ルーティングテーブル」を兼ねる Cryptokey Routing を採用しています。ただし仕様上 UDP 専用であるため、UDP が完全遮断された企業ファイアウォール配下からの接続が必要な場合は、TCP 443 番（HTTPS 相当）でトンネリングできる OpenVPN 等の TLS VPN を併用する設計が適切です。"
+      explanation: "WireGuard は Linux カーネルに標準統合（5.6+）された高速・省コード（約 4,000 行）の VPN。暗号スイートを Noise プロトコル／ChaCha20-Poly1305／Curve25519／BLAKE2s に固定して暗号ダウングレード攻撃を防ぎ、未認証パケットに応答しないためスキャン耐性も高い。`AllowedIPs` が「許可送信元フィルタ」と「ルーティングテーブル」を兼ねる Cryptokey Routing を採用している。仕様上 UDP 専用なので、UDP が完全遮断された企業ファイアウォール配下からの接続が必要なら、TCP 443 番（HTTPS 相当）でトンネリングできる OpenVPN 等の TLS VPN を併用する。"
     },
     {
       id: "sc-lnx2-l3ss-hids-aide-seccomp",
@@ -659,7 +659,7 @@
         "`seccomp` は外部ネットワークからの SYN Flood パケットを破棄するファイアウォール機能であり、システムコール制御には `iptables` を使用する"
       ],
       correct: 0,
-      explanation: "Linux Capabilities は root の万能特権を細分化し、`CAP_NET_BIND_SERVICE` のみを付与することで非 root ユーザーのまま特権ポート（1024 未満）へバインドできます。加えて `seccomp-bpf`（systemd の `SystemCallFilter=` やコンテナプロファイル等）はプロセスが呼び出せるシステムコール自体をカーネル側でホワイトリスト制限し、ゼロデイを含むカーネル攻撃面を劇的に縮小します。AIDE（ホスト型 IDS／ファイル完全性監視）はファイルハッシュの突合で改ざんを検知しますが、ローカルに書込可能で DB を置くと root 奪取後に DB ごと書き換えられるため、外部・読み取り専用保管が鉄則です。Fail2ban はログベースのブルートフォース遮断ツールでありバイナリ改ざん検知とは役割が異なります。"
+      explanation: "Linux Capabilities は root の特権を細分化したもので、`CAP_NET_BIND_SERVICE` だけを与えれば非 root のまま特権ポート（1024 未満）にバインドできる。`seccomp-bpf`（systemd の `SystemCallFilter=` やコンテナプロファイル等）は呼べるシステムコール自体をカーネル側でホワイトリスト制限し、ゼロデイを含むカーネル攻撃面を縮める。AIDE（ホスト型 IDS／ファイル完全性監視）はファイルハッシュの突合で改ざんを検知するが、DB を書き込み可能なローカルに置くと root 奪取後に DB ごと書き換えられるため、外部・読み取り専用で保管する。Fail2ban はログベースのブルートフォース遮断ツールで、バイナリ改ざん検知とは役割が違う。"
     },
 
     // =========================================================================
@@ -678,7 +678,7 @@
         "Snort/Suricata は L2 MAC アドレスのみを監視するツールであり、HTTP や TLS・DNS のプロトコル解析機能は持たない"
       ],
       correct: 1,
-      explanation: "インライン IPS モード（AF_PACKET ブリッジや `NFQUEUE`）は `drop` ルールで攻撃を即時遮断できる反面、誤検知による正常通信遮断やプロセス障害時の通信断（SPOF）リスクを伴います。そのため初期導入・チューニング段階や無停止要件が高い区間では、SPAN/TAP 経由のパッシブ IDS として配備し、誤検知を潰してから必要箇所へ IPS を適用するのが定石です。また TLS 1.3 で本文が暗号化されていても、Suricata は TLS ハンドシェイクのメタデータ（SNI、JA3/JA4 クライアント指紋、証明書発行者・有効期間）や DNS/フロー統計を EVE JSON で出力でき、C2 検知に大きく貢献します。"
+      explanation: "インライン IPS（AF_PACKET ブリッジや `NFQUEUE`）は `drop` ルールで即時遮断できるが、誤検知による正常通信の遮断や、プロセス障害時の通信断（SPOF）のリスクがある。初期導入・チューニング中や無停止要件の高い区間では SPAN/TAP 経由のパッシブ IDS で配備し、誤検知を潰してから必要箇所に IPS を適用する。TLS 1.3 で本文が暗号化されていても、Suricata は TLS ハンドシェイクのメタデータ（SNI、JA3/JA4 クライアント指紋、証明書発行者・有効期間）や DNS/フロー統計を EVE JSON で出力でき、C2 検知に役立つ。"
     },
     {
       id: "sc-lnx2-l303-tls-hsts-acme",
@@ -693,7 +693,7 @@
         "ワイルドカード証明書発行かつ外部からポート 80 番へ到達不可な環境では、権威 DNS の TXT レコード（`_acme-challenge`）を API 経由で自動更新する ACME `DNS-01` チャレンジを採用する。また外部公開サイトでは ECDHE 鍵交換を必須とする TLS 1.3（PFS 保証）と `Strict-Transport-Security`（HSTS）ヘッダを有効化して HTTP ダウングレード攻撃を防ぐ"
       ],
       correct: 3,
-      explanation: "ACME プロトコルにおいて、ワイルドカード証明書（`*.example.jp`）の発行は仕様上 `DNS-01` チャレンジのみ許可されており、さらに `DNS-01` は対象サーバ自体がインターネットからポート 80 番で到達可能である必要がないため、社内閉域サーバの自動更新にも最適です（`HTTP-01` は公開ポート 80 番必須かつワイルドカード非対応）。また TLS 1.3 では静的 RSA 鍵交換や脆弱な CBC/SHA-1 等が廃止され、一時鍵交換（ECDHE）による前方秘匿性（PFS）が標準強制されます。HSTS ヘッダ（`max-age`・`includeSubDomains`・必要に応じて Preload）はブラウザに HTTPS 接続のみを強制し SSL ストリッピングを防ぎます。"
+      explanation: "ACME でワイルドカード証明書（`*.example.jp`）を発行できるのは仕様上 `DNS-01` チャレンジだけで、`DNS-01` は対象サーバがインターネットからポート 80 番で到達可能である必要もないため、社内閉域サーバの自動更新に向く（`HTTP-01` は公開ポート 80 番が必須でワイルドカード非対応）。TLS 1.3 では静的 RSA 鍵交換や脆弱な CBC/SHA-1 等が廃止され、一時鍵交換（ECDHE）による前方秘匿性（PFS）が標準で強制される。HSTS ヘッダ（`max-age`・`includeSubDomains`・必要に応じて Preload）はブラウザに HTTPS 接続だけを強制し、SSL ストリッピングを防ぐ。"
     },
     {
       id: "sc-lnx2-l303-mount-hardening",
@@ -708,7 +708,7 @@
         "`chmod 000 /proc` を実行すれば他ユーザーのプロセス閲覧を安全に禁止でき、システム監視ツールや `systemd` への悪影響も一切ない"
       ],
       correct: 0,
-      explanation: "CIS ベンチマークでは全ユーザーが書き込み可能な `/tmp`、`/var/tmp`、`/dev/shm` に対し、デバイスファイル作成悪用を防ぐ `nodev`、SUID/SGID ビットを無効化する `nosuid`、バイナリの直接実行（`execve`）を拒否する `noexec` の付与を推奨しています。ただしインタプリタ（`sh` / `python3` 等）はスクリプトを単なるテキストとして `open`/`read` して実行するため `noexec` だけでは防げず、SELinux/AppArmor や最小権限と組み合わせる必要があります。また `/proc` の `hidepid=2` は一般ユーザーから他者のプロセスディレクトリを隠蔽します（`/` に `noexec` を付けると起動不能になります）。"
+      explanation: "CIS ベンチマークは、全ユーザーが書き込める `/tmp`、`/var/tmp`、`/dev/shm` に `nodev`（デバイスファイル作成の悪用防止）、`nosuid`（SUID/SGID ビット無効化）、`noexec`（バイナリの直接実行 `execve` を拒否）を付けるよう推奨する。インタプリタ（`sh` / `python3` 等）はスクリプトをテキストとして `open`/`read` して実行するので `noexec` だけでは防げず、SELinux/AppArmor や最小権限と組み合わせる。`/proc` の `hidepid=2` は一般ユーザーから他者のプロセスディレクトリを隠す（`/` に `noexec` を付けると起動不能になる）。"
     },
     {
       id: "sc-lnx2-l303-vuln-container-isolation",
@@ -723,7 +723,7 @@
         "コンテナ内で `iptables` を実行して通信制限すれば、`--privileged` を有効化したままでもホスト側のデバイスアクセスを完全に遮断できる"
       ],
       correct: 2,
-      explanation: "コンテナはホストと同一の Linux カーネルを共有しているため、`--privileged`（全 Capabilities 付与・ホストデバイス露出・AppArmor/seccomp 無効化）や特権 `root` のまま稼働させると、アプリ脆弱性やカーネル脆弱性を突かれてホスト全体が乗っ取られるコンテナエスケープのリスクが極めて高くなります。`--cap-drop=ALL`、非 root `USER` 指定、`--read-only` ルート FS、`seccomp` 適用により実行時権限を極小化し、さらにビルド／デプロイ前の脆弱性スキャン（Trivy 等）で既知 CVE を優先度付けして修正するのが実践的なコンテナセキュリティです。"
+      explanation: "コンテナはホストと同じ Linux カーネルを共有するため、`--privileged`（全 Capabilities 付与・ホストデバイス露出・AppArmor/seccomp 無効化）や特権 `root` のまま動かすと、アプリやカーネルの脆弱性を突かれてホスト全体を乗っ取られるコンテナエスケープのリスクが高い。`--cap-drop=ALL`、非 root `USER` 指定、`--read-only` ルート FS、`seccomp` 適用で実行時権限を最小化し、ビルド／デプロイ前の脆弱性スキャン（Trivy 等）で既知 CVE を優先度付けして修正する"
     },
     {
       id: "sc-lnx2-l303-zero-trust-mtls",
@@ -738,7 +738,7 @@
         "社内 VLAN を単一のフラットな `/16` ネットワークへ統合してルーティングを簡素化し、各 Linux サーバのホストファイアウォールは無効化する"
       ],
       correct: 1,
-      explanation: "ゼロトラストの核心は「Never Trust, Always Verify（ネットワーク境界の内側であっても暗黙の信頼を与えない）」と「Assume Breach（侵害前提での最小権限・局所化）」です。サービス間で双方向 TLS 認証（mTLS）を採用して短寿命証明書（SPIFFE/SPIRE や内部 PKI による自動ローテーション）で通信相手を毎回検証し、あわせてホスト間通信を必要最小限のサービス・ポートのみ許可するマイクロセグメンテーションを適用することで、1 台が侵害されても社内全体への横展開を阻止できます。"
+      explanation: "ゼロトラストの核心は「Never Trust, Always Verify（ネットワーク境界の内側であっても暗黙の信頼を与えない）」と「Assume Breach（侵害前提での最小権限・局所化）」。サービス間に双方向 TLS 認証（mTLS）を採用して短寿命証明書（SPIFFE/SPIRE や内部 PKI で自動ローテーション）で相手を毎回検証し、ホスト間通信を必要なサービス・ポートだけに絞るマイクロセグメンテーションを併用すれば、1 台が侵害されても社内全体への横展開を阻止できる"
     },
     {
       id: "sc-lnx2-l303-mfa-ssh-ca",
@@ -753,7 +753,7 @@
         "踏み台では `AuthenticationMethods publickey,keyboard-interactive`（カンマ区切り＝AND 条件）と PAM TOTP（および必要に応じ FIDO2 鍵 `ed25519-sk`）を組み合わせ、さらに全 500 台へ `TrustedUserCAKeys` で社内 SSH CA の公開鍵のみを事前配置して管理者に短寿命（例：8 時間）の署名済み SSH ユーザー証明書を発行する"
       ],
       correct: 3,
-      explanation: "OpenSSH の `AuthenticationMethods` は区切り文字の違いが極めて重要で、カンマ区切り（`publickey,keyboard-interactive`）が「両方必須（AND）」、スペース区切り（`publickey keyboard-interactive`）が「どちらか一方（OR）」を意味します。また大規模環境では各ホストへ `authorized_keys` を同期・削除する運用は破綻しやすいため、全ホストに `TrustedUserCAKeys /etc/ssh/user_ca.pub` だけを配置し、認証基盤が短寿命（例：4〜8 時間）の SSH ユーザー証明書（`ssh-keygen -s ca_key -V +8h ...`）を動的発行する SSH CA 方式が、配布不要かつ退職時の即時無効化・自動失効を実現する最適解です。"
+      explanation: "OpenSSH の `AuthenticationMethods` は、カンマ区切り（`publickey,keyboard-interactive`）が「両方必須（AND）」、スペース区切り（`publickey keyboard-interactive`）が「どちらか一方（OR）」。大規模環境で各ホストの `authorized_keys` を同期・削除する運用は破綻しやすいので、全ホストに `TrustedUserCAKeys /etc/ssh/user_ca.pub` だけを置き、認証基盤が短寿命（例：4〜8 時間）の SSH ユーザー証明書（`ssh-keygen -s ca_key -V +8h ...`）を動的発行する SSH CA 方式にする。鍵の配布が要らず、退職時の即時無効化と自動失効もできる。"
     },
 
     // =========================================================================
@@ -772,7 +772,7 @@
         "NUMA 構成のサーバでは vCPU 数を物理ソケット総コア数より多くオーバーコミットすれば、カーネルがリモートメモリアクセス遅延を自動的にゼロにできる"
       ],
       correct: 0,
-      explanation: "KVM/QEMU で `e1000` や `ide` などのハードウェア完全エミュレーションを使うと、I/O 命令のたびに高コストな VM Exit と QEMU ユーザ空間処理が走ります。ゲスト側が仮想環境を認識して共有リングバッファで高速通信する準仮想化ドライバ（`virtio-net`/`virtio-blk`/`virtio-scsi`）へ切り替えると劇的に性能が向上します。さらにマルチソケット NUMA 環境では、vCPU が属する NUMA ノードとは別のノードからメモリを確保するとインターコネクト（UPI/Infinity Fabric）経由のリモートアクセス遅延が発生するため、vCPU ピニングと `numatune` で同一 NUMA ノード内へ局所化し、HugePages で TLB ミスも抑えるのが定石です。"
+      explanation: "KVM/QEMU で `e1000` や `ide` などのハードウェア完全エミュレーションを使うと、I/O 命令ごとに高コストな VM Exit と QEMU ユーザ空間処理が走る。ゲストが仮想環境を認識して共有リングバッファで通信する準仮想化ドライバ（`virtio-net`/`virtio-blk`/`virtio-scsi`）に替えれば性能が大きく上がる。マルチソケット NUMA 環境では、vCPU と別のノードのメモリを使うとインターコネクト（UPI/Infinity Fabric）経由のリモートアクセス遅延が出るため、vCPU ピニングと `numatune` で同一 NUMA ノードに局所化し、HugePages で TLB ミスも抑える。"
     },
     {
       id: "sc-lnx2-l3ps-container-netns-veth",
@@ -787,7 +787,7 @@
         "VXLAN の UDP 4789 番を TCP 443 番へ変更すれば、カプセル化ヘッダサイズが増えても MTU 超過は一切起きない"
       ],
       correct: 2,
-      explanation: "Linux コンテナのネットワークは独立した Network Namespace（`netns`）と、その内部（`eth0`）とホスト側ブリッジ／ルータを結ぶ仮想ケーブルである `veth` ペアで構成されます。複数ホストを L3 経由で結ぶ VXLAN（UDP 4789 番）は、元の L2 フレームに外側の IP（20B）+ UDP（8B）+ VXLAN（8B）+ 内側 Ethernet（14B）＝計 50 バイトのカプセル化ヘッダを追加します。そのため物理アンダーレイが MTU 1500 のままコンテナ側も 1500 を送ると、フラグメンテーションや ICMP Fragmentation Needed 遮断（PMTUD ブラックホール）で大きい TCP パケットだけが通らずハングします。オーバーレイ側 MTU を `1450` に調整するか物理網をジャンボフレーム（例：9000）にするのが正解です。"
+      explanation: "Linux コンテナのネットワークは、独立した Network Namespace（`netns`）と、その中の `eth0` とホスト側ブリッジ／ルータを結ぶ仮想ケーブル `veth` ペアで構成される。ホスト間を L3 経由で結ぶ VXLAN（UDP 4789 番）は、元の L2 フレームに外側の IP（20B）+ UDP（8B）+ VXLAN（8B）+ 内側 Ethernet（14B）＝計 50 バイトのカプセル化ヘッダを足す。物理アンダーレイが MTU 1500 のままコンテナも 1500 で送ると、フラグメンテーションや ICMP Fragmentation Needed の遮断（PMTUD ブラックホール）で大きい TCP パケットだけが通らずハングする。オーバーレイ側 MTU を `1450` にするか、物理網をジャンボフレーム（例：9000）にする。"
     },
     {
       id: "sc-lnx2-l3ps-k8s-cni-csi",
@@ -802,7 +802,7 @@
         "`DaemonSet` を使えば自動的に Pod ごとの永続ストレージと順序付き起動・安定ホスト名が提供される"
       ],
       correct: 1,
-      explanation: "Kubernetes の分散 KVS である `etcd` は Raft 合意アルゴリズムの過半数（`floor(N/2)+1`）でクォーラムを判定するため、2 ノード構成では 1 台障害時に残存 1 台が過半数（2）を満たせずクラスタが停止します。1 台障害耐性には最低 3 ノードの奇数構成が必須です。また DB のようなステートフルアプリでは、`Deployment` で単一の `ReadWriteOnce`（RWO）PVC を複数ノード上の Pod から共有できないため、順序付きデプロイ・安定 DNS 名・`volumeClaimTemplates` による Pod 単位の独立 PVC を提供する `StatefulSet` と CSI＋`StorageClass` の動的プロビジョニングを組み合わせます。"
+      explanation: "Kubernetes の分散 KVS `etcd` は Raft 合意アルゴリズムの過半数（`floor(N/2)+1`）でクォーラムを判定するので、2 ノードでは 1 台落ちると残る 1 台が過半数（2）に届かず停止する。1 台障害に耐えるには最低 3 ノードの奇数構成が要る。DB のようなステートフルアプリは、`Deployment` だと単一の `ReadWriteOnce`（RWO）PVC を複数ノードの Pod で共有できないため、順序付きデプロイ・安定 DNS 名・`volumeClaimTemplates` による Pod ごとの独立 PVC を備えた `StatefulSet` と、CSI＋`StorageClass` の動的プロビジョニングを組み合わせる。"
     },
     {
       id: "sc-lnx2-l3ps-ansible-iac-idempotency",
@@ -817,7 +817,7 @@
         "`template`（または `lineinfile`）モジュールで「あるべき状態」を宣言的に定義してべき等性（Idempotency）を保証し、そのタスクに `notify: restart postgresql` を付けて `handlers` 側で `ansible.builtin.systemd` を実行することで「設定が実際に変更されたときのみ」再起動させる（事前確認には `--check --diff` を活用する）"
       ],
       correct: 3,
-      explanation: "Ansible の中核原則は「何回再実行してもシステムが常に同じ望ましい状態に収束し、不要な変更や副作用を起こさない」べき等性（Idempotency）です。生の `shell` で `>>` 追記や無条件の `systemctl restart` を行うと、再実行のたびに重複行や不要なサービス断が発生します。`template` や `lineinfile` などの専用モジュールで宣言的に記述し、変更（`changed`）が発生したときだけ `notify` で `handlers` を呼び出す設計にすれば安全に定期再実行でき、`ansible-playbook --check --diff` で変更予定を事前ドライラン確認することも可能です。"
+      explanation: "Ansible の中核原則は「何回再実行してもシステムが常に同じ望ましい状態に収束し、不要な変更や副作用を起こさない」べき等性（Idempotency）。生の `shell` で `>>` 追記や無条件の `systemctl restart` を行うと、再実行のたびに重複行や不要なサービス断が生じる。`template` や `lineinfile` などの専用モジュールで宣言的に書き、変更（`changed`）があったときだけ `notify` で `handlers` を呼べば安全に定期再実行でき、`ansible-playbook --check --diff` で変更予定を事前にドライラン確認もできる。"
     },
     {
       id: "sc-lnx2-l3ps-iscsi-multipath-bonding",
@@ -832,7 +832,7 @@
         "NIC ボンディングの LACP（`mode=4`）はスイッチ側で一切設定変更せず、Linux 側で `mode=4` を指定するだけで常に 2 倍の単一 TCP ストリーム帯域が出る"
       ],
       correct: 0,
-      explanation: "iSCSI ストレージ接続では、NIC ボンディング（単一 IP・単一 TCP セッションの制限やスイッチ跨ぎ制約がある）よりも、2 枚の NIC を独立サブネットに分離してそれぞれ別スイッチ・別ストレージコントローラへ接続し、複数の iSCSI セッションを張ってカーネルの DM-Multipath（`multipathd`）で束ねる設計が業界標準のベストプラクティスです。これにより NIC・ケーブル・スイッチ・コントローラいずれの障害でも透過的に別パスへ切り替わり、`/dev/mapper/mpath*` の不変パス名で安全にマウントできます。なお同一 LUN の 2 経路を `mdadm` RAID 1 にするのは誤った構成であり、LACP（`mode=4`）はスイッチ側でも 802.3ad 設定が必須です。"
+      explanation: "iSCSI ストレージ接続では、NIC ボンディング（単一 IP・単一 TCP セッションの制限やスイッチ跨ぎの制約がある）より、2 枚の NIC を独立サブネットに分けて別スイッチ・別ストレージコントローラへ接続し、複数の iSCSI セッションをカーネルの DM-Multipath（`multipathd`）で束ねる設計が業界標準。NIC・ケーブル・スイッチ・コントローラのどれが故障しても透過的に別パスへ切り替わり、`/dev/mapper/mpath*` の不変パス名で安全にマウントできる。同一 LUN の 2 経路を `mdadm` RAID 1 にするのは誤った構成で、LACP（`mode=4`）はスイッチ側にも 802.3ad 設定が必須。"
     },
     {
       id: "sc-lnx2-l3ps-haproxy-health-graceful",
@@ -847,7 +847,7 @@
         "メンテナンス時は即座にバックエンドの `systemctl stop` を実行し、HAProxy の `timeout client` を 0 に設定すれば既存リクエストも切断されない"
       ],
       correct: 2,
-      explanation: "デフォルトの L4（TCP 3 ウェイハンドシェイク）ヘルスチェックは、カーネルの listen キューが応答できている限り、背後のアプリがデッドロックや DB 断で HTTP 500/503 を返していても UP と誤認し続けます。`option httpchk`＋`http-check expect status 200` の L7 ヘルスチェックで実アプリの健全性を検証するのが必須です。またメンテナンス時は `set server ... state drain`（またはヘルスチェック応答を意図的に落として新規振り分け停止）で既存コネクションを完了させてから停止します。セッション維持では送信元 IP ベースだと NAT 配下の多数ユーザーが 1 台へ集中するため、L7 Cookie 挿入方式が優れています。"
+      explanation: "デフォルトの L4（TCP 3 ウェイハンドシェイク）ヘルスチェックは、カーネルの listen キューが応答する限り、アプリがデッドロックや DB 断で HTTP 500/503 を返しても UP と判定し続ける。`option httpchk`＋`http-check expect status 200` の L7 ヘルスチェックで実アプリの健全性を確かめる。メンテナンス時は `set server ... state drain`（またはヘルスチェック応答をわざと落として新規振り分けを止める）で既存コネクションを終えてから停止する。送信元 IP ベースのセッション維持は NAT 配下の多数ユーザーが 1 台に集中するので、L7 Cookie 挿入方式がよい。"
     },
 
     // =========================================================================
@@ -866,7 +866,7 @@
         "QCOW2 外部スナップショットを 10 世代重ねてもディスク I/O 性能劣化は一切なく、内部スナップショットより常に高速にランダムリードできる"
       ],
       correct: 1,
-      explanation: "`virsh migrate --live` による無停止ライブマイグレーションを成功させるには、(1) 両ホスト間の管理・移行用ネットワーク疎通、(2) CPU 機能フラグの互換性（異なる世代の CPU 間では共通ベースラインの CPU モデルを指定）、(3) 同一マウントパスでの共有ストレージアクセス（非共有時はディスク全転送の `--copy-storage-all` が必要）、および移行先でも定義を永続化するための `--persistent`（必要に応じて `--undefinesource`）が重要です。また QCOW2 外部スナップショット（`--disk-only`）は元のベースファイルを読み取り専用のバッキングファイルとして参照し続けるため、`rm` でベースを消すと VM が破損します。チェーンを安全に統合するには `virsh blockcommit --active --pivot` を実行します。"
+      explanation: "`virsh migrate --live` には (1) 両ホスト間の管理・移行用ネットワーク疎通、(2) CPU 機能フラグの互換性（世代の違う CPU 間では共通ベースラインの CPU モデルを指定）、(3) 同一マウントパスの共有ストレージ（非共有ならディスク全転送の `--copy-storage-all`）、移行先で定義を永続化する `--persistent`（必要なら `--undefinesource`）が要る。QCOW2 外部スナップショット（`--disk-only`）は元のベースファイルを読み取り専用のバッキングファイルとして参照し続けるため、`rm` で消すと VM が壊れる。チェーンの統合には `virsh blockcommit --active --pivot` を使う。"
     },
     {
       id: "sc-lnx2-l305-bridge-ovs-vxlan-sriov",
@@ -881,7 +881,7 @@
         "(A) は 12 ビット（最大 4,094）上限の VLAN ではなく、24 ビット VNI（約 1,677 万セグメント）を UDP カプセル化して L3 網上で L2 分離を実現する VXLAN（Open vSwitch 等と連携）を採用する。(B) は物理 NIC（PF）をハードウェア分割した VF を VM へ直接割り当てる SR-IOV を採用するが、物理ハードウェア直結のため標準ライブマイグレーションに制約が生じる点（必要に応じ virtio フェイルオーバー構成を検討）を考慮する"
       ],
       correct: 3,
-      explanation: "IEEE 802.1Q VLAN ID は 12 ビット幅（実用最大 4,094 個）かつ L2 ブロードキャストドメイン内での分離に限られるため、5,000 テナント規模や L3 スパイン・リーフ網越えには 24 ビット VNI（約 1,677 万）を持つ VXLAN が不可欠です（Open vSwitch や Linux VXLAN デバイスで実装）。一方、超低遅延・高 PPS を要するワークロードには物理 NIC（Physical Function: PF）をハードウェア仮想化して Virtual Function（VF）を PCI パススルーで VM へ直接渡す SR-IOV が極めて有効ですが、ハイパーバイザの仮想スイッチを迂回する代償としてライブマイグレーションや OVS ベースの仮想ファイアウォール適用が複雑化するトレードオフがあります。"
+      explanation: "IEEE 802.1Q VLAN ID は 12 ビット幅（実用最大 4,094 個）で L2 ブロードキャストドメイン内の分離に限られるため、5,000 テナント規模や L3 スパイン・リーフ網越えには 24 ビット VNI（約 1,677 万）を持つ VXLAN が不可欠（Open vSwitch や Linux VXLAN デバイスで実装）。超低遅延・高 PPS を要するワークロードには、物理 NIC（Physical Function: PF）をハードウェア仮想化した Virtual Function（VF）を PCI パススルーで VM へ直接渡す SR-IOV が有効だが、ハイパーバイザの仮想スイッチを迂回する代償として、ライブマイグレーションや OVS ベースの仮想ファイアウォール適用が複雑になる"
     },
     {
       id: "sc-lnx2-l305-namespaces-cgroups-oci",
@@ -896,7 +896,7 @@
         "LXC/LXD システムコンテナは KVM と同様にゲスト専用の独立した Linux カーネルを起動して動作する Type 1 ハイパーバイザである"
       ],
       correct: 0,
-      explanation: "Linux コンテナを支える二大カーネル機能は、プロセスツリー・ネットワーク・マウント空間などの「見える範囲を隔離する Linux Namespace」と、CPU・メモリ・ブロック I/O・PID 数の「消費量を制限・計測する cgroups（現行は単一階層の cgroups v2）」です。また OCI（Open Container Initiative）仕様の下では、`containerd`（高レベルランタイム）がイメージ管理やライフサイクル制御を受け持ち、実際のコンテナ生成時に低レベルランタイムの `runc` を呼び出します（`runc` はコンテナ起動後に終了）。LXC/LXD もホストカーネルを共有するコンテナ技術ですが、単一アプリではなく `systemd` を含むフル OS のように運用するシステムコンテナという位置づけです。"
+      explanation: "Linux コンテナを支える二大カーネル機能は、プロセスツリー・ネットワーク・マウント空間などの「見える範囲を隔離する Linux Namespace」と、CPU・メモリ・ブロック I/O・PID 数の「消費量を制限・計測する cgroups（現行は単一階層の cgroups v2）」。OCI（Open Container Initiative）仕様では、高レベルランタイム `containerd` がイメージ管理とライフサイクル制御を担い、コンテナ生成時に低レベルランタイム `runc` を呼ぶ（`runc` は起動後に終了）。LXC/LXD もホストカーネルを共有するが、単一アプリではなく `systemd` を含むフル OS のように運用するシステムコンテナ。"
     },
     {
       id: "sc-lnx2-l305-podman-rootless",
@@ -911,7 +911,7 @@
         "Podman は内部で必ず root 権限のバックグラウンドデーモン `podmand` を常時起動しないとコンテナを実行できない"
       ],
       correct: 2,
-      explanation: "Podman は fork/exec モデルを採用したデーモンレス設計であり、ルートレス実行時には Linux の User Namespace と `/etc/subuid`・`/etc/subgid`（`newuidmap`/`newgidmap`）を利用してコンテナ内 UID 0 をホスト側の実行一般ユーザーへ、コンテナ内 UID 1 以降を割り当て済み下位 UID 範囲へマッピングします。これによりコンテナ内で root として動くアプリが脱出してもホスト上では非特権ユーザーに留まります。既定では非特権ユーザーは 1024 未満のポートを直接バインドできないため、上位ポート公開＋リバースプロキシ、または `sysctl` で `net.ipv4.ip_unprivileged_port_start=80` を設定します。自動起動には systemd Quadlet（`.container` ファイル）が推奨されます。"
+      explanation: "Podman は fork/exec モデルのデーモンレス設計で、ルートレス実行時は User Namespace と `/etc/subuid`・`/etc/subgid`（`newuidmap`/`newgidmap`）により、コンテナ内 UID 0 をホスト側の実行一般ユーザーへ、コンテナ内 UID 1 以降を割り当て済みの下位 UID 範囲へマッピングする。これでコンテナ内で root として動くアプリが脱出しても、ホスト上では非特権ユーザーに留まる。既定では非特権ユーザーは 1024 未満のポートを直接バインドできないので、上位ポート公開＋リバースプロキシにするか、`sysctl` で `net.ipv4.ip_unprivileged_port_start=80` を設定する。自動起動には systemd Quadlet（`.container` ファイル）が推奨される。"
     },
     {
       id: "sc-lnx2-l305-multistage-dockerfile",
@@ -926,7 +926,7 @@
         "ベースイメージを `ubuntu:latest` に変更してコンテナ起動後に毎回 `apt install golang && go build` を実行する `ENTRYPOINT` にすれば、イメージサイズと起動時間の両方が最小になる"
       ],
       correct: 1,
-      explanation: "コンテナイメージはレイヤーの積み重ねで構築されるため、(1) 変更頻度の高い `COPY . .` を先に行うと、ソースを 1 行変えるだけで後続の `go mod download` レイヤーのキャッシュが毎回無効化されます。`go.mod`/`go.sum` だけを先にコピーして依存を取得すればキャッシュが効きビルドが高速化します。(2) 後続レイヤーで `rm` しても下位レイヤーにデータとサイズ・秘密情報が残るため、マルチステージビルドでビルド専用ステージと最小実行ステージ（`distroless`/`scratch` 等）を分離し、成果物バイナリだけを `COPY --from=builder` で持ち込むのがセキュリティ・サイズ両面の最適解です。"
+      explanation: "イメージはレイヤーの積み重ねなので、(1) 変更の多い `COPY . .` を先に置くと、ソース 1 行の修正で後続の `go mod download` レイヤーのキャッシュが毎回無効になる。`go.mod`/`go.sum` だけ先にコピーして依存を取得すればキャッシュが効く。(2) 後のレイヤーで `rm` しても下位レイヤーにデータ・サイズ・秘密情報が残るので、マルチステージビルドでビルド専用と最小実行用（`distroless`/`scratch` 等）のステージを分け、成果物バイナリだけを `COPY --from=builder` で持ち込む。"
     },
     {
       id: "sc-lnx2-l305-cloudinit-packer-immutable",
@@ -941,7 +941,7 @@
         "オートスケーリングを廃止し、あらかじめ最大負荷時の 10 倍のスペックを持つ単一サーバを 1 台だけ手動構築する"
       ],
       correct: 0,
-      explanation: "イミュータブルインフラストラクチャでは、Packer などで共通のパッケージ・セキュリティ強化・アプリ実行環境を組み込んだゴールデンイメージ（AMI/QCOW2 等）を事前生成（ベイク）することで、スケールアウト時の起動時間を数分から数十秒レベルへ劇的に短縮できます。起動時のホスト固有情報（SSH 公開鍵、ホスト名、環境別エンドポイント取得など）だけを `cloud-init`（User Data）で注入し、機密情報はイメージに焼き込まずシークレット管理基盤から動的取得します。稼働後の手動 SSH 改変を禁止し、変更は常に新イメージの再ビルド＋インスタンス置換（ブルーグリーン／ローリング置換）で行うことで構成ドリフトを根絶できます。"
+      explanation: "イミュータブルインフラストラクチャでは、Packer などで共通パッケージ・セキュリティ強化・アプリ実行環境を組み込んだゴールデンイメージ（AMI/QCOW2 等）を事前にベイクし、スケールアウト時の起動を数分から数十秒に縮める。起動時はホスト固有情報（SSH 公開鍵、ホスト名、環境別エンドポイント取得など）だけを `cloud-init`（User Data）で注入し、機密情報はイメージに焼かずシークレット管理基盤から動的に取得する。稼働後の手動 SSH 改変は禁じ、変更は新イメージの再ビルド＋インスタンス置換（ブルーグリーン／ローリング置換）で行えば構成ドリフトをなくせる。"
     },
 
     // =========================================================================
@@ -960,7 +960,7 @@
         "クォーラムは厳密な過半数 `floor(N/2)+1`（4 ノードでは 3 票）が必要なため、2 対 2 分断では双方とも過半数に届かず Split-Brain 防止のため停止する。第 3 の独立拠点（監視サイト等）に軽量な外部アービトレータ `corosync-qnetd` を配置して全ノードと `corosync-qdevice` で連携させる（あるいは 5 ノード奇数構成にする）ことで、分断時も過半数を確定できる"
       ],
       correct: 3,
-      explanation: "Corosync のクォーラムは「全票の厳密な過半数（`floor(N/2) + 1`）」で判定されます。偶数ノード（4 ノードなら必要票数 3）はちょうど半分（2 対 2）に分断された際にどちらも 3 票を得られず、Split-Brain を防ぐため `no-quorum-policy=stop` により双方でリソースが停止します。これを解決するにはノード総数を奇数（5 台等）にするか、第 3 の独立障害ドメインに軽量アービトレータ `corosync-qnetd`（QDevice）を配置してタイブレーク票（合計 5 票）を提供するのが標準設計です。なお 2 ノードクラスタでやむを得ず `two_node: 1` を使う場合も `wait_for_all` と確実な STONITH が必須となります。"
+      explanation: "Corosync のクォーラムは「全票の厳密な過半数（`floor(N/2) + 1`）」で判定する。偶数ノード（4 ノードなら必要票数 3）がちょうど半分（2 対 2）に分断されるとどちらも 3 票に届かず、Split-Brain を防ぐため `no-quorum-policy=stop` で双方のリソースが停止する。解決にはノード総数を奇数（5 台等）にするか、第 3 の独立障害ドメインに軽量アービトレータ `corosync-qnetd`（QDevice）を置いてタイブレーク票（合計 5 票）を提供するのが標準設計。2 ノードクラスタでやむを得ず `two_node: 1` を使う場合も、`wait_for_all` と確実な STONITH が必須。"
     },
     {
       id: "sc-lnx2-l306-stonith-fencing",
@@ -975,7 +975,7 @@
         "STONITH は待機系で PostgreSQL の起動と共有ディスクマウントを先に完了させてから、事後的に旧稼働系へ電源オフ要求を送る順序で動作する"
       ],
       correct: 0,
-      explanation: "HA クラスタにおいて、通信途絶（ネットワーク断や高負荷による一時フリーズ・カーネルハング後の復帰）とノード完全停止はリモート側からは区別不能です。もし旧稼働系がまだ共有 LUN へ書き込み中のまま新稼働系が同じファイルシステムをマウントして DB を起動すれば、数秒で致命的なデータ破損（Split-Brain）が発生します。そのため Pacemaker は IPMI（`fence_ipmilan`）・スマート PDU・SAN スイッチ遮断・SBD（共有ディスク上のウォッチドッグ）などの帯域外経路で相手ノードを確実に強制停止（Shoot The Other Node In The Head）し、**フェンシング完了確認後に**フェイルオーバーを開始する設計が不可欠です。"
+      explanation: "HA クラスタでは、通信途絶（ネットワーク断や高負荷による一時フリーズ・カーネルハング後の復帰）とノード完全停止をリモートから区別できない。旧稼働系が共有 LUN に書き込み中のまま新稼働系が同じファイルシステムをマウントして DB を起動すれば、数秒で致命的なデータ破損（Split-Brain）が起きる。そこで Pacemaker は IPMI（`fence_ipmilan`）・スマート PDU・SAN スイッチ遮断・SBD（共有ディスク上のウォッチドッグ）などの帯域外経路で相手ノードを確実に強制停止（Shoot The Other Node In The Head）し、**フェンシング完了確認後に**フェイルオーバーを始める。"
     },
     {
       id: "sc-lnx2-l306-drbd-split-brain",
@@ -990,7 +990,7 @@
         "DRBD の Split-Brain が発生したら、`mkfs.xfs` で両ノードの `/dev/drbd0` をフォーマットし直す以外に同期を再開する方法はない"
       ],
       correct: 2,
-      explanation: "DRBD のレプリケーションプロトコルは 3 種類あり、Protocol A（非同期：ローカル書込＋送信バッファ格納で完了）、Protocol B（準同期：ピアのメモリ受信で完了）、Protocol C（完全同期：ローカルとピア双方のディスク書込完了後に応答）となっており、ゼロデータロス（RPO = 0）には Protocol C が必須です。Split-Brain 検知時に DRBD はデータ破損拡大を防ぐため自動切断して `StandAlone` 状態になります。復旧時はどちらのデータを採用するか判断し、破棄する Victim 側を Secondary へ降格させて `--discard-my-data` 付きで再接続し、Survivor 側からも再接続することで差分ブロックのみを安全に再同期できます。"
+      explanation: "DRBD のプロトコルは Protocol A（非同期：ローカル書込＋送信バッファ格納で完了）、Protocol B（準同期：ピアのメモリ受信で完了）、Protocol C（完全同期：ローカルとピア双方のディスク書込完了後に応答）の 3 種類で、ゼロデータロス（RPO = 0）には Protocol C が必須。Split-Brain を検知すると DRBD は破損拡大を防ぐため自動切断し `StandAlone` になる。復旧はどちらのデータを残すか決め、Victim 側を Secondary に降格して `--discard-my-data` 付きで再接続し、Survivor 側からも再接続すれば差分ブロックだけを再同期できる。"
     },
     {
       id: "sc-lnx2-l306-ceph-osd-crush-pg",
@@ -1005,7 +1005,7 @@
         "Monitor（MON）を偶数台の 4 台に増設すれば、2 ホスト同時障害時でも必ず全 PG の生存レプリカ数が 2 以上に保たれる"
       ],
       correct: 1,
-      explanation: "Ceph の最大の特長は、クライアントが中央メタデータサーバに依存せず CRUSH マップと決定論的ハッシュ計算によって「オブジェクト → PG（Placement Group）→ 格納先 OSD 群」を直接特定できる高い拡張性にあります。CRUSH ルールで障害ドメインを `host` にして `size = 3` とすれば 3 レプリカは必ず異なる 3 ホストに分散されます。`min_size = 2` は「I/O を許可するための最小アクティブレプリカ数」であり、1 ホスト障害時は残り 2 コピーで `degraded` ながら I/O 継続しますが、2 ホスト同時障害で 1 コピーしか残らない PG は `min_size = 2` 未満となり、一貫性保証とデータ保護のため I/O がブロックされます（なお MON も Paxos クォーラムのため 3 台・5 台の奇数構成が必須です）。"
+      explanation: "Ceph の最大の特長は、クライアントが中央メタデータサーバに頼らず、CRUSH マップと決定論的ハッシュ計算で「オブジェクト → PG（Placement Group）→ 格納先 OSD 群」を直接特定できる拡張性にある。CRUSH ルールで障害ドメインを `host`、`size = 3` とすれば 3 レプリカは必ず別々の 3 ホストに分散される。`min_size = 2` は「I/O を許可するための最小アクティブレプリカ数」で、1 ホスト障害なら残り 2 コピーで `degraded` のまま I/O を続けるが、2 ホスト同時障害で 1 コピーしか残らない PG は `min_size = 2` 未満となり、一貫性保証とデータ保護のため I/O がブロックされる（MON も Paxos クォーラムのため 3 台・5 台の奇数構成が必須）。"
     },
     {
       id: "sc-lnx2-l306-gfs2-ocfs2-dlm",
@@ -1020,7 +1020,7 @@
         "XFS や ext4 は単一カーネルの排他所有を前提としており、複数ノードから同時 RW マウントすると各カーネルのメタデータ・ページキャッシュが不整合を起こして即座にファイルシステムが破損する。同時 RW マウントには GFS2 や OCFS2 などのクラスタファイルシステムを用い、Corosync 上の DLM（分散ロックマネージャ）と必須の STONITH フェンシング（障害ノードのロック確実回収のため）を連携させる必要がある（あるいは用途次第で NFS/CephFS を検討する）"
       ],
       correct: 3,
-      explanation: "XFS や ext4 のような標準ローカルファイルシステムは「1 つの OS カーネルだけがメタデータとバッファキャッシュを管理する」前提で設計されています。同一の共有ブロックデバイスを複数ノードから同時に読み書きマウントすると、互いの inode・スーパーブロック更新を知らないまま上書きし合い、たちまちファイルシステム破損に至ります。複数ノードからの同時 RW ブロックマウントを実現するには、クラスタ対応の GFS2 または OCFS2 に加え、ノード間でブロック／inode ロックを調整する DLM（Distributed Lock Manager）と、異常停止ノードが保持したロックを安全に回収するための STONITH フェンシングが必須です。"
+      explanation: "XFS や ext4 のような標準ローカルファイルシステムは「1 つの OS カーネルだけがメタデータとバッファキャッシュを管理する」前提で設計されている。同じ共有ブロックデバイスを複数ノードから同時に読み書きマウントすると、互いの inode・スーパーブロック更新を知らずに上書きし合い、すぐにファイルシステムが破損する。複数ノードから同時 RW マウントするには、クラスタ対応の GFS2 または OCFS2 に加え、ノード間でブロック／inode ロックを調整する DLM（Distributed Lock Manager）と、異常停止ノードが保持したロックを安全に回収する STONITH フェンシングが必須。"
     },
     {
       id: "sc-lnx2-l306-keepalived-vrrp-haproxy",
@@ -1035,7 +1035,7 @@
         "VRRP は TCP 80 番ポート上で動作するため、HAProxy のポートを 8080 番へ変更すれば Keepalived が自動的にプロセス異常を検知できる"
       ],
       correct: 1,
-      explanation: "Keepalived の VRRP（IP プロトコル番号 112）単体では OS や Keepalived 自身・ネットワークの死活しか判定できず、上位の HAProxy プロセスだけが落ちても MASTER が VIP を握り続けてブラックホール化します。`vrrp_script`＋`track_script` で HAProxy の稼働状態を定期チェックし、異常時に `weight` 分だけ `priority` を減算して BACKUP へ VIP を譲る設定が必須です。また Linux カーネルは既定でローカル NIC に存在しない IP への `bind()` を拒否するため、待機系でもあらかじめ HAProxy を VIP で待ち受けさせて即時切替するには `net.ipv4.ip_nonlocal_bind = 1` を設定します。さらに両ノードで `state BACKUP`＋`nopreempt` とすれば、障害復旧直後の不安定な自動切り戻し（フラッピング）も防げます。"
+      explanation: "Keepalived の VRRP（IP プロトコル番号 112）単体では OS・Keepalived 自身・ネットワークの死活しか見ないため、HAProxy だけが落ちても MASTER が VIP を握り続けてブラックホール化する。`vrrp_script`＋`track_script` で HAProxy を定期チェックし、異常時に `weight` 分 `priority` を下げて BACKUP へ VIP を譲る。Linux カーネルは既定でローカル NIC にない IP への `bind()` を拒否するので、待機系でも HAProxy を VIP で待ち受けさせるには `net.ipv4.ip_nonlocal_bind = 1` を設定する。両ノードを `state BACKUP`＋`nopreempt` にすれば、復旧直後の不安定な自動切り戻し（フラッピング）も防げる。"
     }
   ];
 

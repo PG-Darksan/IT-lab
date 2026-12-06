@@ -20,7 +20,7 @@
         "10,1,2"
       ],
       correct: 1,
-      explanation: "Java の引数渡しはすべて値渡しです。プリミティブ型 `a` は値 `10` がコピーされるため、`b = 20` やメソッド内の `x = 50` は `a` に影響せず `10` のままです。配列 `arr1` は参照（アドレス値）がコピーされるため、`arr2[1] = 99` とメソッド内の `y[0] = 77` は同一配列オブジェクトを変更します。一方、メソッド内の `y = new int[]{0, 0}` はローカル引数変数 `y` の参照先を付け替えるだけで呼び出し元の `arr1` には影響しないため、出力は `10,77,99` になります。`50,0,0` は参照渡しと誤解した値、`20,77,99` はプリミティブ代入を共有と誤解した値、`10,1,2` は配列要素の更新を見落とした値です。"
+      explanation: "Java の引数渡しはすべて値渡し。プリミティブ型 `a` は値 `10` がコピーされるため、`b = 20` やメソッド内の `x = 50` の影響を受けず `10` のまま。配列 `arr1` は参照（アドレス値）がコピーされるため、`arr2[1] = 99` とメソッド内の `y[0] = 77` は同一配列オブジェクトを変更する。メソッド内の `y = new int[]{0, 0}` はローカル引数 `y` の参照先を付け替えるだけで呼び出し元の `arr1` に影響しないため、出力は `10,77,99`。`50,0,0` は参照渡しと誤解した値、`20,77,99` はプリミティブ代入を共有と誤解した値、`10,1,2` は配列要素の更新を見落とした値。"
     },
     {
       id: "sc-java2-bronze-short-circuit-precedence",
@@ -35,7 +35,7 @@
         "`2` が出力される（例外は発生せず、3つ目の `if` 文の `&` でのみ `++x` が実行される）"
       ],
       correct: 3,
-      explanation: "1つ目の `&&` は短絡評価（ショートサーキット）のため左辺 `s != null` が `false` の時点で右辺 `s.length() > 0` を評価せず、`NullPointerException` は発生しません。2つ目の `||` も短絡評価のため左辺 `s == null` が `true` の時点で右辺 `++x > 0` をスキップし、`x += 1` で `x` は `1` になります。3つ目の `&` は非短絡の論理積なので左辺が `false` でも右辺 `++x > 0` が必ず評価されて `x` が `2` になり（式全体は `false` のため `x += 100` は不実行）、最終的に `2` が出力されます。`NullPointerException` は `&` を使った場合の誤解、`1` は `&` を短絡と誤解、`3` は `||` が右辺も評価すると誤解したものです。"
+      explanation: "1つ目の `&&` は短絡評価（ショートサーキット）で、左辺 `s != null` が `false` なので右辺 `s.length() > 0` を評価せず、`NullPointerException` は起きない。2つ目の `||` も短絡評価で、左辺 `s == null` が `true` なので右辺 `++x > 0` をスキップし、`x += 1` で `x` は `1`。3つ目の `&` は非短絡の論理積で、左辺が `false` でも右辺 `++x > 0` が評価されて `x` は `2` になる（式全体は `false` で `x += 100` は実行されない）。出力は `2`。`NullPointerException` は `&` を使った場合の誤解、`1` は `&` を短絡と誤解、`3` は `||` が右辺も評価すると誤解したもの。"
     },
     {
       id: "sc-java2-bronze-switch-fallthrough",
@@ -50,7 +50,7 @@
         "\"BC\"（`case 2` から `case 3` へフォールスルーするが、`default` は不一致時のみ実行される）"
       ],
       correct: 2,
-      explanation: "Java の `switch` 文では `default` ラベルは途中に配置しても文法上有効でありコンパイルエラーになりません。また `break` がない場合、最初に一致した `case 2`（\"B\"）から後続の文へ順にフォールスルーし、途中に `default` があってもそのまま通過して実行（\"BD\"）され、さらに `case 3`（\"BDC\"）の `break;` で抜けます。`\"B\"` は `break` が暗黙に入るという誤解、`\"BC\"` はフォールスルー時に `default` が飛ばされるという典型的な誤解です。"
+      explanation: "Java の `switch` 文では `default` ラベルを途中に置いても文法上有効で、コンパイルエラーにならない。`break` がないと、一致した `case 2`（\"B\"）から後続の文へ順にフォールスルーし、途中の `default` もそのまま実行（\"BD\"）して、`case 3`（\"BDC\"）の `break;` で抜ける。`\"B\"` は `break` が暗黙に入るという誤解、`\"BC\"` はフォールスルー時に `default` が飛ばされるという誤解。"
     },
     {
       id: "sc-java2-bronze-constructor-default",
@@ -65,7 +65,7 @@
         "`Car()` の中で `System.out.println(\"Car\");` の直後に `super(\"default\");` を追記すればコンパイルエラーを解消できる"
       ],
       correct: 0,
-      explanation: "Java ではコンストラクタを1つも定義しない場合に限りコンパイラが引数なしのデフォルトコンストラクタを自動生成します。`Vehicle(String id)` を明示した時点で `Vehicle()` は生成されないため、`Car()` 先頭に暗黙挿入される `super();` が解決できずコンパイルエラーになります。修正には `Car()` の1行目で `super(\"default\");` を明示呼び出しするか、`Vehicle()` を追加します。なお `super(...)` や `this(...)` は必ずコンストラクタの先頭行に記述する必要があり、他の文の後に書くとコンパイルエラーになります。"
+      explanation: "コンパイラが引数なしのデフォルトコンストラクタを自動生成するのは、コンストラクタを1つも定義しない場合だけ。`Vehicle(String id)` を明示すると `Vehicle()` は生成されず、`Car()` 先頭に暗黙挿入される `super();` が解決できずコンパイルエラーになる。`Car()` の1行目で `super(\"default\");` を明示的に呼ぶか、`Vehicle()` を追加して直す。`super(...)` や `this(...)` はコンストラクタの先頭行に書く必要があり、他の文の後ではコンパイルエラー。"
     },
     {
       id: "sc-java2-bronze-override-super",
@@ -80,7 +80,7 @@
         "`public Number calc(long x) { return x * 2; }`"
       ],
       correct: 1,
-      explanation: "オーバーライドでは「同じメソッド名・同じ引数リスト」「親と同等以上のアクセス修飾子（`protected` → `public` は許可）」「親と同一またはサブタイプ（共変戻り値：`Number` → `Integer` は許可）」を満たす必要があり、内部から `super.calc(x)` で親実装も呼び出せます。`private Integer calc(int x)` はアクセス修飾子を狭めているためコンパイルエラー、`public double calc(int x)` はプリミティブ型 `double` が `Number` のサブタイプではないためコンパイルエラー、`public Number calc(long x)` は引数型が異なるオーバーロードであり `@Override` によりコンパイルエラーになります。"
+      explanation: "オーバーライドは「同じメソッド名・同じ引数リスト」「親と同等以上のアクセス修飾子（`protected` → `public` は許可）」「親と同一またはサブタイプ（共変戻り値：`Number` → `Integer` は許可）」を満たす必要があり、内部から `super.calc(x)` で親実装も呼べる。`private Integer calc(int x)` はアクセス修飾子を狭めるためコンパイルエラー、`public double calc(int x)` はプリミティブ型 `double` が `Number` のサブタイプでないためコンパイルエラー、`public Number calc(long x)` は引数型が違うオーバーロードで、`@Override` によりコンパイルエラーになる"
     },
     {
       id: "sc-java2-bronze-access-modifiers",
@@ -95,7 +95,7 @@
         "`this.c`、`ch.c`、`p.d` の3つのみ（`this.a`・`this.b`・`p.c` はコンパイルエラー）"
       ],
       correct: 3,
-      explanation: "別パッケージのサブクラス `Child` からは、`private`（`this.a`）とパッケージプライベート（修飾子なしの `this.b`）は参照できません。特に `protected` メンバーは別パッケージのサブクラス内であっても、自クラス型またはそのサブクラス型の参照（`this.c` や `ch.c`）経由でのみアクセスでき、親クラス型の参照 `p.c` 経由でのアクセスはコンパイルエラーになります（`public` の `p.d` は参照可）。そのため `this.b` や `p.c` を含めた選択肢、および同一型引数 `ch.c` を不可とした選択肢は誤りです。"
+      explanation: "別パッケージのサブクラス `Child` からは、`private`（`this.a`）とパッケージプライベート（修飾子なしの `this.b`）は参照できない。`protected` メンバーは別パッケージのサブクラス内でも、自クラス型またはそのサブクラス型の参照（`this.c` や `ch.c`）経由でしかアクセスできず、親クラス型の参照 `p.c` 経由はコンパイルエラーになる（`public` の `p.d` は参照可）。`this.b` や `p.c` を含む選択肢と、同一型引数 `ch.c` を不可とした選択肢は誤り。"
     },
     {
       id: "sc-java2-bronze-loop-break-continue",
@@ -110,14 +110,14 @@
         "32"
       ],
       correct: 0,
-      explanation: "ループを順に追跡すると、`i=1` のとき `j=1` で `sum=11`、`j=2` は内側ループの `continue` でスキップ、`j=3` で `+13` され `sum=24` になります。続く `i=2` のとき `j=1` で `+21` され `sum=45`、`j=2` はスキップ、`j=3` で `break outer;` が実行されて外側ループごと即座に終了するため最終値は `45` です。`109` はラベルなし `break` として `i=3` の `31+33` を加算してしまった誤答、`79` は `j==2` の `continue` を見落として `12+22` を足した誤答、`32` は `i=1, j=3` の加算漏れによる誤答です。"
+      explanation: "`i=1` では `j=1` で `sum=11`、`j=2` は `continue` でスキップ、`j=3` で `+13` され `sum=24`。`i=2` では `j=1` で `+21` され `sum=45`、`j=2` はスキップ、`j=3` で `break outer;` により外側ループごと終了するため、最終値は `45`。`109` はラベルなし `break` として `i=3` の `31+33` を加算した誤答、`79` は `j==2` の `continue` を見落として `12+22` を足した誤答、`32` は `i=1, j=3` の加算漏れによる誤答。"
     },
     {
       id: "sc-java2-bronze-encapsulation-defensive-copy",
       termId: "encapsulation",
       examCodes: ["java-bronze"],
       domain: "カプセル化・getter/setterと防御的コピー",
-      prompt: "銀行口座クラス `Account` が `private int balance;` と `private int[] history;` を保持している。ところが外部コードから `int[] h = acc.getHistory(); h[0] = -9999;` とすると内部履歴が書き換わり、`acc.deposit(-500);` で残高が減ってしまう不具合が見つかった。カプセル化の原則に沿った適切な修正方法はどれか。",
+      prompt: "銀行口座クラス `Account` は `private int balance;` と `private int[] history;` を持つが、外部コードで `int[] h = acc.getHistory(); h[0] = -9999;` とすると内部履歴が書き換わり、`acc.deposit(-500);` で残高が減る不具合が見つかった。カプセル化の原則に沿った適切な修正方法はどれか",
       choices: [
         "`history` を `private final int[] history;` に変更すれば配列要素の書き換えも禁止されるため、`getHistory()` はそのまま `return this.history;` とする",
         "`balance` と `history` を `protected` に変更し、呼び出し側のコードレビューで負数や配列変更を行わないよう規約化する",
@@ -125,7 +125,7 @@
         "`getHistory()` に `synchronized` を付ければ外部からの配列要素変更を遮断できる"
       ],
       correct: 2,
-      explanation: "カプセル化の本質はフィールドを `private` にするだけでなく、不変条件（残高加算は正の値のみ等）をメソッド内で検証し、さらに配列のようなミュータブルな参照型フィールドを外部へ露出しないよう防御的コピー（`Arrays.copyOf` や `clone`）を返すことです。`final` は配列変数自体の再代入を防ぐだけで配列要素 `h[0]` の書き換えは防げません。`protected` 化はむしろ隠蔽を弱め、`synchronized` は排他制御であり参照経由の改ざん防止にはなりません。"
+      explanation: "カプセル化はフィールドを `private` にするだけでなく、不変条件（残高加算は正の値のみ等）をメソッド内で検証し、配列のようなミュータブルな参照型フィールドは防御的コピー（`Arrays.copyOf` や `clone`）を返して外部へ露出させない。`final` は配列変数の再代入を防ぐだけで、配列要素 `h[0]` の書き換えは防げない。`protected` 化は隠蔽を弱め、`synchronized` は排他制御で参照経由の改ざん防止にならない。"
     },
 
     // =========================================================================
@@ -144,7 +144,7 @@
         "`record` は `equals()` と `hashCode()` を自動生成するが、フィールドがすべて `final` になるためインターフェースを `implements` することはできない"
       ],
       correct: 2,
-      explanation: "`record` のコンパクトコンストラクタではパラメータを正規化・検証したあと、末尾で暗黙的に `this.name = name; this.price = price;` が実行されるため、`name = name.trim();` でトリム結果が格納されます。逆にコンパクトコンストラクタ内で `this.name` へ直接代入すると二重代入扱いとなりコンパイルエラーになります。また `record` は暗黙に `java.lang.Record` を継承する `final` クラスのため、他クラスの継承・サブクラス化・追加の非 `static` フィールド宣言はできませんが、`static` フィールドやインターフェースの `implements` は可能です。"
+      explanation: "`record` のコンパクトコンストラクタでは、パラメータの正規化・検証のあと末尾で暗黙に `this.name = name; this.price = price;` が実行されるため、`name = name.trim();` でトリム結果が格納される。コンパクトコンストラクタ内で `this.name` へ直接代入すると二重代入となりコンパイルエラー。`record` は暗黙に `java.lang.Record` を継承する `final` クラスのため、他クラスの継承・サブクラス化・追加の非 `static` フィールド宣言はできないが、`static` フィールドやインターフェースの `implements` はできる。"
     },
     {
       id: "sc-java2-silver-sealed-pattern-switch",
@@ -159,7 +159,7 @@
         "`record` は `sealed interface` の `permits` 対象に指定できないため、`Card` を通常クラスへ変更する必要がある"
       ],
       correct: 0,
-      explanation: "`switch` 式はすべての入力を網羅（Exhaustiveness）する必要があります。`Card` に対して `when c.amount() > 0` というガード条件しか書いていないと `amount <= 0` のケースが漏れるためコンパイルエラーになります。ガード付きケースの「後ろ」に無条件の `case Card c` を置けば、`Card` と `Bank` の両方を網羅するため `default` なしでコンパイルできます。`non-sealed` クラス `Bank` の全サブクラスは `case Bank b` にマッチするため `default` は不要です。無条件の `case Card c` を先に書くと後続のガード付きケースが到達不能（パターン支配エラー）になり、また `record` は暗黙に `final` のため `permits` 対象として完全に有効です。"
+      explanation: "`switch` 式はすべての入力を網羅（Exhaustiveness）する必要がある。`Card` に `when c.amount() > 0` のガード条件しか書かないと `amount <= 0` が漏れ、コンパイルエラーになる。ガード付きケースの「後ろ」に無条件の `case Card c` を置けば `Card` と `Bank` を網羅し、`default` なしでコンパイルできる。`non-sealed` クラス `Bank` の全サブクラスは `case Bank b` にマッチするため `default` は不要。無条件の `case Card c` を先に書くと後続のガード付きケースが到達不能（パターン支配エラー）になる。`record` は暗黙に `final` のため `permits` 対象として有効。"
     },
     {
       id: "sc-java2-silver-lambda-effectively-final",
@@ -174,7 +174,7 @@
         "ラムダ式がキャプチャするローカル変数は `final` または実質的 `final` でなければならず `count++` が違反しているため、`long count = items.stream().filter(s -> s.length() >= 2).count();` のように Stream 終端操作で集計する"
       ],
       correct: 3,
-      explanation: "Java のラムダ式が外側のローカル変数を参照する場合、その変数は `final` または一度も再代入されない「実質的 `final`（effectively final）」である必要があり、`count++` は再代入にあたるためコンパイルエラーになります。副作用のない `Stream.filter(...).count()`（あるいは参照自体が不変な `AtomicInteger`）へ書き換えるのが定石です。なお `List.forEach` が受け取るのは `Consumer<T>` であり、`List.of()` でも正常に動作します。またインスタンスフィールドや `static` フィールドは実質的 `final` 制約の対象外のためラムダ内から変更自体は可能です。"
+      explanation: "ラムダ式が参照する外側のローカル変数は `final` か、一度も再代入されない「実質的 `final`（effectively final）」でなければならず、再代入にあたる `count++` はコンパイルエラーになる。副作用のない `Stream.filter(...).count()`（または参照自体が不変な `AtomicInteger`）へ書き換えるのが定石。`List.forEach` が受け取るのは `Consumer<T>` で、`List.of()` でも動く。インスタンスフィールドや `static` フィールドは実質的 `final` 制約の対象外で、ラムダ内から変更できる。"
     },
     {
       id: "sc-java2-silver-immutable-list-of",
@@ -189,7 +189,7 @@
         "`(B)` で `b.add(\"w\")` を呼ぶとコンパイルエラーになり、`(C)` は実行時に `IllegalArgumentException` がスローされる"
       ],
       correct: 1,
-      explanation: "`Arrays.asList(...)` は元配列をラップした固定長リストを返すため、`set()` による要素上書きは成功しますがサイズ変更（`add`/`remove`）は `UnsupportedOperationException` を投げます（`null` 要素は許容）。一方 Java 9 以降の `List.of(...)` は変更不可（unmodifiable）リストを返すため `set()` も `add()` も実行時に `UnsupportedOperationException` になり（コンパイルエラーではない）、さらに `null` 要素を禁止しているため `List.of(\"x\", null)` は呼び出し時に即座に `NullPointerException` をスローします。"
+      explanation: "`Arrays.asList(...)` は元配列をラップした固定長リストを返すため、`set()` による上書きは成功するが、サイズ変更（`add`/`remove`）は `UnsupportedOperationException` になる（`null` 要素は許容）。Java 9 以降の `List.of(...)` は変更不可（unmodifiable）リストを返し、`set()` も `add()` も実行時に `UnsupportedOperationException` になる（コンパイルエラーではない）。`null` 要素も禁止のため、`List.of(\"x\", null)` は呼び出し時に `NullPointerException` をスローする。"
     },
     {
       id: "sc-java2-silver-try-with-resources-multicatch",
@@ -204,7 +204,7 @@
         "`r2.close()` が例外を投げた時点で `r1.close()` の呼び出しは中断されて実行されず、リソースリークが発生する"
       ],
       correct: 0,
-      explanation: "`try-with-resources` ではリソースは宣言と逆順（`r2` → `r1`）で、`catch` / `finally` よりも先に必ずクローズされます。片方の `close()` が例外を投げても残りのリソース（`r1`）の `close()` は継続実行されます。`try` 本体と `close()` の両方で例外が起きた場合、`try` 本体の例外が主例外となり `close()` 側の例外は `getSuppressed()` に追加されます（従来の `finally` での上書き問題を防ぐ設計）。またマルチキャッチの例外型に継承関係（親子関係）があるとコンパイルエラーになり、パラメータ `e` は暗黙的 `final` のため再代入できません。"
+      explanation: "`try-with-resources` のリソースは宣言と逆順（`r2` → `r1`）で、`catch` / `finally` より先にクローズされる。片方の `close()` が例外を投げても、残り（`r1`）の `close()` は実行される。`try` 本体と `close()` の両方で例外が起きると、本体の例外が主例外となり、`close()` 側は `getSuppressed()` に追加される（従来の `finally` での上書き問題を防ぐ設計）。マルチキャッチの例外型に継承関係（親子関係）があるとコンパイルエラーになり、パラメータ `e` は暗黙に `final` で再代入できない。"
     },
     {
       id: "sc-java2-silver-datetime-immutable-period-duration",
@@ -219,7 +219,7 @@
         "`d` は `2026-01-31` のまま、`d2` は3日繰り上がって `2026-03-03` になり、`d.plus(Duration.ofHours(24))` は `2026-02-01` を返す"
       ],
       correct: 2,
-      explanation: "`java.time` の日付・時刻クラスはすべてイミュータブルです。`d.plusMonths(1);` の戻り値を受け取っていないため `d` は `2026-01-31` のまま変化しません。`Period.ofMonths(1)` を加算した `d2` は2月の有効な最終日である `2026-02-28` に自動調整されます（例外も3月への繰り上がりも起きません）。また `Duration` は秒・ナノ秒単位の `TemporalAmount` なので `LocalDate.plus(TemporalAmount)` の引数としてコンパイルは通りますが、`LocalDate` は時刻単位を持たないため実行時に `UnsupportedTemporalTypeException` がスローされます。"
+      explanation: "`java.time` の日付・時刻クラスはすべてイミュータブル。`d.plusMonths(1);` の戻り値を受け取っていないため、`d` は `2026-01-31` のまま。`Period.ofMonths(1)` を加算した `d2` は2月の有効な最終日 `2026-02-28` に自動調整される（例外も3月への繰り上がりも起きない）。`Duration` は秒・ナノ秒単位の `TemporalAmount` なので `LocalDate.plus(TemporalAmount)` の引数としてコンパイルは通るが、`LocalDate` は時刻単位を持たないため実行時に `UnsupportedTemporalTypeException` がスローされる。"
     },
     {
       id: "sc-java2-silver-generics-erasure-wildcard",
@@ -234,7 +234,7 @@
         "`(2)` と `(4)` のみ（ワイルドカード付きリストはいずれも `add()` が禁止される）"
       ],
       correct: 1,
-      explanation: "ジェネリクスの PECS 原則（Producer Extends, Consumer Super）により、`List<? extends Number> src` の実体は `List<Double>` かもしれないため `src.add(10)`（`null` 以外の追加）は型安全を保てずコンパイルエラー（`(1)` 不可）になりますが、要素の読み取りは必ず `Number` として受け取れるため `(2)` は有効です。逆に `List<? super Integer> dst` は `List<Integer>`・`List<Number>`・`List<Object>` のいずれかなので `Integer` の追加 `(3)` は安全にコンパイルできますが、読み取り時に保証される型は `Object` のみのため `Integer` へ代入する `(4)` はコンパイルエラーになります。"
+      explanation: "ジェネリクスの PECS 原則（Producer Extends, Consumer Super）による。`List<? extends Number> src` の実体は `List<Double>` かもしれないため、`src.add(10)`（`null` 以外の追加）は型安全を保てずコンパイルエラー（`(1)` 不可）だが、読み取りは必ず `Number` として受け取れるため `(2)` は有効。`List<? super Integer> dst` は `List<Integer>`・`List<Number>`・`List<Object>` のいずれかなので `Integer` の追加 `(3)` はコンパイルできるが、読み取りで保証される型は `Object` だけのため、`Integer` へ代入する `(4)` はコンパイルエラー。"
     },
     {
       id: "sc-java2-silver-polymorphism-dispatch",
@@ -249,7 +249,7 @@
         "P,SP,GC:C"
       ],
       correct: 3,
-      explanation: "Java ではフィールドアクセス（`ref.tag`）と `static` メソッド呼び出し（`ref.kind()`）はオーバーライドではなく「隠蔽（hiding）」にあたり、実行時の実体ではなくコンパイル時の参照変数の型（`Parent`）で解決されるため、それぞれ `\"P\"` と `\"SP\"` になります。一方、インスタンスメソッド（`ref.greet()`）は動的バインディング（ポリモーフィズム）により実体クラス `Child` の実装が呼び出され、そのメソッド内の `tag` は `Child` のフィールド `\"C\"` を参照するため `\"GC:C\"` となります。よって出力は `P,SP,GC:C` です。"
+      explanation: "フィールドアクセス（`ref.tag`）と `static` メソッド呼び出し（`ref.kind()`）はオーバーライドではなく「隠蔽（hiding）」で、実行時の実体ではなくコンパイル時の参照変数の型（`Parent`）で解決されるため、`\"P\"` と `\"SP\"` になる。インスタンスメソッド（`ref.greet()`）は動的バインディング（ポリモーフィズム）で実体クラス `Child` の実装が呼ばれ、その中の `tag` は `Child` のフィールド `\"C\"` を参照するため `\"GC:C\"`。出力は `P,SP,GC:C`。"
     },
 
     // =========================================================================
@@ -268,7 +268,7 @@
         "`(A)` は非スレッド安全な外部 `ArrayList` へ並列に副作用書き込みを行うステートフル処理のため要素欠損や破損の競合が起きる。`.toList()` や `.collect(Collectors.toList())` 等の安全な集約へ変更すべきである。また `(B)` は中間操作の遅延評価により終端操作が呼ばれるまで一切実行されないためである"
       ],
       correct: 3,
-      explanation: "`parallelStream()` で非スレッド安全な外部コレクション（`ArrayList`）へ `forEach(out::add)` で直接書き込むと、複数スレッドの競合により要素欠損や内部配列破損（`ArrayIndexOutOfBoundsException` 等）を引き起こします。`collect(Collectors.toList())` や `.toList()`、並列グルーピングなら `Collectors.groupingByConcurrent` などのステートレスな終端集約を使うのが正解です。また `peek` や `map` は中間操作であり遅延評価されるため、終端操作（`count()` や `forEach()` 等）を呼ばない限り1要素も処理されません。初期容量拡張では同期は保証されず、`forEachOrdered` も順序を保つ代わりに並列性能を大きく損なううえ非スレッド安全コレクションへの外部副作用自体は推奨されません。"
+      explanation: "`parallelStream()` で非スレッド安全な外部コレクション（`ArrayList`）へ `forEach(out::add)` で直接書き込むと、スレッド競合で要素欠損や内部配列破損（`ArrayIndexOutOfBoundsException` 等）が起きる。`collect(Collectors.toList())` や `.toList()`、並列グルーピングなら `Collectors.groupingByConcurrent` などのステートレスな終端集約を使うのが正解。`peek` や `map` は遅延評価される中間操作で、終端操作（`count()` や `forEach()` 等）を呼ばない限り1要素も処理されない。初期容量を増やしても同期は保証されない。`forEachOrdered` は順序を保つ代わりに並列性能を大きく損ない、非スレッド安全コレクションへの外部副作用自体も推奨されない。"
     },
     {
       id: "sc-java2-gold-virtual-threads-pinning",
@@ -283,14 +283,14 @@
         "ブロッキング I/O 呼び出しの直前で `Thread.yield()` を呼べば `synchronized` ブロック内でも Pinning が解除される"
       ],
       correct: 1,
-      explanation: "仮想スレッドの利点はブロッキング I/O 発生時にキャリアスレッドから自動アンマウントして別の仮想スレッドへ CPU を譲れる点にあります。しかし Java 21 では `synchronized` ブロックやネイティブフレーム内でのブロッキング処理により仮想スレッドがキャリアスレッドに固定される「Pinning」が発生し、ForkJoinPool のキャリアスレッドが枯渇します。対策は長時間ブロッキングを伴う `synchronized` を `java.util.concurrent.locks.ReentrantLock` に置き換えることです。なお仮想スレッドは極めて軽量なためプール再利用はアンチパターン（同時実行数制限が必要なら `Semaphore` を使用）であり、`Thread.yield()` でも `synchronized` 内の Pinning は解消されません。"
+      explanation: "仮想スレッドはブロッキング I/O でキャリアスレッドから自動アンマウントし、別の仮想スレッドへ CPU を譲れる。しかし Java 21 では `synchronized` ブロックやネイティブフレーム内のブロッキング処理で仮想スレッドがキャリアスレッドに固定される「Pinning」が起き、ForkJoinPool のキャリアスレッドが枯渇する。対策は長時間ブロッキングを伴う `synchronized` を `java.util.concurrent.locks.ReentrantLock` に置き換えること。仮想スレッドは軽量なのでプール再利用はアンチパターン（同時実行数の制限には `Semaphore` を使う）で、`Thread.yield()` でも `synchronized` 内の Pinning は解消されない。"
     },
     {
       id: "sc-java2-gold-concurrenthashmap-volatile",
       termId: "concurrent-hashmap",
       examCodes: ["java-gold"],
       domain: "並行コレクション・アトミック操作とvolatile",
-      prompt: "8スレッドが共有 `ConcurrentHashMap<String, Integer> map` に対して `Integer cur = map.get(k); map.put(k, cur == null ? 1 : cur + 1);` を合計 10,000 回実行し、終了制御に `volatile boolean running = true;` を使用した。ところが最終カウントが毎回 10,000 を下回った。原因と適切な修正方法はどれか。",
+      prompt: "8スレッドが共有 `ConcurrentHashMap<String, Integer> map` に `Integer cur = map.get(k); map.put(k, cur == null ? 1 : cur + 1);` を合計 10,000 回実行し、終了制御に `volatile boolean running = true;` を使ったが、最終カウントが毎回 10,000 を下回った。原因と適切な修正方法はどれか",
       choices: [
         "`ConcurrentHashMap` の単一メソッド呼び出しはスレッド安全だが、`get` → 加算 → `put` という複合操作（check-then-act）はアトミックではないため更新ロストが起きる。`map.merge(k, 1, Integer::sum)` や `map.compute(...)`（または値に `LongAdder`/`AtomicInteger`）へ置き換える",
         "`ConcurrentHashMap` は読み取りのみスレッド安全で書き込みは同期されないため、`Collections.synchronizedMap(new HashMap<>())` に変えるだけで `get` + `put` の複合更新が自動的にアトミックになる",
@@ -298,7 +298,7 @@
         "`ConcurrentHashMap` は `null` キー・`null` 値を許容する設計のため、他スレッドが一時的に `null` を書き込んでカウントが消えている"
       ],
       correct: 0,
-      explanation: "`ConcurrentHashMap` は個々の `get()` や `put()` のスレッド安全性を保証しますが、`get` で古い値を読んで計算し `put` で書き戻す複合操作の間には他スレッドが割り込めるため更新ロストが発生します。`merge(k, 1, Integer::sum)` や `compute(...)` のようにキー単位でアトミックに実行される複合メソッドを使うのが正解です。`Collections.synchronizedMap` でも単一メソッドごとにロックが解放されるため外部同期なしでは同じ複合競合が起きます。また `volatile` は可視性（happens-before）を保証しますが複合演算のアトミック性は保証しません。なお `ConcurrentHashMap` は `null` キー・`null` 値をどちらも禁止（`NullPointerException`）しています。"
+      explanation: "`ConcurrentHashMap` は個々の `get()` や `put()` のスレッド安全性を保証するが、`get` で読んで計算し `put` で書き戻す間に他スレッドが割り込めるため、更新ロストが起きる。`merge(k, 1, Integer::sum)` や `compute(...)` のようにキー単位でアトミックに実行される複合メソッドを使うのが正解。`Collections.synchronizedMap` もメソッドごとにロックが解放されるため、外部同期なしでは同じ競合が起きる。`volatile` は可視性（happens-before）を保証するが、複合演算のアトミック性は保証しない。`ConcurrentHashMap` は `null` キー・`null` 値をどちらも禁止（`NullPointerException`）。"
     },
     {
       id: "sc-java2-gold-nio2-path-files-walk",
@@ -313,7 +313,7 @@
         "`(1)` は `IllegalArgumentException` をスロー、`(2)` `../../data/out.csv`、`(3)` `Files.walk` はファイル一覧を即時 `List` 化して返すため遅延評価されない"
       ],
       correct: 2,
-      explanation: "`Path.resolve(other)` は引数 `other` が絶対パスの場合、レシーバを無視して `other` をそのまま返すため `(1)` は `/app/data/out.csv` です。`p1.normalize()` は `/app/config/db.yml` となり、`relativize(p2)` はファイルシステムの実在を確認せず全要素をディレクトリ階層とみなして計算するため、`db.yml` と `config` の2階層上がって `../../data/out.csv` になります（`../data/out.csv` ではない点に注意）。また `Files.walk` は遅延評価の `Stream<Path>` を返し内部で OS のディレクトリリソースを開くため、必ず `try-with-resources` でクローズする必要があります（シンボリックリンクはデフォルトでは辿りません）。"
+      explanation: "`Path.resolve(other)` は `other` が絶対パスならレシーバを無視して `other` を返すため、`(1)` は `/app/data/out.csv`。`p1.normalize()` は `/app/config/db.yml` で、`relativize(p2)` はファイルシステム上の実在を確認せず全要素をディレクトリ階層とみなして計算するため、`db.yml` と `config` の2階層を上がって `../../data/out.csv` になる（`../data/out.csv` ではない）。`Files.walk` は遅延評価の `Stream<Path>` を返し、内部で OS のディレクトリリソースを開くため、`try-with-resources` でクローズする（シンボリックリンクはデフォルトでは辿らない）。"
     },
     {
       id: "sc-java2-gold-jdbc-transaction-prepared",
@@ -328,7 +328,7 @@
         "例外時に `conn.rollback()` を明示実行しないとコネクションプール返却時に未完了トランザクションやロックが残存し不整合を招く恐れがあるため、`catch` で必ず `conn.rollback()`（部分取消なら `Savepoint` 指定）を呼び、正常完了時のみ `conn.commit()` する。また `PreparedStatement` のパラメータ位置は 1 始まりで指定する"
       ],
       correct: 3,
-      explanation: "JDBC 仕様では未コミット状態での `close()` 時の挙動はドライバ依存であり、特にコネクションプールでは物理切断されず再利用されるため、例外発生時には `catch` 内で明示的に `conn.rollback()`（または `rollback(savepoint)`）を実行して原子性を担保することが必須です。また `PreparedStatement` のプレースホルダ `?` は SQL インジェクション防止のためリテラル値に対して使い、インデックスは 1 始まり（`setBigDecimal(1, amount)` 等）で指定します。なおテーブル名・列名は `?` でバインドできません。"
+      explanation: "JDBC 仕様では未コミット状態で `close()` したときの挙動はドライバ依存で、コネクションプールでは物理切断されず再利用されるため、例外時は `catch` 内で `conn.rollback()`（または `rollback(savepoint)`）を明示実行して原子性を担保する。`PreparedStatement` のプレースホルダ `?` は SQL インジェクション防止のためリテラル値に使い、インデックスは 1 始まり（`setBigDecimal(1, amount)` 等）。テーブル名・列名は `?` でバインドできない。"
     },
     {
       id: "sc-java2-gold-localization-resourcebundle",
@@ -343,7 +343,7 @@
         "`Msg_fr.properties` 単体しか読み込まれないため、`btn` の取得時点で `MissingResourceException` がスローされる"
       ],
       correct: 1,
-      explanation: "`ResourceBundle.getBundle(\"Msg\", fr_CA)` は `Msg_fr_CA` → `Msg_fr` の順に検索して `Msg_fr.properties` を発見します。要求ロケール側のバンドルが見つかった場合、親階層は `Msg_fr` → `Msg`（ベースバンドル）のみで構成され、デフォルトロケールの `Msg_en` は親階層に一切含まれません。そのため `title` は `Msg_fr` から `\"Bonjour\"`、`btn` は親の `Msg` から `\"OK\"` が取得されますが、`Msg_en` にしか存在しない `hint` は見つからず `MissingResourceException` がスローされます。"
+      explanation: "`ResourceBundle.getBundle(\"Msg\", fr_CA)` は `Msg_fr_CA` → `Msg_fr` の順に検索して `Msg_fr.properties` を見つける。要求ロケール側のバンドルが見つかると、親階層は `Msg_fr` → `Msg`（ベースバンドル）だけで、デフォルトロケールの `Msg_en` は含まれない。`title` は `Msg_fr` から `\"Bonjour\"`、`btn` は親の `Msg` から `\"OK\"` が取れるが、`Msg_en` にしかない `hint` は見つからず `MissingResourceException` がスローされる。"
     },
     {
       id: "sc-java2-gold-jpms-requires-transitive",
@@ -358,7 +358,7 @@
         "`mod.model` が `exports com.ex.model;` を宣言しているため、`requires` がなくてもモジュールパス上の全モジュールから自動的にアクセス可能である"
       ],
       correct: 2,
-      explanation: "JPMS では可読性（readability）はデフォルトで推移的ではないため、`mod.app` が `requires mod.service;` だけを書いた状態では `mod.model` の型 `Order` にアクセスできず、`var` を使っても `o.getTotal()` 呼び出しでコンパイルエラーになります。公開メソッドのシグネチャに依存モジュールの型を露出する場合、`mod.service` で `requires transitive mod.model;` を宣言すれば、`mod.service` を要求する全モジュールが自動的に `mod.model` も読み取れるようになります。なお `opens` は実行時のリフレクションアクセス許可でありコンパイル時可視性とは別物です。"
+      explanation: "JPMS の可読性（readability）はデフォルトで推移的でないため、`requires mod.service;` だけの `mod.app` は `mod.model` の型 `Order` にアクセスできず、`var` を使っても `o.getTotal()` 呼び出しでコンパイルエラーになる。公開メソッドのシグネチャに依存モジュールの型を露出するなら、`mod.service` で `requires transitive mod.model;` を宣言すれば、`mod.service` を要求する全モジュールが `mod.model` も読み取れる。`opens` は実行時のリフレクションアクセス許可で、コンパイル時の可視性とは別物。"
     },
     {
       id: "sc-java2-gold-serialization-reflection",
@@ -373,7 +373,7 @@
         "`base=0, user=\"carol\", token=null, count=5`"
       ],
       correct: 0,
-      explanation: "Java の標準デシリアライズでは、`Serializable` を実装する `Session` 自身のコンストラクタおよびフィールド初期化子は実行されません。代わりに、継承階層上で最も近い非 `Serializable` 親クラス（`Entity`）の引数なしコンストラクタが実行されるため `base` は `20` になります（もし `Entity` にアクセス可能な引数なしコンストラクタがなければ実行時に `InvalidClassException`）。`user` はストリームから `\"carol\"` が復元され、`transient` の `token` は直列化対象外かつ初期化子も走らないため参照型の既定値 `null` になります。また `static` フィールド `count` はクラスに属し直列化されないため復元先 JVM の現在値 `100` が維持されます。"
+      explanation: "Java の標準デシリアライズでは、`Serializable` を実装する `Session` 自身のコンストラクタとフィールド初期化子は実行されない。代わりに継承階層上で最も近い非 `Serializable` 親クラス（`Entity`）の引数なしコンストラクタが実行されるため、`base` は `20`（`Entity` にアクセス可能な引数なしコンストラクタがなければ実行時に `InvalidClassException`）。`user` はストリームから `\"carol\"` が復元され、`transient` の `token` は直列化対象外で初期化子も走らないため参照型の既定値 `null`。`static` フィールド `count` はクラスに属し直列化されないため、復元先 JVM の現在値 `100` のまま。"
     },
 
     // =========================================================================
@@ -392,7 +392,7 @@
         "ミュータブルなリストをデフォルト引数に指定すると `def` 実行時に `ValueError` が送出されるため、タプル `tags=()` を渡して `tags.append(tag)` を呼ぶ"
       ],
       correct: 1,
-      explanation: "Python のデフォルト引数式は関数の呼び出しごとではなく、`def` 文が評価されて関数オブジェクトが生成される際に1度だけ評価・保持されます。そのため `tags=[]` を省略して呼んだ `a` と `b` は同一リストオブジェクトを共有し、結果として `a` も `b` も `['py', 'ml']` になります（明示的に新しい `[]` を渡した `c` だけは独立して `['sql']`）。`tags=list()` と書いても `def` 時に1度評価される点は同じで解決せず、タプルには `append` メソッドがありません。慣用的な修正は `tags=None` を既定値にして関数内で `if tags is None: tags = []` と生成することです。"
+      explanation: "Python のデフォルト引数式は呼び出しごとではなく、`def` 文で関数オブジェクトが生成される際に1度だけ評価・保持される。`tags=[]` を省略して呼んだ `a` と `b` は同一リストオブジェクトを共有し、どちらも `['py', 'ml']` になる（新しい `[]` を渡した `c` だけは独立して `['sql']`）。`tags=list()` も `def` 時に1度評価される点は同じで解決せず、タプルには `append` メソッドがない。慣用的な修正は既定値を `tags=None` にし、関数内で `if tags is None: tags = []` と生成すること。"
     },
     {
       id: "sc-py2-basic-shallow-vs-deep-copy",
@@ -407,7 +407,7 @@
         "`[[1, 2, 99], [0, 4]]`（`deepcopy` は1階層目のみ複製するため2階層目の変更が `orig` に影響する）"
       ],
       correct: 2,
-      explanation: "スライス `orig[:]`（および `orig.copy()`・`list(orig)`）は「浅いコピー（shallow copy）」であり、外側のリスト自体は新しく作られるため `s_copy.append([5, 6])` は `orig` に影響しません。しかし要素として格納されている内側リスト `[1, 2]` の参照は共有されるため、`s_copy[0].append(99)` は `orig[0]` も書き換えます。一方 `copy.deepcopy(orig)` はネストされた内側オブジェクトまで再帰的に複製するため、`d_copy[1][0] = 0` は `orig` に影響せず、最終的な `orig` は `[[1, 2, 99], [3, 4]]` になります。"
+      explanation: "スライス `orig[:]`（および `orig.copy()`・`list(orig)`）は「浅いコピー（shallow copy）」で、外側のリストは新しく作られるため `s_copy.append([5, 6])` は `orig` に影響しない。ただし内側リスト `[1, 2]` の参照は共有されるため、`s_copy[0].append(99)` は `orig[0]` も書き換える。`copy.deepcopy(orig)` はネストした内側オブジェクトまで再帰的に複製するため、`d_copy[1][0] = 0` は `orig` に影響しない。最終的な `orig` は `[[1, 2, 99], [3, 4]]`。"
     },
     {
       id: "sc-py2-basic-dict-get-setdefault-hashable",
@@ -422,14 +422,14 @@
         "タプルキー `d[(1, 2)]` もリストキー `d[[1, 2]]` もシーケンス型のためどちらも `KeyError` になる"
       ],
       correct: 0,
-      explanation: "`dict.get(key, default)` はキーが存在しない場合に既定値を返すだけで辞書へ挿入しないため、`v1.append(2)` をしても `\"b\"` は `d` に含まれません。一方 `dict.setdefault(key, default)` はキー不在時に `d[\"c\"] = []` を登録したうえでそのリストオブジェクト参照を返すため、`v2.append(3)` により `d[\"c\"]` は `[3]` になります。辞書のキーはハッシュ可能（不変）である必要があり、不変要素からなるタプル `(1, 2)` はキーにできますが、ミュータブルなリスト `[1, 2]` は `TypeError: unhashable type: 'list'`（`KeyError` ではない）になります。"
+      explanation: "`dict.get(key, default)` はキーがなければ既定値を返すだけで辞書へ挿入しないため、`v1.append(2)` をしても `\"b\"` は `d` に入らない。`dict.setdefault(key, default)` はキー不在時に `d[\"c\"] = []` を登録し、そのリストオブジェクトの参照を返すため、`v2.append(3)` で `d[\"c\"]` は `[3]` になる。辞書のキーはハッシュ可能（不変）でなければならず、不変要素のタプル `(1, 2)` はキーにできるが、ミュータブルなリスト `[1, 2]` は `TypeError: unhashable type: 'list'`（`KeyError` ではない）になる。"
     },
     {
       id: "sc-py2-basic-collections-counter-defaultdict",
       termId: "python-collections",
       examCodes: ["python-basic"],
       domain: "標準ライブラリ・collectionsの挙動差",
-      prompt: "部署別の社員一覧を `dd = defaultdict(list)` で管理し `dd[\"sales\"].append(\"u1\")` と登録した後、人事部の存在確認のつもりで `if dd[\"hr\"]:` と記述したところ、その直後の `len(dd)` が `2` に増えていた。一方、`cnt = Counter([\"ERR\", \"OK\", \"ERR\"])` に対して `cnt[\"WARN\"]` を参照しても `len(cnt)` は増えなかった。この挙動差の原因と安全な存在確認方法はどれか。",
+      prompt: "部署別の社員一覧を `dd = defaultdict(list)` で管理し `dd[\"sales\"].append(\"u1\")` と登録した後、人事部の存在確認のつもりで `if dd[\"hr\"]:` と書くと、直後の `len(dd)` が `2` に増えた。一方 `cnt = Counter([\"ERR\", \"OK\", \"ERR\"])` で `cnt[\"WARN\"]` を参照しても `len(cnt)` は増えなかった。この挙動差の原因と安全な存在確認方法はどれか。",
       choices: [
         "`defaultdict` は参照時にキーを挿入しないが、`if` 文で真偽値評価したときだけ特殊メソッド `__bool__` が空リストを登録するため、`bool(dd[\"hr\"])` を避ければよい",
         "`Counter` は存在しないキーを参照すると `KeyError` を抑制するためにキーを `0` で自動登録する仕様だが、`len(cnt)` だけは値が `0` のキーを除外して数えている",
@@ -437,14 +437,14 @@
         "`defaultdict` は `[]` で存在しないキーを参照すると `__missing__` がファクトリ `list()` を呼び出して `\"hr\": []` を辞書へ実際に挿入するため `len(dd)` が増える。存在確認には `\"hr\" in dd` または `dd.get(\"hr\")` を使うべきであり、対して `Counter` は存在しないキー参照時に辞書へ挿入せず `0` を返す"
       ],
       correct: 3,
-      explanation: "`collections.defaultdict` は `dd[key]` で未登録キーにアクセスした瞬間（読み取りだけのつもりでも）`__missing__` が発動し、`default_factory()` の結果を辞書へ登録してしまうため、`if dd[\"hr\"]:` だけで空リストのエントリが増えてしまいます。副作用なく存在確認するには `\"hr\" in dd` や `dd.get(\"hr\")` を用います。一方 `collections.Counter` の `__missing__` はキーを辞書に挿入せずに単に `0` を返す設計のため、`cnt[\"WARN\"]` を参照しても `len(cnt)` は増えません。"
+      explanation: "`collections.defaultdict` は `dd[key]` で未登録キーにアクセスすると（読み取りだけのつもりでも）`__missing__` が働き、`default_factory()` の結果を辞書へ登録するため、`if dd[\"hr\"]:` だけで空リストのエントリが増える。副作用なく存在確認するには `\"hr\" in dd` や `dd.get(\"hr\")` を使う。`collections.Counter` の `__missing__` はキーを挿入せず `0` を返すだけなので、`cnt[\"WARN\"]` を参照しても `len(cnt)` は増えない。"
     },
     {
       id: "sc-py2-basic-pathlib-encoding",
       termId: "python-pathlib",
       examCodes: ["python-basic"],
       domain: "ファイル操作・pathlibと文字エンコーディング",
-      prompt: "Linux 環境で作成した Python スクリプトを Windows 環境で実行したところ、UTF-8 形式の日本語 CSV を `p = Path(\"data\") / \"logs\" / \"report.csv\"; text = p.read_text()` で読み込む行で `UnicodeDecodeError` が発生した。また同時に、拡張子を除いたファイル名 `\"report\"` の取得と、親ディレクトリが未作成でもエラーにならない安全なディレクトリ作成を行いたい。正しい記述の組み合わせはどれか。",
+      prompt: "Linux で作成した Python スクリプトを Windows で実行すると、UTF-8 の日本語 CSV を `p = Path(\"data\") / \"logs\" / \"report.csv\"; text = p.read_text()` で読み込む行で `UnicodeDecodeError` が発生した。あわせて拡張子を除いたファイル名 `\"report\"` の取得と、親ディレクトリが未作成でもエラーにならないディレクトリ作成も行いたい。正しい記述の組み合わせはどれか。",
       choices: [
         "`p.read_text()` は OS に依存せず常に UTF-8 を使うため原因は改行コードであり、`p.name` で拡張子なし名を取得し `p.parent.mkdir()` を呼ぶ",
         "`p.read_text(encoding=\"cp932\")` とすれば全 OS で UTF-8 ファイルを読み込め、`p.suffix` で `\"report\"` を取得できる",
@@ -452,7 +452,7 @@
         "`Path` の `/` 演算子は Windows でバックスラッシュへ変換されずエラーになるため `os.path.join` のみを使い、`p.read_bytes()` をそのまま文字列メソッドで処理する"
       ],
       correct: 2,
-      explanation: "`Path.read_text()` や `open()` で `encoding` を省略すると実行環境のロケール既定エンコーディング（Windows の日本語環境では CP932 等）が使われるため、UTF-8 ファイルを確実に扱うには `encoding=\"utf-8\"` の明示が必須です。`pathlib.Path` は `/` 演算子で OS に応じたパス区切りを自動処理し、拡張子を除いたベース名は `p.stem`（`p.name` は `\"report.csv\"`、`p.suffix` は `\".csv\"`）、中間階層を含め既存でもエラーにしない作成は `p.parent.mkdir(parents=True, exist_ok=True)` が定石です。"
+      explanation: "`Path.read_text()` や `open()` で `encoding` を省略すると実行環境のロケール既定エンコーディング（Windows の日本語環境では CP932 等）が使われるため、UTF-8 ファイルには `encoding=\"utf-8\"` の明示が必須。`pathlib.Path` は `/` 演算子で OS に応じたパス区切りを自動処理する。拡張子を除いたベース名は `p.stem`（`p.name` は `\"report.csv\"`、`p.suffix` は `\".csv\"`）、中間階層を含め既存でもエラーにしない作成は `p.parent.mkdir(parents=True, exist_ok=True)` が定石。"
     },
     {
       id: "sc-py2-basic-try-except-else-finally",
@@ -467,7 +467,7 @@
         "`try` ブロック内で `else` と `finally` を同時に記述すると `SyntaxError` になる"
       ],
       correct: 1,
-      explanation: "Python の `try / except / else / finally` はすべて併用可能であり、`else` ブロックは `try` 内で例外が発生しなかった場合にのみ実行されます。さらに `except` や `else` で `return` に到達しても、呼び出し元へ制御を返す直前に必ず `finally` ブロックが実行されます。戻り値のタプルはミュータブルなリスト `log` への参照を保持しているため、`finally` の `log.append(\"F\")` が反映され、`calc(2)` は `(5, ['S', 'F'])`、`calc(0)` は `('err', ['E', 'F'])` になります。"
+      explanation: "Python の `try / except / else / finally` はすべて併用でき、`else` ブロックは `try` 内で例外が起きなかった場合だけ実行される。`except` や `else` で `return` に到達しても、呼び出し元へ戻る直前に `finally` ブロックが必ず実行される。戻り値のタプルはミュータブルなリスト `log` への参照を持つため `finally` の `log.append(\"F\")` が反映され、`calc(2)` は `(5, ['S', 'F'])`、`calc(0)` は `('err', ['E', 'F'])` になる。"
     },
 
     // =========================================================================
@@ -486,7 +486,7 @@
         "`a = [50, 40, 30]`、`b = []`、`c = []`（スライスは終端を含まず、方向不一致や範囲外でも `IndexError` にならず空リストを返す）"
       ],
       correct: 3,
-      explanation: "`nums[-2]` はインデックス `4`（値 `50`）を指し、ステップ `-1` でインデックス `1`（終端・含まない）の手前まで逆順に辿るため、インデックス `4, 3, 2` の `[50, 40, 30]` になります。`nums[1:4:-1]` は開始 `1` から負方向へ進んでも `4` に到達しないため空リスト `[]` を返します。また単一要素参照 `nums[10]` は `IndexError` になりますが、スライス `nums[10:20]` は範囲外インデックスを安全に切り詰めて `[]` を返します。"
+      explanation: "`nums[-2]` はインデックス `4`（値 `50`）を指し、ステップ `-1` でインデックス `1`（終端・含まない）の手前まで逆順に辿るため、インデックス `4, 3, 2` の `[50, 40, 30]`。`nums[1:4:-1]` は開始 `1` から負方向へ進んでも `4` に届かないため空リスト `[]`。単一要素参照 `nums[10]` は `IndexError` だが、スライス `nums[10:20]` は範囲外を切り詰めて `[]` を返す。"
     },
     {
       id: "sc-py2-pcep-legb-global-nonlocal",
@@ -501,7 +501,7 @@
         "`inner()` 内で `x += 5` を実行しても `int` はイミュータブルのため `nonlocal x` の有無にかかわらず `res` は常に `20` になる"
       ],
       correct: 0,
-      explanation: "LEGB 規則では外側の変数を「参照」するだけなら宣言不要ですが、関数内で変数へ再束縛（`x += 5` を含む代入）を行うと Python はコンパイル時にその変数をローカル変数とみなします。そのため `nonlocal x` を省くと未束縛のローカル変数参照となり `UnboundLocalError` が発生します。`nonlocal x` は直近のエンクロージングスコープ（`outer` の `x = 20`）への再束縛を許可するため `res` は `25`（グローバル `x` は `10` のまま）になり、`global x` にするとグローバル `x` が `15` に書き換わって `outer` の `x` は `20` のままになります。"
+      explanation: "LEGB 規則では外側の変数を「参照」するだけなら宣言は要らないが、関数内で再束縛（`x += 5` を含む代入）すると、Python はコンパイル時にその変数をローカル変数とみなす。`nonlocal x` を省くと未束縛のローカル変数参照となり `UnboundLocalError` が発生する。`nonlocal x` は直近のエンクロージングスコープ（`outer` の `x = 20`）への再束縛を許すため `res` は `25`（グローバル `x` は `10` のまま）。`global x` にするとグローバル `x` が `15` に書き換わり、`outer` の `x` は `20` のまま。"
     },
     {
       id: "sc-py2-pcep-truthiness-short-circuit",
@@ -516,7 +516,7 @@
         "`a = []`、`b = \"ok\"`、`c = \"\"`（`and`/`or` は常に最初のオペランドを返す）"
       ],
       correct: 1,
-      explanation: "Python の論理演算子 `or` と `and` は `bool` 値へ変換せず、短絡評価によって結果が確定したオペランドそのものを返します。`or` は左から評価して最初の真（truthy）な値（すべて偽なら最後の値）を返すため、`a` は空リスト `[]`（偽）の次にある `\"fallback\"` になります。`and` は最初の偽（falsy）な値（すべて真なら最後の値）を返すため、`b` は `0` で短絡終了して `0` になります。また `[0]` は要素数が 1 の非空リストなので中身の値にかかわらず真（truthy）となり、`c` は `[0]` です。"
+      explanation: "Python の `or` と `and` は `bool` に変換せず、短絡評価で結果が確定したオペランドそのものを返す。`or` は最初の真（truthy）な値（すべて偽なら最後の値）を返すため、`a` は空リスト `[]`（偽）の次の `\"fallback\"`。`and` は最初の偽（falsy）な値（すべて真なら最後の値）を返すため、`b` は `0` で短絡して `0`。`[0]` は要素 1 個の非空リストなので中身にかかわらず真で、`c` は `[0]`。"
     },
     {
       id: "sc-py2-pcep-for-else-loop",
@@ -531,7 +531,7 @@
         "`\"COMPLETE\"`, `\"ABORTED\"`, `\"COMPLETE\"`（`for-else` の `else` は `break` や `return` で中断されずループが自然終了したときに実行され、空リストでも実行される）"
       ],
       correct: 3,
-      explanation: "Python の `for ... else:`（および `while ... else:`）の `else` 節は「`break` による途中離脱が1度も起きずにループが最後まで完了したとき（no-break）」に実行されます。`[1, 2, 3]` は `break` せず完走するため `\"COMPLETE\"`、`[1, -1, 3]` は `-1` で `break` するため `else` をスキップして `\"ABORTED\"`、空リスト `[]` も `break` せずに0回で自然終了するため `else` が実行されて `\"COMPLETE\"` になります。"
+      explanation: "Python の `for ... else:`（および `while ... else:`）の `else` 節は「`break` による途中離脱が1度も起きずにループが最後まで完了したとき（no-break）」に実行される。`[1, 2, 3]` は完走するので `\"COMPLETE\"`、`[1, -1, 3]` は `-1` で `break` するので `else` を飛ばして `\"ABORTED\"`、空リスト `[]` も `break` せず0回で終わるので `else` が実行されて `\"COMPLETE\"`"
     },
     {
       id: "sc-py2-pcep-unpacking-args-kwargs",
@@ -546,7 +546,7 @@
         "`f(1, 2, b=3, a=9)` は後の `a=9` が優先されて `a=9` で正常実行される"
       ],
       correct: 0,
-      explanation: "関数定義の `*args` は余剰の位置引数を**タプル** `(2, 3)` として受け取り、`**kwargs` は未定義キーワード引数を辞書 `{'c': 4}` として受け取ります。また `*args` より後ろに置かれた `b=10` はキーワード専用引数になるため位置引数 `3` は `b` ではなく `args` に入ります。一方、シーケンスのスター付きアンパック代入 `first, *mid, last = [10, 20]` では `*mid` は0個以上の要素を常に**リスト**（ここでは `[]`）として受け取ります。なお位置引数とキーワード引数で同じ `a` を二重指定すると `TypeError: got multiple values for argument 'a'` になります。"
+      explanation: "関数定義の `*args` は余った位置引数を**タプル** `(2, 3)` で、`**kwargs` は未定義のキーワード引数を辞書 `{'c': 4}` で受け取る。`*args` より後ろの `b=10` はキーワード専用引数なので、位置引数 `3` は `b` でなく `args` に入る。スター付きアンパック代入 `first, *mid, last = [10, 20]` の `*mid` は0個以上の要素を常に**リスト**（ここでは `[]`）で受け取る。同じ `a` を位置引数とキーワード引数で二重指定すると `TypeError: got multiple values for argument 'a'` になる。"
     },
     {
       id: "sc-py2-pcep-recursion-mutability",
@@ -561,7 +561,7 @@
         "`lst == [1, 2, 3]`、`tot == 6`（再帰呼び出しの戻り順に `append` が実行される）"
       ],
       correct: 2,
-      explanation: "Python の引数渡しはオブジェクト参照渡し（call by object sharing）です。ミュータブルなリスト `lst` に対する `acc.append(n)` は同一リストをインプレース変更するため、再帰呼び出しの進行順に `3, 2, 1` が追加され `[3, 2, 1]` になります（`append` は再帰呼び出し前に書かれているため `[1, 2, 3]` にはなりません）。一方 `int` はイミュータブルのため、`total += n` は新しい `int` オブジェクトを生成してローカル名 `total` を再束縛するだけであり、呼び出し元の `tot` は `0` のまま変化しません。"
+      explanation: "Python の引数渡しはオブジェクト参照渡し（call by object sharing）。ミュータブルな `lst` への `acc.append(n)` は同じリストをインプレース変更するため、再帰の進行順に `3, 2, 1` が追加され `[3, 2, 1]` になる（`append` は再帰呼び出しの前なので `[1, 2, 3]` にはならない）。`int` はイミュータブルなので、`total += n` は新しい `int` を作ってローカル名 `total` を再束縛するだけで、呼び出し元の `tot` は `0` のまま。"
     },
 
     // =========================================================================
@@ -580,7 +580,7 @@
         "`@dataclass` ではミュータブル型をフィールドに持てないため、通常クラスで `__init__` を手書きするしか解決策がない"
       ],
       correct: 2,
-      explanation: "`@dataclass` は全インスタンスが同一のミュータブル既定値（`[]` や `{}`）を共有するバグを防ぐため、クラス定義時に `ValueError` で拒否します。`field(default_factory=list)`（引数なしファクトリ関数を渡す）とすることでインスタンス生成のたびに新しいリストが作られます（`list()` や `field(default=[])` では同じくエラー）。また `@dataclass(frozen=True)` は `__hash__` を自動生成しますが、内部で全フィールドのハッシュ値を計算するため、フィールドにミュータブルな `list` が含まれると `hash()` 呼び出し時に `TypeError: unhashable type: 'list'` になります。"
+      explanation: "`@dataclass` は全インスタンスが同じミュータブル既定値（`[]` や `{}`）を共有するバグを防ぐため、クラス定義時に `ValueError` で拒否する。`field(default_factory=list)`（引数なしのファクトリ関数を渡す）にすればインスタンス生成ごとに新しいリストが作られる（`list()` や `field(default=[])` は同じくエラー）。`@dataclass(frozen=True)` は `__hash__` を自動生成するが、全フィールドのハッシュ値を計算するため、ミュータブルな `list` を含むと `hash()` 呼び出し時に `TypeError: unhashable type: 'list'` になる。"
     },
     {
       id: "sc-py2-practical-mock-pytest-fixture",
@@ -595,7 +595,7 @@
         "`service.py` が自身の名前空間に `fetch_rate` を直接束縛しているため、定義元ではなく参照先の `@patch(\"service.fetch_rate\", return_value=150.0)` をパッチする必要がある。また `pytest` では `@pytest.fixture` 内でリソース生成後に `yield` し、その後ろにクリーンアップ処理を書く"
       ],
       correct: 3,
-      explanation: "`unittest.mock.patch` の鉄則は「定義されている場所ではなく、参照（ルックアップ）される場所をパッチする（patch where it is used）」です。`from client import fetch_rate` により `service.fetch_rate` に関数参照が束縛済みのため、`client.fetch_rate` を差し替えても `service` 内の呼び出しには影響しません。`@patch(\"service.fetch_rate\")` とすれば `service.py` を変更せず差し替えられ、`pytest` でも利用可能です。また `pytest` フィクスチャは `yield` の前が setup、テスト終了後に実行される `yield` の後ろが teardown となります。"
+      explanation: "`unittest.mock.patch` の鉄則は「定義されている場所ではなく、参照（ルックアップ）される場所をパッチする（patch where it is used）」。`from client import fetch_rate` で `service.fetch_rate` に関数が束縛済みなので、`client.fetch_rate` を差し替えても `service` 内の呼び出しは変わらない。`@patch(\"service.fetch_rate\")` なら `service.py` を変えずに差し替えられ、`pytest` でも使える。`pytest` フィクスチャは `yield` の前が setup、テスト終了後に実行される `yield` の後ろが teardown。"
     },
     {
       id: "sc-py2-practical-typing-protocol",
@@ -610,7 +610,7 @@
         "`Optional[Storage]` は「引数自体を省略可能」という意味であり、`None` を渡すことは静的型チェッカでエラーになる"
       ],
       correct: 1,
-      explanation: "`typing.Protocol` は構造的部分型（静的なダックタイピング）を実現し、明示的な継承関係がなくても必要なメソッド名とシグネチャを満たすクラスを静的型チェッカが適合とみなします。一方 `abc.ABC` は公称的部分型のため継承（または明示的な `.register()`）が必要です。また Python の型アノテーションは基本的に静的解析ツール向けで実行時には強制されません（`@runtime_checkable` を付けて `isinstance()` してもメソッド存在確認のみで引数・戻り値型までは検証されません）。なお `Optional[T]` は `T | None`（`Union[T, None]`）の意味です。"
+      explanation: "`typing.Protocol` は構造的部分型（静的なダックタイピング）を実現し、継承関係がなくても必要なメソッド名とシグネチャを満たすクラスを静的型チェッカが適合とみなす。`abc.ABC` は公称的部分型なので継承（または明示的な `.register()`）が要る。Python の型アノテーションは静的解析ツール向けで、実行時には強制されない（`@runtime_checkable` を付けて `isinstance()` してもメソッドの有無しか確かめず、引数・戻り値型は検証しない）。`Optional[T]` は `T | None`（`Union[T, None]`）の意味。"
     },
     {
       id: "sc-py2-practical-venv-pyproject-package",
@@ -625,7 +625,7 @@
         "`src/myapp/sub/` 内の `__init__.py` を削除すれば `python src/myapp/sub/worker.py` で相対インポートが通るようになる"
       ],
       correct: 0,
-      explanation: "パッケージ内部のモジュールを `python path/to/worker.py` として直接起動するとトップレベルスクリプト（`__name__ == \"__main__\"`, `__package__ == \"\"`）扱いになり、親パッケージを辿る相対インポート（`from ..utils import parse`）が失敗します。PEP 517/518/621 に従う `pyproject.toml` プロジェクトでは、`venv` を有効化して `pip install -e .` で編集可能インストールし、`python -m myapp.sub.worker` とモジュール指定で起動するのが正しい手順です。`sys.path` の場当たり的な改変やシステム Python の汚染は避けるべきです。"
+      explanation: "パッケージ内のモジュールを `python path/to/worker.py` で直接起動するとトップレベルスクリプト（`__name__ == \"__main__\"`, `__package__ == \"\"`）扱いになり、親パッケージを辿る相対インポート（`from ..utils import parse`）が失敗する。PEP 517/518/621 に従う `pyproject.toml` プロジェクトでは、`venv` を有効化して `pip install -e .` で編集可能インストールし、`python -m myapp.sub.worker` とモジュール指定で起動する。`sys.path` の場当たり的な改変やシステム Python の汚染は避ける。"
     },
     {
       id: "sc-py2-practical-dunder-eq-hash",
@@ -640,7 +640,7 @@
         "Python 3 では `__eq__` をオーバーライドして `__hash__` を定義しないと、等価オブジェクトのハッシュ一致契約（`a == b` なら `hash(a) == hash(b)`）を守るため `__hash__` が自動的に `None` に設定される。不変な識別子 `uid` のみを用いた `def __hash__(self): return hash(self.uid)` を実装する"
       ],
       correct: 3,
-      explanation: "Python 3 の通常クラスはデフォルトでは `object.__eq__`（同一性比較）と `object.__hash__` を継承してハッシュ可能ですが、`__eq__` のみを独自定義すると `a == b` なのに `hash(a) != hash(b)` となる契約違反を防ぐため Python が自動的に `__hash__ = None` とします。対処法は `__eq__` の判定に使う不変属性 `uid` のみに基づく `__hash__` を定義することです。`__eq__` で使わない属性や可変属性（`self.name`）を `__hash__` に含めると、`a == b` との不整合や登録後変更による検索不能バグを引き起こします。"
+      explanation: "Python 3 の通常クラスは既定で `object.__eq__`（同一性比較）と `object.__hash__` を継承してハッシュ可能だが、`__eq__` だけを独自定義すると、`a == b` なのに `hash(a) != hash(b)` となる契約違反を防ぐため `__hash__ = None` が自動で設定される。対処は、`__eq__` の判定に使う不変属性 `uid` だけで `__hash__` を定義すること。`__eq__` で使わない属性や可変属性（`self.name`）を `__hash__` に含めると、`a == b` との不整合や、登録後の変更で検索できなくなるバグを招く。"
     },
     {
       id: "sc-py2-practical-asyncio-blocking",
@@ -655,7 +655,7 @@
         "`time.sleep(2)` の前に `await` を付けて `await time.sleep(2)` にすれば非ブロッキング待機へ切り替わる"
       ],
       correct: 0,
-      explanation: "`asyncio` のイベントループは単一スレッドで動作し、コルーチンが `await` で待機ポイントへ到達したときにだけ別タスクへ切り替わります。同期ブロッキング関数（`requests.get` や `time.sleep`）を直接呼ぶとイベントループ自体が停止して50件が直列実行（2秒×50＝100秒）になります。非同期対応ライブラリ（`httpx.AsyncClient` 等）や `await asyncio.sleep()` を使うのが基本で、どうしても同期 I/O ライブラリを使う場合は `await asyncio.to_thread(...)` でワーカースレッドへオフロードします。なお `for ...: await fetch(u)` は完全な直列実行であり、`time.sleep` はコルーチンを返さないため `await time.sleep(2)` は `TypeError` になります。"
+      explanation: "`asyncio` のイベントループは単一スレッドで動き、コルーチンが `await` で待機点に達したときだけ別タスクへ切り替わる。同期ブロッキング関数（`requests.get` や `time.sleep`）を直接呼ぶとイベントループ自体が止まり、50件が直列実行（2秒×50＝100秒）になる。基本は非同期対応ライブラリ（`httpx.AsyncClient` 等）や `await asyncio.sleep()` を使い、同期 I/O ライブラリが避けられない場合は `await asyncio.to_thread(...)` でワーカースレッドへ逃がす。`for ...: await fetch(u)` は完全な直列実行で、`time.sleep` はコルーチンを返さないため `await time.sleep(2)` は `TypeError` になる。"
     },
 
     // =========================================================================
@@ -674,7 +674,7 @@
         "`s1 = 30`、`s2 = []`。`range(4)` は `1` から `4` までを生成するため `1+4+9+16=30` になる"
       ],
       correct: 1,
-      explanation: "ジェネレータ式 `(x * x for x in range(4))` は `0, 1, 4, 9` を遅延生成するイテレータです。`sum(gen)` で全要素を消費（`0+1+4+9=14`）すると枯渇し、先頭へ巻き戻ることはないため、直後の `list(gen)` は即座に `StopIteration` を受けて空リスト `[]` を返します（`list()` 自体が `StopIteration` を終了条件として処理するため例外は外へ漏れません）。全要素をメモリに展開するリスト内包表記と異なり、ジェネレータは1件ずつ生成・処理するため大規模ログでも省メモリ（O(1)）で扱えます。"
+      explanation: "ジェネレータ式 `(x * x for x in range(4))` は `0, 1, 4, 9` を遅延生成するイテレータ。`sum(gen)` で全要素を消費（`0+1+4+9=14`）すると枯渇し、先頭へは戻らないため、直後の `list(gen)` はすぐ `StopIteration` を受けて空リスト `[]` を返す（`list()` は `StopIteration` を終了条件として扱うので例外は外へ出ない）。全要素をメモリに展開するリスト内包表記と違い、1件ずつ生成・処理するため大規模ログでも省メモリ（O(1)）で扱える。"
     },
     {
       id: "sc-py2-pcap-decorator-functools-wraps",
@@ -689,7 +689,7 @@
         "`@functools.wraps(fn)` は `trace` 関数自体の上に付与するものであり、`wrapper` の上に書くと `TypeError` になる"
       ],
       correct: 0,
-      explanation: "デコレータは関数オブジェクトを返り値の `wrapper` へ差し替えるため、何もしなければ `calc_tax.__name__` は `\"wrapper\"`、`__doc__` は `None` に上書きされ、ドキュメント生成やテスト・フレームワークのイントロスペクションが壊れます。内側の `wrapper` 定義に `@functools.wraps(fn)` を付けることで `__name__`・`__doc__`・`__annotations__` 等がコピーされ `__wrapped__` も設定されます。また複数デコレータは関数に近い下側から先に適用されるため `@dec_a` の下に `@dec_b` は `dec_a(dec_b(fn))` です。"
+      explanation: "デコレータは関数を返り値の `wrapper` に差し替えるため、何もしないと `calc_tax.__name__` は `\"wrapper\"`、`__doc__` は `None` になり、ドキュメント生成やテスト・フレームワークのイントロスペクションが壊れる。内側の `wrapper` に `@functools.wraps(fn)` を付けると `__name__`・`__doc__`・`__annotations__` 等がコピーされ、`__wrapped__` も設定される。複数デコレータは関数に近い下側から適用されるため、`@dec_a` の下に `@dec_b` は `dec_a(dec_b(fn))`。"
     },
     {
       id: "sc-py2-pcap-class-vs-instance-var",
@@ -704,7 +704,7 @@
         "`t1.members == ['Alpha']`、`t1.count == 1`、`Team.count == 0`"
       ],
       correct: 2,
-      explanation: "`self.members.append(name)` は属性参照でクラス変数 `Team.members`（同一リスト）を見つけてインプレース変更するため、全インスタンスで共有され `t1.members` は `['Alpha', 'Beta']` になります。一方 `self.count += 1` は `self.count = self.count + 1`（`int` は不変）と等価であり、右辺でクラス変数 `Team.count`（`0`）を読んだ後、左辺で各インスタンス固有の属性 `self.count = 1` を新規作成（シャドーイング）します。そのため `t1.count` は `1`、`Team.count` は一度も増えず `0` のままです。正しく設計するには `self.members = []` を `__init__` 内で初期化し、共有カウンタは `Team.count += 1` と明示します。"
+      explanation: "`self.members.append(name)` は属性参照でクラス変数 `Team.members`（同一リスト）を見つけてインプレース変更するため、全インスタンスで共有され `t1.members` は `['Alpha', 'Beta']` になる。`self.count += 1` は `self.count = self.count + 1`（`int` は不変）と同じで、右辺でクラス変数 `Team.count`（`0`）を読み、左辺でインスタンス固有の `self.count = 1` を新規作成（シャドーイング）する。そのため `t1.count` は `1`、`Team.count` は `0` のまま。正しくは `__init__` 内で `self.members = []` を初期化し、共有カウンタは `Team.count += 1` と明示する。"
     },
     {
       id: "sc-py2-pcap-mro-c3-super",
@@ -719,7 +719,7 @@
         "ダイヤモンド継承はメソッド解決が曖昧なため `class D(B, C):` の定義時に `TypeError` になる"
       ],
       correct: 1,
-      explanation: "Python の多重継承では C3 線形化アルゴリズムで一貫したメソッド解決順序（MRO）が決定され、`D.__mro__` は `(D, B, C, A, object)` になります。`super()` は静的な直近の親クラスではなく「実行時インスタンスの MRO 上で次のクラス」を呼び出すため、`B.run` 内の `super().run()` は `C.run` を呼び、最終的に `['D', 'B', 'C', 'A']` と `A.run` が重複なく1回だけ呼ばれます。もし `B` で `A.run(self)` とハードコードすると MRO チェーンが断ち切られ `C.run` が全く実行されなくなります。"
+      explanation: "Python の多重継承では C3 線形化で一貫したメソッド解決順序（MRO）が決まり、`D.__mro__` は `(D, B, C, A, object)`。`super()` は静的な直近の親クラスではなく「実行時インスタンスの MRO 上で次のクラス」を呼ぶため、`B.run` 内の `super().run()` は `C.run` を呼び、結果は `['D', 'B', 'C', 'A']` で `A.run` は1回だけ呼ばれる。`B` で `A.run(self)` とハードコードすると MRO チェーンが切れ、`C.run` は実行されない。"
     },
     {
       id: "sc-py2-pcap-exception-hierarchy-chaining",
@@ -734,7 +734,7 @@
         "`(1)` と `(2)` はどちらも正しく、`(3)` だけが `raise ConfigError(\"missing\") from None` と書かないと元例外 `KeyError` が再送出されてしまうため誤りである"
       ],
       correct: 2,
-      explanation: "カスタム業務例外は `Exception` を継承するのが原則です。`BaseException` を直接継承すると `except Exception:` を素通りしてしまい、`SystemExit` や `KeyboardInterrupt` といった制御用例外と混同されます。また `except` 節は上から順に `isinstance` で照合されるため、上位の `Exception` を先に書くと下位の `ValueError` は一切実行されません（構文エラーにはならず静かにバグになります）。一方 `raise ConfigError(...) from e` は元例外 `e` を `__cause__` に紐づけてデバッグ性を高める明示的例外チェーン（PEP 3134）の推奨記法です。"
+      explanation: "カスタム業務例外は `Exception` を継承するのが原則。`BaseException` を直接継承すると `except Exception:` を素通りし、`SystemExit` や `KeyboardInterrupt` などの制御用例外と混同される。`except` 節は上から順に `isinstance` で照合されるため、上位の `Exception` を先に書くと下位の `ValueError` は実行されない（構文エラーにはならず、静かなバグになる）。`raise ConfigError(...) from e` は元例外 `e` を `__cause__` に紐づけてデバッグ性を高める、明示的例外チェーン（PEP 3134）の推奨記法。"
     },
     {
       id: "sc-py2-pcap-closure-late-binding",
@@ -749,7 +749,7 @@
         "`result` は `[12, 12, 12]` になる。クロージャは変数 `i` の値ではなく参照を遅延束縛するため呼出時の最終値 `2` が全関数で参照される。`lambda x, i=i: x + i` のようにデフォルト引数で各反復の値を束縛すれば `[10, 11, 12]` になる"
       ],
       correct: 3,
-      explanation: "Python のクロージャは自由変数 `i` の値を関数作成時にコピーするのではなく、変数セルへの参照を保持して関数実行時に評価します（遅延束縛：Late Binding）。そのためループ終了後に各ラムダを呼び出すと、3つすべてが最終値 `i == 2` を参照し `[12, 12, 12]` になります。デフォルト引数は関数定義時に即座に評価される性質を利用し `lambda x, i=i: x + i`（あるいは `functools.partial`）とすることで、各反復の `0, 1, 2` を個別に束縛できます。"
+      explanation: "Python のクロージャは自由変数 `i` の値を作成時にコピーせず、変数セルへの参照を持って実行時に評価する（遅延束縛：Late Binding）。そのためループ後に各ラムダを呼ぶと、3つとも最終値 `i == 2` を参照して `[12, 12, 12]` になる。デフォルト引数は定義時に評価されるので、`lambda x, i=i: x + i`（または `functools.partial`）とすれば各反復の `0, 1, 2` を個別に束縛できる。"
     },
 
     // =========================================================================
@@ -768,7 +768,7 @@
         "`df[df[\"price\"] >= 200].loc[:, \"price\"] = 0` に変えればチェーンインデックスが解消され必ず `df` が更新される"
       ],
       correct: 0,
-      explanation: "Pandas の `.loc` はラベルベースでスライスの**終端を含む**（`10:20` で index 10 と 20 の2行）のに対し、`.iloc` は0始まりの位置ベースで**終端を含まない**（`0:2` で0番目と1番目の2行；`iloc[10:20]` は範囲外で空 DataFrame）。また `df[条件][\"price\"] = 0` のようなチェーンインデックスは最初の抽出がコピーを返す場合があり、元の `df` が変更されず `SettingWithCopyWarning` が発生します（`df[条件].loc[:, \"price\"] = 0` もチェーンのままなので不可）。単一の `df.loc[行条件, 列名] = 値` で直接代入するか、別オブジェクトとして扱う場合は明示的に `.copy()` を使います。"
+      explanation: "Pandas の `.loc` はラベルベースでスライスの**終端を含む**（`10:20` で index 10 と 20 の2行）。`.iloc` は0始まりの位置ベースで**終端を含まない**（`0:2` で0番目と1番目の2行；`iloc[10:20]` は範囲外で空 DataFrame）。`df[条件][\"price\"] = 0` のようなチェーンインデックスは最初の抽出がコピーを返す場合があり、元の `df` が変わらず `SettingWithCopyWarning` が出る（`df[条件].loc[:, \"price\"] = 0` もチェーンのままなので不可）。単一の `df.loc[行条件, 列名] = 値` で直接代入し、別オブジェクトとして扱うなら明示的に `.copy()` を使う。"
     },
     {
       id: "sc-py2-data-numpy-broadcast-view-copy",
@@ -783,7 +783,7 @@
         "ブロードキャスティングは末尾次元から比較するため `(3, 4)` と `(3,)` は `4 != 3` で不一致になる。`a.mean(axis=1, keepdims=True)`（または `m[:, np.newaxis]`）で形状を `(3, 1)` にすれば計算できる。また基本スライス `a[:, :2]` はメモリを共有するビューを返すため `a[0, 0]` も `999` に書き換わる"
       ],
       correct: 3,
-      explanation: "NumPy のブロードキャスティングは「末尾（右端）の軸から」各軸のサイズが一致するか一方が `1` であることを要求します。`a` `(3, 4)` と `m` `(3,)` は末尾が `4` と `3` で不整合になるため、`keepdims=True` や `m[:, np.newaxis]` で `(3, 1)` にすれば列方向へ拡張されて行平均を減算できます（1次元配列に `.T` を掛けても形状は `(3,)` のまま変わりません）。また基本スライス `a[:, :2]` は元配列とメモリを共有する「ビュー」を返すため `v[0, 0] = 999` は `a[0, 0]` を変更します（独立させるには `.copy()` が必要；逆にファンシーインデックスやブールマスク抽出はコピーを返します）。"
+      explanation: "NumPy のブロードキャスティングは「末尾（右端）の軸から」各軸のサイズが一致するか一方が `1` であることを要求する。`a` `(3, 4)` と `m` `(3,)` は末尾が `4` と `3` で合わないため、`keepdims=True` や `m[:, np.newaxis]` で `(3, 1)` にすれば列方向へ拡張されて行平均を引ける（1次元配列に `.T` を掛けても形状は `(3,)` のまま）。基本スライス `a[:, :2]` は元配列とメモリを共有する「ビュー」を返すため、`v[0, 0] = 999` で `a[0, 0]` も変わる（独立させるには `.copy()`；ファンシーインデックスやブールマスク抽出はコピーを返す）。"
     },
     {
       id: "sc-py2-data-leakage-scaler-pipeline",
@@ -798,7 +798,7 @@
         "`StandardScaler` を `MinMaxScaler` へ変更すれば、全データに対する事前 `fit_transform` でもデータリーケージは一切発生しない"
       ],
       correct: 1,
-      explanation: "特徴量スケーリング・欠損補完・特徴量選択などの前処理をデータ分割前に全データへ `fit` すると、未知であるはずの評価データの統計量（平均・分散・最大最小など）が学習過程へ漏れ込むデータリーケージが発生し、交差検証スコアが過大評価されます。正しくは分割後の学習データのみで `fit` し、テストデータには学習側で得たパラメータを使って `transform` のみを適用します（テスト側で新たに `fit_transform` すると学習時と基準スケールがズレてしまい誤り）。交差検証では `Pipeline` に組み込むことで各フォールドごとに安全に学習側のみで `fit` されます。"
+      explanation: "スケーリング・欠損補完・特徴量選択などの前処理をデータ分割前に全データへ `fit` すると、評価データの統計量（平均・分散・最大最小など）が学習へ漏れるデータリーケージが起き、交差検証スコアが過大評価される。正しくは分割後の学習データだけで `fit` し、テストデータには学習側のパラメータで `transform` のみを適用する（テスト側で新たに `fit_transform` すると基準スケールがずれて誤り）。交差検証では `Pipeline` に組み込めば、各フォールドで学習側のみに `fit` される。"
     },
     {
       id: "sc-py2-data-outlier-iqr-robust",
@@ -813,7 +813,7 @@
         "特徴量の最大値を `0` にクリップすれば一般顧客の分布が正規分布へ自動変換される"
       ],
       correct: 2,
-      explanation: "`MinMaxScaler` は最小値・最大値に強く引きずられるため、極端な外れ値が1件あるだけで残り大半のデータが極小範囲へ圧縮されます。`StandardScaler` の平均・標準偏差も外れ値の影響を大きく受けるため万能ではありません。まず箱ひげ図や IQR（`Q1 - 1.5×IQR` 〜 `Q3 + 1.5×IQR`）で誤入力か実在する極端値かを確認し、実在する重要な顧客データを安易に削除するのではなく、右裾の歪みを和らげる対数変換（`np.log1p`）や、外れ値に頑健な中央値・IQR を使う `RobustScaler`（あるいは Winsorizing 等）を適用するのが定石です。"
+      explanation: "`MinMaxScaler` は最小値・最大値に強く引きずられ、極端な外れ値が1件あるだけで大半のデータが極小範囲へ圧縮される。`StandardScaler` の平均・標準偏差も外れ値の影響を大きく受ける。まず箱ひげ図や IQR（`Q1 - 1.5×IQR` 〜 `Q3 + 1.5×IQR`）で誤入力か実在する極端値かを確かめ、実在する顧客データは安易に削除せず、右裾の歪みを和らげる対数変換（`np.log1p`）や、外れ値に頑健な中央値・IQR を使う `RobustScaler`（あるいは Winsorizing 等）を適用するのが定石。"
     },
     {
       id: "sc-py2-data-pca-standardization",
@@ -828,7 +828,7 @@
         "目的変数 `y` を PCA の入力列に含めてフィットすれば、予測に重要な来店回数の重みが自動で引き上げられる"
       ],
       correct: 0,
-      explanation: "主成分分析（PCA）は特徴量の分散を最大化する方向を第1主成分として抽出するため、単位や桁数が大きく異なる変数をそのまま投入すると、最も数値の大きい変数（年収）だけで分散のほぼすべてが占められてしまいます。事前に `StandardScaler` で標準化して相関行列ベースの PCA と等価にしたうえで、累積寄与率やスクリープロットで圧縮次元を選定するのが必須手順です。なお `whiten=True` は PCA 出力後の主成分分散を揃える処理であり入力スケール支配を防げず、教師なし手法である PCA に目的変数 `y` を含めるとテスト時に適用できず深刻なリークになります。"
+      explanation: "主成分分析（PCA）は分散を最大化する方向を第1主成分として抽出するため、単位や桁数が大きく違う変数をそのまま入れると、最も数値の大きい変数（年収）が分散のほぼすべてを占める。事前に `StandardScaler` で標準化して相関行列ベースの PCA と等価にし、累積寄与率やスクリープロットで圧縮次元を選ぶのが必須手順。`whiten=True` は PCA 出力後の主成分分散を揃える処理で、入力スケールの支配は防げない。教師なし手法の PCA に目的変数 `y` を含めるとテスト時に適用できず、深刻なリークになる。"
     },
     {
       id: "sc-py2-data-kmeans-scaling-silhouette",
@@ -843,7 +843,7 @@
         "ユークリッド距離を使う `KMeans` は特徴量スケールに強く依存するため事前に標準化し、初期重心依存を抑える `init=\"k-means++\"` と複数回試行（`n_init`）を用いたうえで、エルボー法（SSE の屈曲点）とシルエット係数（`-1`〜`1` で `1` に近いほど凝集・分離が良好）および業務解釈を組み合わせて `k` を選定する"
       ],
       correct: 3,
-      explanation: "k-means 法はユークリッド距離を最小化するため、数値桁が大きい購買金額に距離が支配されないよう事前の標準化が不可欠です。また初期重心の選び方によって局所最適解に陥るため、`k-means++` 初期化と複数回の試行（`n_init`）で最小 SSE を選びます。SSE 自体は `k` を増やすほど単調減少して `k=N` で 0 になるため単純最小化は誤りであり、エルボー法とシルエット係数（1 に近いほど良好、0 付近は境界重複、負値は誤分類示唆）を併用して業務上意味のある `k` を決定します。なお教師なし手法のため正解ラベルによる Accuracy は使えず、球状クラスタを仮定するため三日月型など非凸形状には不向きです。"
+      explanation: "k-means 法はユークリッド距離を最小化するため、桁の大きい購買金額に距離が支配されないよう事前の標準化が不可欠。初期重心しだいで局所最適解に陥るため、`k-means++` 初期化と複数回の試行（`n_init`）で最小 SSE を選ぶ。SSE は `k` を増やすほど単調減少して `k=N` で 0 になるので単純な最小化は誤りで、エルボー法とシルエット係数（1 に近いほど良好、0 付近は境界重複、負値は誤分類の示唆）を併用して業務上意味のある `k` を決める。教師なし手法なので正解ラベルによる Accuracy は使えず、球状クラスタを仮定するため三日月型など非凸形状には向かない。"
     },
 
     // =========================================================================
@@ -862,7 +862,7 @@
         "血圧の欠損が観測可能な `age` に依存しているため分類は MNAR（Missing Not At Random）であり、全特徴量から血圧を完全に除外する以外に方法はない"
       ],
       correct: 2,
-      explanation: "欠損確率が「観測された他変数（`age`）」に依存するケースは MAR（Missing At Random）に分類されます（未観測の値自体に依存するのが MNAR、完全に無作為なのが MCAR）。MAR 下での `dropna()` は高齢者層を偏って削るため選択バイアスを生みます。また単純平均値補完は全体の平均付近に同一値を大量補完するため、分散が人工的に縮小し標準誤差や信頼区間・変数間相関が歪みます。観測済みの他変数を説明変数として補完する `IterativeImputer` / `KNNImputer`（必ず学習データのみで `fit`）や、欠損有無自体を特徴量化する `add_indicator=True` が実務・試験の定石です。"
+      explanation: "欠損確率が「観測された他変数（`age`）」に依存するケースは MAR（Missing At Random）に分類される（未観測の値自体に依存するのが MNAR、完全に無作為なのが MCAR）。MAR 下での `dropna()` は高齢者層を偏って削るため選択バイアスを生む。単純平均値補完は平均付近に同一値を大量に埋めるため、分散が人工的に縮み、標準誤差や信頼区間・変数間相関が歪む。観測済みの他変数で補完する `IterativeImputer` / `KNNImputer`（必ず学習データのみで `fit`）や、欠損の有無自体を特徴量にする `add_indicator=True` が実務・試験の定石。"
     },
     {
       id: "sc-py2-dataprac-imbalanced-stratified-prauc",
@@ -877,7 +877,7 @@
         "不均衡データでは再現率（Recall）だけを見れば十分であり、全件を不正と予測して Recall = 1.0 を達成するモデルが最良である"
       ],
       correct: 1,
-      explanation: "極端なクラス不均衡データでは、通常の `KFold` はフォールド間で正例比率が偏るため、クラス比率を保持して分割する `StratifiedKFold` が必須です。評価指標としては、Accuracy は多数派予測だけで 99.5% になり無意味で、ROC-AUC も FPR = FP / (FP + TN) の分母に膨大な TN が入るため誤検知が多くても高値になりがちです。TN を使わない Precision と Recall に基づく PR-AUC や F1 スコア、および業務上の見逃し損失と誤検知コストを踏まえた閾値最適化が適切です。なお SMOTE 等のリサンプリングは各 CV フォールドの学習データ内のみに適用し、テスト・検証データには絶対に適用してはいけません。"
+      explanation: "極端な不均衡データでは、通常の `KFold` はフォールド間で正例比率が偏るため、クラス比率を保って分割する `StratifiedKFold` が必須。Accuracy は多数派予測だけで 99.5% になり無意味で、ROC-AUC も FPR = FP / (FP + TN) の分母に膨大な TN が入るため、誤検知が多くても高くなりがち。TN を使わない Precision と Recall に基づく PR-AUC や F1 スコア、見逃し損失と誤検知コストを踏まえた閾値最適化が適切。SMOTE 等のリサンプリングは各 CV フォールドの学習データ内だけに適用し、テスト・検証データには適用しない。"
     },
     {
       id: "sc-py2-dataprac-timeseries-split-leak",
@@ -892,7 +892,7 @@
         "時系列データではすべての欠損値を `bfill()`（後ろの値で前を埋める後方補完）で埋めた後に `TimeSeriesSplit` を使えば未来リークを完全に防げる"
       ],
       correct: 2,
-      explanation: "時系列データにランダム `KFold` や通常 `KFold`（未来のフォールドで学習して過去のフォールドを検証するケースを含む）を適用すると、時間的自己相関を通じて未来の情報が学習側へ漏洩し、検証スコアが実運用より大幅に良く出てしまいます。必ず学習期間が検証期間より常に過去になる `TimeSeriesSplit`（ウォークフォワード検証）を用いるべきです。同様に、移動平均を `rolling(7).mean()` のまま使うと当日 `t` の目的変数を含んでしまうため `.shift(1)` で1期以上ずらした過去値のみで計算し、未来値を使う `bfill()` もリーク源になるため禁止です。"
+      explanation: "時系列データにランダム `KFold` や通常 `KFold`（未来のフォールドで学習して過去のフォールドを検証するケースを含む）を使うと、時間的自己相関を通じて未来の情報が学習側へ漏れ、検証スコアが実運用より大幅に良く出る。学習期間が常に検証期間より過去になる `TimeSeriesSplit`（ウォークフォワード検証）を使う。移動平均を `rolling(7).mean()` のまま使うと当日 `t` の目的変数を含むため、`.shift(1)` で1期以上ずらした過去値だけで計算する。未来値を使う `bfill()` もリーク源なので禁止。"
     },
     {
       id: "sc-py2-dataprac-encoding-onehot-target-leak",
@@ -907,7 +907,7 @@
         "Target Encoding のリークを防ぐには、テストデータ側もテストの正解ラベル `y_test` を使ってカテゴリ平均を別計算すれば解決する"
       ],
       correct: 0,
-      explanation: "ロジスティック回帰のような線形モデルでは、順序のない名義カテゴリ（現金・カード・振込など）へ `0, 1, 2, 3` の整数を割り当てると「振込はカードの2倍」といった無意味な数値関係が学習されてしまうため、One-Hot エンコーディング（未知カテゴリ耐性に `handle_unknown=\"ignore\"`）が基本です。一方 15,000 水準の郵便番号を密な One-Hot にすると次元の呪いとメモリ膨張を招きますが、全データ一括の Target Encoding は自身の正解 `y` を使って特徴量を作るため深刻なターゲットリークと希少水準での過学習を引き起こします。交差検証内での Out-of-Fold 計算と全体平均へのスムージングを行う `TargetEncoder` を学習データのみへ `fit` するのが正解です（テスト時に `y_test` は存在しないため使えません）。"
+      explanation: "線形モデルで順序のない名義カテゴリ（現金・カード・振込など）に `0, 1, 2, 3` を割り当てると「振込はカードの2倍」といった無意味な数値関係を学習するため、One-Hot エンコーディング（未知カテゴリ対策に `handle_unknown=\"ignore\"`）が基本。15,000 水準の郵便番号を密な One-Hot にすると次元の呪いとメモリ膨張を招くが、全データ一括の Target Encoding は自身の正解 `y` で特徴量を作るため、深刻なターゲットリークと希少水準での過学習を起こす。交差検証内の Out-of-Fold 計算と全体平均へのスムージングを行う `TargetEncoder` を学習データだけに `fit` するのが正解（テスト時に `y_test` は存在しないので使えない）。"
     },
     {
       id: "sc-py2-dataprac-hypothesis-pvalue-bonferroni",
@@ -922,7 +922,7 @@
         "サンプルサイズをさらに大きくして p 値が 0.05 を下回った瞬間にテストを打ち切れば（Peeking）、多重検定補正なしで第1種の過誤率を 5% 以下に保てる"
       ],
       correct: 1,
-      explanation: "頻出する2大誤解を問う重要論点です。第1に、p 値は条件付き確率 `P(データ | 帰無仮説が真)` であって、`P(帰無仮説が真 | データ)` や `1 - p = 97%` で対立仮説が正しい確率ではありません。第2に、α = 0.05 で独立検定を 20 回繰り返すと、全施策に効果がなくてもファミリー全体の偽陽性率（FWER：第1種の過誤が1回以上起きる確率）は `1 - (1 - 0.05)^20 ≈ 64.2%` まで跳ね上がります。ボンフェローニ法（α' = 0.05/20 = 0.0025）では p = 0.03 は有意と言えず、多数検定で検出力低下（第2種の過誤増加）を抑えたい場合は Benjamini-Hochberg 法による FDR 制御を検討します。なお途中覗き見による早期終了（Peeking）も偽陽性率を大幅に悪化させます。"
+      explanation: "第1に、p 値は条件付き確率 `P(データ | 帰無仮説が真)` であり、`P(帰無仮説が真 | データ)` でも、`1 - p = 97%` で対立仮説が正しい確率でもない。第2に、α = 0.05 で独立検定を 20 回繰り返すと、全施策に効果がなくてもファミリー全体の偽陽性率（FWER：第1種の過誤が1回以上起きる確率）は `1 - (1 - 0.05)^20 ≈ 64.2%` に跳ね上がる。ボンフェローニ法（α' = 0.05/20 = 0.0025）では p = 0.03 は有意と言えず、多数検定で検出力低下（第2種の過誤増加）を抑えたいなら Benjamini-Hochberg 法による FDR 制御を検討する。途中覗き見による早期終了（Peeking）も偽陽性率を大きく悪化させる。"
     },
     {
       id: "sc-py2-dataprac-overfitting-learning-curve-reg",
@@ -937,7 +937,7 @@
         "L2 正則化（Ridge）を適用すると相関の高い特徴量の係数が厳密に 0 になって自動削除され、逆に L1 正則化（Lasso）はすべての係数を 0 にせず均等に縮小する"
       ],
       correct: 2,
-      explanation: "学習スコアが極めて高く（R² = 0.99）検証スコアとの乖離が大きい学習曲線は典型的な「高バリアンス（過学習）」です。過学習への対策は、①学習データの増加、②モデル複雑度の削減（多項式次数や不要特徴量の削減）、③正則化の強化です。相関の高い特徴量群の係数を安定的に縮小したい場合は L2 正則化（Ridge）、スパース性を持たせて不要変数の係数を厳密に 0 へ落としたい場合は L1 正則化（Lasso）、両者の折衷は Elastic Net を用います（Ridge と Lasso の性質を取り違えた選択肢や、過学習を悪化させる次数増加・正則化弱化は誤り）。"
+      explanation: "学習スコアが極めて高く（R² = 0.99）検証スコアとの乖離が大きい学習曲線は、典型的な「高バリアンス（過学習）」。対策は、①学習データの増加、②モデル複雑度の削減（多項式次数や不要特徴量の削減）、③正則化の強化。相関の高い特徴量群の係数を安定して縮小するなら L2 正則化（Ridge）、不要変数の係数を厳密に 0 へ落としてスパースにするなら L1 正則化（Lasso）、両者の折衷は Elastic Net（Ridge と Lasso の性質を取り違えた選択肢や、過学習を悪化させる次数増加・正則化弱化は誤り）。"
     }
   ];
 
