@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Sertifikasi & ujian",
     examsSubtitle: "Telusuri daftar istilah sesuai silabus dan latihan kuis. Seret grup atau gunakan tombol panah untuk mengurutkan ulang.",
+    examsOriginalNote: "Semua soal latihan adalah buatan sendiri, bukan soal ujian sebenarnya. Nama ujian adalah merek dagang pemiliknya masing-masing.",
     examsSearchPlaceholder: "Filter berdasarkan nama, kode ujian, atau alias (mis. LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Semua grup",
     examsExpandAll: "Luaskan semua",

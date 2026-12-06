@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "證照與考試",
     examsSubtitle: "依考試範圍瀏覽術語清單並進行練習測驗。可拖曳群組或使用方向鍵調整順序。",
+    examsOriginalNote: "所有練習題均為原創，並非真實考試題目。考試名稱為其各自所有者的商標。",
     examsSearchPlaceholder: "依考試名稱、代碼或別名篩選（例：LPIC、Claude、AWS、MO-210）",
     examsGroupAll: "所有群組",
     examsExpandAll: "全部展開",

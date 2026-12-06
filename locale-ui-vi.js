@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Chứng chỉ & kỳ thi",
     examsSubtitle: "Xem danh sách thuật ngữ theo đề cương và luyện trắc nghiệm. Kéo nhóm hoặc dùng phím mũi tên để sắp xếp lại.",
+    examsOriginalNote: "Tất cả câu hỏi luyện tập đều do chúng tôi tự biên soạn, không phải câu hỏi thi thật. Tên kỳ thi là nhãn hiệu của các chủ sở hữu tương ứng.",
     examsSearchPlaceholder: "Lọc theo tên, mã kỳ thi hoặc tên khác (VD: LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Tất cả nhóm",
     examsExpandAll: "Mở rộng tất cả",

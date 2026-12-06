@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "자격증 및 시험",
     examsSubtitle: "시험 범위에 맞춘 용어 목록과 연습 퀴즈를 확인하세요. 그룹은 드래그하거나 방향키로 순서를 바꿀 수 있습니다.",
+    examsOriginalNote: "모든 연습 문제는 자체 제작한 것으로, 실제 시험 문제가 아닙니다. 시험명은 각 회사의 상표입니다.",
     examsSearchPlaceholder: "시험명, 코드, 별칭으로 필터 (예: LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "모든 그룹",
     examsExpandAll: "모두 펼치기",

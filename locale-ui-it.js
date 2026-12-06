@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Certificazioni ed esami",
     examsSubtitle: "Consulta elenchi di termini allineati al syllabus e mettiti alla prova con i quiz. Trascina i gruppi o usa le frecce per riordinarli.",
+    examsOriginalNote: "Tutte le domande di esercitazione sono originali, non domande d'esame reali. I nomi degli esami sono marchi dei rispettivi titolari.",
     examsSearchPlaceholder: "Filtra per esame, codice o alias (es. LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Tutti i gruppi",
     examsExpandAll: "Espandi tutto",

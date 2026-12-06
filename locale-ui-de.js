@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Zertifizierungen & Prüfungen",
     examsSubtitle: "Begriffslisten und Übungsfragen entlang der Prüfungsinhalte. Gruppen per Drag & Drop oder Pfeiltasten neu anordnen.",
+    examsOriginalNote: "Alle Übungsfragen sind eigene Fragen und keine echten Prüfungsfragen. Prüfungsnamen sind Marken der jeweiligen Inhaber.",
     examsSearchPlaceholder: "Nach Name, Code oder Alias filtern (z. B. LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Alle Gruppen",
     examsExpandAll: "Alle aufklappen",

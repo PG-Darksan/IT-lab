@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "认证与考试",
     examsSubtitle: "按考试大纲浏览术语列表并进行练习测验。拖动分组或使用方向键可调整顺序。",
+    examsOriginalNote: "所有练习题均为原创，并非真实考试题目。考试名称是其各自所有者的商标。",
     examsSearchPlaceholder: "按考试名称、代码或别名筛选（如 LPIC、Claude、AWS、MO-210）",
     examsGroupAll: "全部分组",
     examsExpandAll: "全部展开",

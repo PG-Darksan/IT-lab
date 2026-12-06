@@ -1723,6 +1723,7 @@
       '<div class="page-header page-header-compact">' +
         '<div class="page-header-text">' +
           '<h1 class="page-title">' + escapeHtml(t("examsHeading")) + "</h1>" +
+          '<p class="page-subtitle">' + escapeHtml(t("examsOriginalNote")) + "</p>" +
         "</div>" +
       "</div>" +
       '<div class="toolbar">' +

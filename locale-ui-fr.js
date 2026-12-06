@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Certifications et examens",
     examsSubtitle: "Parcourez les termes par programme d’examen et entraînez-vous avec des quiz. Réorganisez les groupes par glisser-déposer ou avec les flèches.",
+    examsOriginalNote: "Toutes les questions d'entraînement sont originales et ne proviennent pas des examens réels. Les noms d'examens sont des marques de leurs propriétaires respectifs.",
     examsSearchPlaceholder: "Filtrer par nom, code ou alias (ex. : LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Tous les groupes",
     examsExpandAll: "Tout développer",

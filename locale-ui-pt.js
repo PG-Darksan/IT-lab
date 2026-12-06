@@ -40,6 +40,7 @@
     // Exams
     examsHeading: "Certificações e exames",
     examsSubtitle: "Consulte listas de termos alinhadas ao conteúdo de cada exame e pratique com questões. Arraste os grupos ou use as setas para reordenar.",
+    examsOriginalNote: "Todas as questões de prática são originais, não questões reais de exame. Os nomes dos exames são marcas de seus respectivos titulares.",
     examsSearchPlaceholder: "Filtrar por exame, código ou alias (ex.: LPIC, Claude, AWS, MO-210)",
     examsGroupAll: "Todos os grupos",
     examsExpandAll: "Expandir tudo",
