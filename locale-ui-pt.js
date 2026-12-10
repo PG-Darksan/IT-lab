@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Todas as categorias",
-    homeSubtitle: "Domine 2.295 termos de TI, 67 trilhas de certificação, diagramas, exemplos executáveis e questões práticas.",
+    homeSubtitle: "Domine 2.349 termos de TI, 76 trilhas de certificação, diagramas, exemplos executáveis e questões práticas.",
     homeExamsHeading: "Trilhas de certificação",
     homeExamsAllLink: "Ver todas as certificações",
     homeCategoriesHeading: "Áreas técnicas",

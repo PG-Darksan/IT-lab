@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Todas las categorías",
-    homeSubtitle: "Domina 2295 términos de TI, 67 rutas de certificación, diagramas, ejemplos ejecutables y preguntas de práctica.",
+    homeSubtitle: "Domina 2349 términos de TI, 76 rutas de certificación, diagramas, ejemplos ejecutables y preguntas de práctica.",
     homeExamsHeading: "Rutas de certificación",
     homeExamsAllLink: "Ver todas las certificaciones",
     homeCategoriesHeading: "Áreas técnicas",

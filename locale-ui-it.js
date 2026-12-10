@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Tutte le categorie",
-    homeSubtitle: "Padroneggia 2.295 termini IT, 67 percorsi di certificazione, diagrammi, esempi eseguibili e domande di esercitazione.",
+    homeSubtitle: "Padroneggia 2.349 termini IT, 76 percorsi di certificazione, diagrammi, esempi eseguibili e domande di esercitazione.",
     homeExamsHeading: "Percorsi di certificazione",
     homeExamsAllLink: "Vedi tutte le certificazioni",
     homeCategoriesHeading: "Aree tecniche",

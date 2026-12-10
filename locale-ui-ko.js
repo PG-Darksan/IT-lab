@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "전체 분야",
-    homeSubtitle: "도해, 실행 가능한 예제, 연습 문제로 IT 용어 2,295개와 자격증 트랙 67개를 익히세요.",
+    homeSubtitle: "도해, 실행 가능한 예제, 연습 문제로 IT 용어 2,349개와 자격증 트랙 76개를 익히세요.",
     homeExamsHeading: "자격증별 용어",
     homeExamsAllLink: "모든 자격증 보기",
     homeCategoriesHeading: "기술 분야",

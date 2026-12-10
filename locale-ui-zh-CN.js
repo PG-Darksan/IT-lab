@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "全部分类",
-    homeSubtitle: "通过图解、可运行示例和练习题，掌握 2,295 个 IT 术语和 67 个认证方向。",
+    homeSubtitle: "通过图解、可运行示例和练习题，掌握 2,349 个 IT 术语和 76 个认证方向。",
     homeExamsHeading: "考试分类",
     homeExamsAllLink: "查看全部认证",
     homeCategoriesHeading: "技术领域",

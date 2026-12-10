@@ -1012,6 +1012,107 @@
         [1, 3, "東京障害時は全トラフィックを大阪へ即時切替"]
       ]
     ],
+    "azure-private-link": [
+      "sequence",
+      "Azure Private LinkとプライベートDNSによるPaaS閉域接続",
+      ["アプリVM (VNet)", "プライベートDNSゾーン", "Private Endpoint (NIC)", "Azure SQL / Storage"],
+      [
+        [0, 1, "myserver.database.windows.net を名前解決"],
+        [1, 0, "CNAME経由でVNet内プライベートIPを返却", "return"],
+        [0, 2, "プライベートIP宛てにTLS通信を送信"],
+        [2, 3, "Microsoftバックボーン経由で対象PaaSへ閉域到達"],
+        [3, 0, "パブリック露出なしで応答返却", "return"]
+      ]
+    ],
+    "azure-managed-identity": [
+      "sequence",
+      "AzureマネージドIDによるシークレットレス認証フロー",
+      ["Azureアプリ (App Service/VM)", "IMDS / IDエンドポイント", "Microsoft Entra ID", "Azure Key Vault"],
+      [
+        [0, 1, "ローカルエンドポイントへアクセストークン要求"],
+        [1, 2, "プラットフォーム管理資格情報でトークン発行依頼"],
+        [2, 0, "短命なEntraアクセストークンを返却", "return"],
+        [0, 3, "Bearerトークン付きでシークレット取得要求"],
+        [3, 0, "Azure RBAC検証後にシークレット返却", "return"]
+      ]
+    ],
+    "azure-vnet-peering-udr": [
+      "flow",
+      "ハブ＆スポークVNetとUDRによるAzure Firewall強制検査",
+      ["スポーク1 VM", "UDRルートテーブル", "ハブ Azure Firewall", "スポーク2 / 外部宛先"],
+      ["次ホップ: VirtualAppliance", "L3-L7・IDPS・FQDN検査", "許可トラフィックのみ転送"]
+    ],
+    "azure-front-door": [
+      "sequence",
+      "Azure Front Door PremiumのAnycastエッジ配信とPrivate Linkオリジン",
+      ["グローバルユーザー", "Front Doorエッジ (WAF/CDN)", "Private Link接続", "内部バックエンド (閉域)"],
+      [
+        [0, 1, "最寄りAnycast PoPへHTTPS接続"],
+        [1, 1, "TLS終端・WAF検査・キャッシュ確認"],
+        [1, 2, "キャッシュミス時のみMicrosoft網で閉域転送"],
+        [2, 3, "パブリックアクセス無効のオリジンへ到達"],
+        [3, 0, "キャッシュ格納しつつ低遅延返却", "return"]
+      ]
+    ],
+    "microsoft-entra-pim": [
+      "sequence",
+      "Microsoft Entra PIMによるJust-In-Time特権昇格シーケンス",
+      ["運用担当者 (Eligible)", "Microsoft Entra PIM", "承認者", "Azure本番サブスクリプション"],
+      [
+        [0, 1, "ロール昇格申請（理由・チケット番号・MFA）"],
+        [1, 2, "承認通知を送信"],
+        [2, 1, "妥当性を確認して承認", "return"],
+        [1, 0, "時限付きアクティブ権限を付与（例: 2時間）", "return"],
+        [0, 3, "最小時間内で保守実行（期限到来で自動失効）"]
+      ]
+    ],
+    "microsoft-entra-conditional-access": [
+      "flow",
+      "Microsoft Entra条件付きアクセスのゼロトラスト評価フロー",
+      ["シグナル収集 (ID/端末/場所/リスク)", "条件付きアクセスポリシー評価", "制御強制 (許可/MFA/準拠必須/拒否)", "継続的アクセス評価 (CAE)"],
+      ["Entra ID Protection連携", "複数ポリシーの厳格側を適用", "リスク変化時にトークン即時失効"]
+    ],
+    "microsoft-defender-for-cloud": [
+      "flow",
+      "Microsoft Defender for CloudのCSPM・攻撃パス分析・CWP",
+      ["マルチクラウド資産収集", "MCSB評価＆セキュアスコア", "攻撃パス分析 (優先度付け)", "CWPランタイム脅威検知"],
+      ["Azure / AWS / GCP / Arc", "設定不備の可視化", "露出×過剰権限を優先修正"]
+    ],
+    "microsoft-sentinel": [
+      "flow",
+      "Microsoft SentinelのSIEM収集・KQL検知・SOAR自動対応",
+      ["データコネクタ収集", "Log Analytics格納", "KQL分析ルール検知", "インシデント生成", "プレイブック自動対応"],
+      ["ログ収集", "脅威照合", "アラート相関", "自動遮断・通知"]
+    ],
+    "azure-service-bus": [
+      "flow",
+      "Azure Service Busトピック配信とデッドレターキュー隔離",
+      ["プロデューサー", "Service Busトピック", "サブスクリプション", "コンシューマー処理", "DLQへ隔離"],
+      ["FIFOセッション", "フィルター", "Peek-Lock", "上限超過時"]
+    ],
+    "azure-sql-ha-dr": [
+      "sequence",
+      "Azure SQLフェイルオーバーグループによる広域災害切替",
+      ["アプリ", "フェイルオーバーリスナー", "プライマリSQL (東日本)", "セカンダリSQL (西日本)"],
+      [
+        [0, 1, "読み書きリスナーFQDNへ接続"],
+        [1, 2, "通常時は東日本プライマリへルーティング"],
+        [2, 3, "非同期geoレプリケーション（RPO数秒）"],
+        [1, 3, "東日本障害時に西日本を昇格しDNS自動切替"]
+      ]
+    ],
+    "microsoft-foundry": [
+      "flow",
+      "Microsoft FoundryによるAIアプリ・エージェント開発ライフサイクル",
+      ["モデルカタログ", "RAG・MCP統合", "安全ガードレール", "自動評価", "本番デプロイ＆監視"],
+      ["モデル選定", "Agent構築", "Prompt Shields", "トレース監視"]
+    ],
+    "azure-ai-search": [
+      "flow",
+      "Azure AI Searchのハイブリッド検索＋セマンティックランカーRAG",
+      ["ユーザー質問", "BM25＋ベクトル検索", "RRFスコア統合", "セマンティック再順位", "根拠付きLLM回答"],
+      ["ACL制限", "並列検索", "高精度評価", "誤回答抑制"]
+    ],
 
     // === 9. devops (15) ===
     "ci-continuous-integration": [
@@ -2070,6 +2171,57 @@
     "multi-region-active-active": [["AWS Well-Architected Reliability Pillar", "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html"]],
     "well-architected-framework": [["AWS Well-Architected Framework", "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"], ["Google Cloud Architecture Framework", "https://cloud.google.com/architecture/framework"]],
     "azure-entra-id": [["Microsoft Entra ID Documentation", "https://learn.microsoft.com/en-us/entra/fundamentals/whatis"]],
+    "azure-rbac-vs-entra-roles": [["Azure RBAC Documentation", "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"]],
+    "azure-policy": [["Azure Policy Documentation", "https://learn.microsoft.com/en-us/azure/governance/policy/overview"]],
+    "azure-resource-locks": [["Lock Your Azure Resources", "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"]],
+    "azure-bicep": [["Azure Bicep Documentation", "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"]],
+    "azure-landing-zone": [["Azure Landing Zone Overview (CAF)", "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/"]],
+    "azure-well-architected-framework": [["Microsoft Azure Well-Architected Framework", "https://learn.microsoft.com/en-us/azure/well-architected/"]],
+    "azure-managed-identity": [["Managed Identities for Azure Resources", "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"]],
+    "azure-app-service": [["Azure App Service Documentation", "https://learn.microsoft.com/en-us/azure/app-service/overview"]],
+    "azure-functions": [["Azure Functions Documentation", "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview"]],
+    "azure-container-apps": [["Azure Container Apps Documentation", "https://learn.microsoft.com/en-us/azure/container-apps/overview"]],
+    "azure-aks": [["Azure Kubernetes Service (AKS) Documentation", "https://learn.microsoft.com/en-us/azure/aks/what-is-aks"]],
+    "azure-container-registry": [["Azure Container Registry Documentation", "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro"]],
+    "azure-blob-storage-tiers": [["Azure Blob Storage Access Tiers", "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"]],
+    "azure-storage-redundancy": [["Azure Storage Redundancy", "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"]],
+    "azure-storage-sas": [["Shared Access Signatures (SAS) Overview", "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"]],
+    "azure-files-sync": [["Azure Files Documentation", "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction"]],
+    "azure-backup-recovery-vault": [["Azure Backup Documentation", "https://learn.microsoft.com/en-us/azure/backup/backup-overview"]],
+    "azure-site-recovery": [["Azure Site Recovery Documentation", "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview"]],
+    "azure-service-bus": [["Azure Service Bus Documentation", "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview"]],
+    "azure-event-grid": [["Azure Event Grid Documentation", "https://learn.microsoft.com/en-us/azure/event-grid/overview"]],
+    "azure-event-hubs": [["Azure Event Hubs Documentation", "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"]],
+    "azure-api-management": [["Azure API Management Documentation", "https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts"]],
+    "azure-app-configuration": [["Azure App Configuration Documentation", "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview"]],
+    "azure-key-vault-hsm": [["Azure Key Vault Documentation", "https://learn.microsoft.com/en-us/azure/key-vault/general/overview"]],
+    "azure-monitor-log-analytics": [["Azure Monitor Documentation", "https://learn.microsoft.com/en-us/azure/azure-monitor/overview"]],
+    "azure-private-link": [["Azure Private Link Documentation", "https://learn.microsoft.com/en-us/azure/private-link/private-link-overview"]],
+    "azure-vnet-peering-udr": [["Azure Virtual Network Traffic Routing", "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"]],
+    "azure-firewall": [["Azure Firewall Documentation", "https://learn.microsoft.com/en-us/azure/firewall/overview"]],
+    "azure-front-door": [["Azure Front Door Documentation", "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"]],
+    "azure-application-gateway": [["Azure Application Gateway Documentation", "https://learn.microsoft.com/en-us/azure/application-gateway/overview"]],
+    "azure-load-balancer": [["Azure Load Balancer Documentation", "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"]],
+    "azure-expressroute": [["Azure ExpressRoute Documentation", "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"]],
+    "azure-vpn-gateway": [["Azure VPN Gateway Documentation", "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"]],
+    "azure-virtual-wan": [["Azure Virtual WAN Documentation", "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"]],
+    "azure-bastion": [["Azure Bastion Documentation", "https://learn.microsoft.com/en-us/azure/bastion/bastion-overview"]],
+    "azure-dns-private-resolver": [["Azure DNS Private Resolver Documentation", "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"]],
+    "azure-nat-gateway": [["Azure NAT Gateway Documentation", "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"]],
+    "microsoft-entra-pim": [["Microsoft Entra PIM Documentation", "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"]],
+    "microsoft-entra-conditional-access": [["Microsoft Entra Conditional Access", "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"]],
+    "microsoft-defender-for-cloud": [["Microsoft Defender for Cloud Documentation", "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction"]],
+    "microsoft-sentinel": [["Microsoft Sentinel Documentation", "https://learn.microsoft.com/en-us/azure/sentinel/overview"]],
+    "microsoft-purview": [["Microsoft Purview Documentation", "https://learn.microsoft.com/en-us/purview/purview"]],
+    "azure-sql-deployment-options": [["Azure SQL Documentation", "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"]],
+    "azure-database-postgresql": [["Azure Database for PostgreSQL Documentation", "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview"]],
+    "azure-managed-redis": [["Azure Managed Redis Documentation", "https://learn.microsoft.com/en-us/azure/redis/overview"]],
+    "microsoft-fabric": [["Microsoft Fabric Documentation", "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview"]],
+    "azure-data-factory": [["Azure Data Factory Documentation", "https://learn.microsoft.com/en-us/azure/data-factory/introduction"]],
+    "microsoft-foundry": [["Microsoft Foundry Documentation", "https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry"]],
+    "azure-ai-search": [["Azure AI Search Documentation", "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search"]],
+    "azure-ai-content-safety": [["Azure AI Content Safety Documentation", "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview"]],
+    "azure-ai-document-intelligence": [["Azure AI Document Intelligence Documentation", "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview"]],
     "gcp-bigquery-architecture": [["Google Cloud BigQuery Documentation", "https://cloud.google.com/bigquery/docs/introduction"]],
 
     // === devops ===

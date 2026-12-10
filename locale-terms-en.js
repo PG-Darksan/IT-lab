@@ -327,6 +327,42 @@
       "Cloud providers secure physical facilities, hardware, and virtualization layers, while customers remain responsible for IAM access control, data encryption, OS patching (in IaaS), and application security—shifting upward as services move from IaaS to PaaS and SaaS.",
       "Even when using managed Amazon S3, the cloud provider ensures storage durability while the customer is responsible for preventing misconfigured public bucket policies."
     ],
+    "azure-entra-id": [
+      "Microsoft Entra ID (formerly Azure AD)",
+      "Microsoft's cloud-based identity and access management service providing single sign-on, multifactor authentication, Conditional Access, and governance across Azure, Microsoft 365, and third-party SaaS.",
+      "Synchronizing with on-premises Active Directory or operating cloud-native, Entra ID evaluates user, device compliance, location, and risk signals to enforce Zero Trust access via SAML, OIDC, and OAuth 2.0.",
+      "An enterprise consolidates SSO in Microsoft Entra ID and requires managed compliant devices plus phishing-resistant MFA before granting access to production Azure portals."
+    ],
+    "azure-managed-identity": [
+      "Managed Identities for Azure Resources",
+      "An automatically managed Microsoft Entra identity assigned to an Azure resource so applications authenticate to Key Vault, Storage, SQL, and Foundry without storing credentials in code.",
+      "System-assigned identities share the lifecycle of a single resource, while user-assigned identities exist independently for sharing across multiple workloads; Azure automatically rotates underlying tokens.",
+      "An Azure Container App uses a managed identity with least-privilege RBAC to pull images from ACR and fetch secrets from Key Vault with zero hardcoded keys."
+    ],
+    "azure-private-link": [
+      "Azure Private Link",
+      "Private connectivity that maps Azure PaaS services or custom internal services to a private IP address inside your Virtual Network over the Microsoft backbone network.",
+      "Combined with Private DNS Zones, Private Endpoints eliminate public internet exposure, allow secure on-premises access over ExpressRoute or VPN, and prevent data exfiltration to unauthorized resources.",
+      "A regulated workload disables public network access on Azure SQL Database and connects exclusively through a Private Endpoint inside its application VNet."
+    ],
+    "microsoft-entra-pim": [
+      "Microsoft Entra Privileged Identity Management (PIM)",
+      "A Zero Trust identity governance service that replaces standing privileged access with time-bound, approval-gated Just-In-Time (JIT) role activation.",
+      "Administrators are assigned eligible rather than permanent active roles and must complete MFA, provide justification, and pass optional approver review before temporary elevation.",
+      "A cloud team removes standing Owner assignments on production subscriptions and requires PIM activation with ticket justification and peer approval for 2-hour incident windows."
+    ],
+    "microsoft-defender-for-cloud": [
+      "Microsoft Defender for Cloud",
+      "A unified Cloud-Native Application Protection Platform (CNAPP) delivering Cloud Security Posture Management (CSPM) and Cloud Workload Protection (CWP) across Azure, AWS, GCP, and hybrid servers.",
+      "It evaluates environments against the Microsoft Cloud Security Benchmark via Secure Score, prioritizes risk using Attack Path Analysis, and detects runtime threats across VMs, containers, storage, SQL, and AI services.",
+      "Security engineers use Defender CSPM attack paths to remediate an internet-exposed VM with an overprivileged managed identity before attackers can pivot to Key Vault."
+    ],
+    "microsoft-foundry": [
+      "Microsoft Foundry",
+      "Microsoft's unified AI development platform for selecting models, building RAG applications and AI agents, enforcing Content Safety guardrails, running automated evaluations, and tracing production workloads.",
+      "Organizing deployments, data connections, Agent Service tools, Prompt Shields, and OpenTelemetry traces per project enables teams to ship and monitor generative AI apps consistently.",
+      "An engineering team builds a grounded support agent in Microsoft Foundry, evaluates Groundedness and Relevance in CI, and monitors token latency via Application Insights."
+    ],
 
     // === 9. devops (7) ===
     "devops": [
@@ -1021,6 +1057,60 @@
       "Cloud Shared Responsibility Spectrum (IaaS → SaaS)",
       ["Physical & Hardware", "Hypervisor & OS (IaaS)", "Runtime & MW (PaaS)", "App, IAM & Data (Customer)"],
       ["Provider Managed", "Managed Upward", "Data & Access Always Yours"]
+    ],
+    "azure-private-link": [
+      "sequence",
+      "Private PaaS Connectivity via Azure Private Link & Private DNS",
+      ["App VM (VNet)", "Private DNS Zone", "Private Endpoint (NIC)", "Azure SQL / Storage"],
+      [
+        [0, 1, "Resolve myserver.database.windows.net"],
+        [1, 0, "Return Private VNet IP via CNAME", "return"],
+        [0, 2, "Send TLS Traffic to Private IP"],
+        [2, 3, "Route Privately over Microsoft Backbone"],
+        [3, 0, "Respond with Zero Public Exposure", "return"]
+      ]
+    ],
+    "azure-managed-identity": [
+      "sequence",
+      "Passwordless Authentication via Azure Managed Identity",
+      ["Azure Workload", "Local ID Endpoint", "Microsoft Entra ID", "Azure Key Vault"],
+      [
+        [0, 1, "Request Access Token Locally"],
+        [1, 2, "Exchange Platform Credential for Token"],
+        [2, 0, "Return Short-Lived Entra Bearer Token", "return"],
+        [0, 3, "Request Secret with Bearer Token"],
+        [3, 0, "Verify Azure RBAC & Return Secret", "return"]
+      ]
+    ],
+    "azure-vnet-peering-udr": [
+      "flow",
+      "Hub-and-Spoke VNet Forced Inspection via UDR & Azure Firewall",
+      ["Spoke 1 VM", "UDR Route Table", "Hub Azure Firewall", "Spoke 2 / External"],
+      ["Next Hop: VirtualAppliance", "L3-L7, IDPS & FQDN Rules", "Forward Allowed Flows"]
+    ],
+    "microsoft-entra-pim": [
+      "sequence",
+      "Just-In-Time Privilege Elevation with Microsoft Entra PIM",
+      ["Operator (Eligible)", "Microsoft Entra PIM", "Approver", "Production Subscription"],
+      [
+        [0, 1, "Request Activation (Ticket, Reason, MFA)"],
+        [1, 2, "Send Approval Notification"],
+        [2, 1, "Approve Scoped Elevation", "return"],
+        [1, 0, "Grant Time-Bound Active Role (e.g. 2h)", "return"],
+        [0, 3, "Execute Maintenance (Auto-Expires)"]
+      ]
+    ],
+    "microsoft-foundry": [
+      "flow",
+      "Microsoft Foundry AI App & Agent Delivery Lifecycle",
+      ["Model Catalog", "RAG & MCP Tools", "Safety Guardrails", "Auto Evaluation", "Deploy & Trace"],
+      ["Select Model", "Build Agent", "Prompt Shields", "App Insights"]
+    ],
+    "azure-ai-search": [
+      "flow",
+      "Azure AI Search Hybrid + Semantic Reranking for RAG",
+      ["User Query", "BM25 + Vector", "RRF Fusion", "Semantic Ranker", "Grounded Answer"],
+      ["ACL Trim", "Parallel Search", "Rerank Top K", "Reduce Drift"]
     ],
 
     // === devops (4) ===

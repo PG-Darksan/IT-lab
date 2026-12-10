@@ -45,7 +45,7 @@
       examsHeading: "資格・試験",
       examsSubtitle: "試験別の出題範囲に沿って用語確認と選択式学習ができる。グループはドラッグまたはキーボードで並べ替え可能",
       examsOriginalNote: "練習問題はすべてオリジナルで、実際の試験問題ではない。試験名は各社の商標",
-      examsSearchPlaceholder: "資格名・試験コード・別名で絞り込み (例: Salesforce, LPIC, AWS, IPA)",
+      examsSearchPlaceholder: "資格名・試験コード・別名で絞り込み (例: Azure, AWS, Salesforce, LPIC, IPA)",
       examsGroupAll: "すべてのグループ",
       examsExpandAll: "すべて開く",
       examsCollapseAll: "すべて閉じる",
@@ -302,7 +302,7 @@
 
       // Home
       homeHeading: "Home",
-      homeSubtitle: "Master 2,295 IT terms, 67 certification tracks, diagrams, runnable examples, and practice questions.",
+      homeSubtitle: "Master 2,349 IT terms, 76 certification tracks, diagrams, runnable examples, and practice questions.",
       homeExamsHeading: "Certification Exam Scenarios",
       homeExamsAllLink: "View all certifications",
       homeCategoriesHeading: "IT Encyclopedia Domains",
@@ -319,7 +319,7 @@
       examsHeading: "Certifications & Exams",
       examsSubtitle: "Browse syllabus-aligned term lists and practice quizzes. Drag groups or use arrow keys to reorder.",
       examsOriginalNote: "All practice questions are original, not actual exam questions. Exam names are trademarks of their respective owners.",
-      examsSearchPlaceholder: "Filter by exam name, code, or alias (e.g., Salesforce, LPIC, AWS, IPA)",
+      examsSearchPlaceholder: "Filter by exam name, code, or alias (e.g., Azure, AWS, Salesforce, LPIC, IPA)",
       examsGroupAll: "All groups",
       examsExpandAll: "Expand all",
       examsCollapseAll: "Collapse all",

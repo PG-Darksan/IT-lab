@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Tất cả lĩnh vực",
-    homeSubtitle: "Nắm vững 2.295 thuật ngữ IT, 67 lộ trình chứng chỉ, sơ đồ, ví dụ chạy được và câu hỏi luyện tập.",
+    homeSubtitle: "Nắm vững 2.349 thuật ngữ IT, 76 lộ trình chứng chỉ, sơ đồ, ví dụ chạy được và câu hỏi luyện tập.",
     homeExamsHeading: "Lộ trình chứng chỉ",
     homeExamsAllLink: "Xem tất cả chứng chỉ",
     homeCategoriesHeading: "Lĩnh vực kỹ thuật",

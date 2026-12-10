@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "所有分類",
-    homeSubtitle: "透過圖解、可執行範例與練習題，掌握 2,295 個 IT 術語與 67 個證照領域。",
+    homeSubtitle: "透過圖解、可執行範例與練習題，掌握 2,349 個 IT 術語與 76 個證照領域。",
     homeExamsHeading: "考試分類",
     homeExamsAllLink: "查看所有證照",
     homeCategoriesHeading: "技術領域",

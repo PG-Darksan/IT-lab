@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Semua kategori",
-    homeSubtitle: "Kuasai 2.295 istilah IT, 67 jalur sertifikasi, diagram, contoh yang dapat dijalankan, dan latihan soal.",
+    homeSubtitle: "Kuasai 2.349 istilah IT, 76 jalur sertifikasi, diagram, contoh yang dapat dijalankan, dan latihan soal.",
     homeExamsHeading: "Jalur sertifikasi",
     homeExamsAllLink: "Lihat semua sertifikasi",
     homeCategoriesHeading: "Bidang teknis",

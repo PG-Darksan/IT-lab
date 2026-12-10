@@ -919,6 +919,96 @@
       "Azure Monitor Log AnalyticsのKQLクエリで、直近1時間のサービス別5xxエラー率とp95レイテンシを5分単位で集計する例。",
       "Azure Log Analytics KQL query aggregating 5xx error rates and p95 latency in 5-minute bins."
     ],
+    "azure-bicep": [
+      "bicep",
+      "param location string = resourceGroup().location\nparam storageName string\n\nresource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: storageName\n  location: location\n  sku: { name: 'Standard_ZRS' }\n  kind: 'StorageV2'\n  properties: {\n    minimumTlsVersion: 'TLS1_2'\n    supportsHttpsTrafficOnly: true\n    allowBlobPublicAccess: false\n    allowSharedKeyAccess: false\n  }\n}",
+      "ZRS冗長・TLS 1.2強制・パブリックBlob遮断・共有キー無効化を満たすストレージアカウントを宣言するAzure Bicepテンプレート。",
+      "Azure Bicep template provisioning a hardened ZRS storage account with TLS 1.2 and shared-key auth disabled."
+    ],
+    "azure-managed-identity": [
+      "python",
+      "from azure.identity import DefaultAzureCredential\nfrom azure.keyvault.secrets import SecretClient\n\ncredential = DefaultAzureCredential()\nclient = SecretClient(\n    vault_url=\"https://kv-orders-prod.vault.azure.net/\",\n    credential=credential,\n)\n\ndb_password = client.get_secret(\"orders-db-password\").value",
+      "DefaultAzureCredentialでマネージドID認証を行い、資格情報をコードに持たずAzure Key Vaultからシークレットを取得するPython例。",
+      "Passwordless Key Vault secret retrieval using DefaultAzureCredential and Managed Identity in Python."
+    ],
+    "azure-resource-locks": [
+      "bash",
+      "# Apply a CanNotDelete lock to the production core resource group\naz lock create \\\n  --name lock-prod-vnet-keep \\\n  --lock-type CanNotDelete \\\n  --resource-group rg-network-prod \\\n  --notes \"Prevent accidental deletion of Hub VNet and ExpressRoute\"\n\n# Inspect inherited locks on resources\naz lock list --resource-group rg-network-prod --output table",
+      "本番ネットワークのリソースグループへCanNotDeleteロックを付与し、誤削除を防止するAzure CLI手順。",
+      "Applies a CanNotDelete resource lock to a production resource group via Azure CLI."
+    ],
+    "azure-storage-sas": [
+      "bash",
+      "# Generate a short-lived User Delegation SAS signed by Microsoft Entra ID (no account key)\nEXPIRY=$(date -u -d '+1 hour' '+%Y-%m-%dT%H:%MZ')\n\naz storage blob generate-sas \\\n  --account-name stauditprod2026 \\\n  --container-name reports \\\n  --name q4-summary.pdf \\\n  --permissions r \\\n  --expiry \"$EXPIRY\" \\\n  --https-only \\\n  --auth-mode login \\\n  --as-user",
+      "ストレージアカウントキーを使わずEntra ID認証で1時間限定の読み取り専用ユーザー委任SASを発行するAzure CLIコマンド。",
+      "Issues a 1-hour read-only, HTTPS-only User Delegation SAS using Entra ID authentication."
+    ],
+    "azure-vnet-peering-udr": [
+      "bash",
+      "# Force all egress traffic from Spoke subnet through Hub Azure Firewall\naz network route-table create \\\n  --name rt-spoke-to-hubfw \\\n  --resource-group rg-network-prod \\\n  --location japaneast\n\naz network route-table route create \\\n  --resource-group rg-network-prod \\\n  --route-table-name rt-spoke-to-hubfw \\\n  --name default-to-azfw \\\n  --address-prefix 0.0.0.0/0 \\\n  --next-hop-type VirtualAppliance \\\n  --next-hop-ip-address 10.0.1.4",
+      "スポークサブネットからの全送信トラフィック（0.0.0.0/0）をハブVNetのAzure Firewallへ強制転送するUDRルートテーブル定義。",
+      "Creates an Azure UDR route table forcing default egress traffic through a Hub Azure Firewall."
+    ],
+    "azure-private-link": [
+      "bash",
+      "# Create a Private Endpoint for Azure SQL and link a Private DNS Zone\naz network private-endpoint create \\\n  --name pe-sql-orders \\\n  --resource-group rg-app-prod \\\n  --vnet-name vnet-spoke-app \\\n  --subnet snet-private-endpoints \\\n  --private-connection-resource-id \"$SQL_SERVER_ID\" \\\n  --group-id sqlServer \\\n  --connection-name conn-sql-orders\n\naz network private-dns zone create \\\n  --resource-group rg-network-prod \\\n  --name privatelink.database.windows.net",
+      "Azure SQL Server向けプライベートエンドポイントと対応するプライベートDNSゾーンを作成し閉域接続を構築するCLI例。",
+      "Provisions a Private Endpoint and Private DNS Zone for private connectivity to Azure SQL."
+    ],
+    "azure-key-vault-hsm": [
+      "bash",
+      "# Provision an RBAC-enabled Key Vault with Soft-Delete and Purge Protection\naz keyvault create \\\n  --name kv-fin-prod-2026 \\\n  --resource-group rg-sec-prod \\\n  --location japaneast \\\n  --sku premium \\\n  --enable-rbac-authorization true \\\n  --enable-purge-protection true \\\n  --retention-days 90 \\\n  --public-network-access Disabled",
+      "Azure RBAC認可・90日論理削除・消去保護・パブリックアクセス遮断を有効化した本番Key Vault作成コマンド。",
+      "Creates a hardened Premium Key Vault with RBAC authorization, purge protection, and disabled public access."
+    ],
+    "azure-container-apps": [
+      "bash",
+      "# Deploy a containerized AI backend with KEDA Service Bus scale-to-zero and managed identity\naz containerapp create \\\n  --name ca-doc-worker \\\n  --resource-group rg-ai-prod \\\n  --environment cae-ai-prod \\\n  --image acraiprod.azurecr.io/doc-worker:v2 \\\n  --registry-server acraiprod.azurecr.io \\\n  --registry-identity system \\\n  --min-replicas 0 --max-replicas 20 \\\n  --scale-rule-name sb-queue-rule \\\n  --scale-rule-type azure-servicebus \\\n  --scale-rule-metadata queueName=ingest-jobs messageCount=5",
+      "ACRからのマネージドIDプルとService Busキュー長連動のゼロスケール（0〜20）を備えたAzure Container Appsデプロイ例。",
+      "Deploys an Azure Container App with managed identity ACR pull and KEDA Service Bus scale-to-zero."
+    ],
+    "azure-functions": [
+      "python",
+      "import json, logging\nimport azure.functions as func\n\napp = func.FunctionApp()\n\n@app.service_bus_queue_trigger(\n    arg_name=\"msg\",\n    queue_name=\"orders-ingest\",\n    connection=\"ServiceBusConnection\",\n)\ndef process_order(msg: func.ServiceBusMessage) -> None:\n    payload = json.loads(msg.get_body().decode(\"utf-8\"))\n    logging.info(\"Processed order=%s session=%s\", payload[\"orderId\"], msg.session_id)",
+      "Python v2プログラミングモデルでAzure Service Busキューをトリガー受信し、注文イベントを処理するAzure Functions実装例。",
+      "Azure Functions Python v2 Service Bus queue trigger processing incoming order messages."
+    ],
+    "azure-api-management": [
+      "xml",
+      "<policies>\n  <inbound>\n    <base />\n    <validate-azure-ad-token tenant-id=\"{{entra-tenant-id}}\" failed-validation-httpcode=\"401\" />\n    <llm-token-limit counter-key=\"@(context.Subscription.Id)\"\n      tokens-per-minute=\"20000\" estimate-prompt-tokens=\"true\"\n      remaining-tokens-header-name=\"x-ratelimit-remaining-tokens\" />\n    <set-backend-service backend-id=\"foundry-pool\" />\n  </inbound>\n  <backend><base /></backend>\n  <outbound><base /></outbound>\n</policies>",
+      "Azure API ManagementのAI GatewayでEntra JWT検証・サブスクリプション別TPMトークン制限・バックエンドプール転送を適用するXMLポリシー。",
+      "APIM AI Gateway policy enforcing Entra JWT validation, per-subscription TPM limits, and backend pooling."
+    ],
+    "azure-database-postgresql": [
+      "sql",
+      "CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE product_chunks (\n  id         BIGSERIAL PRIMARY KEY,\n  tenant_id  TEXT NOT NULL,\n  in_stock   BOOLEAN NOT NULL DEFAULT TRUE,\n  content    TEXT NOT NULL,\n  embedding  vector(1536) NOT NULL\n);\n\nCREATE INDEX ON product_chunks USING hnsw (embedding vector_cosine_ops);\n\nSELECT id, content, 1 - (embedding <=> $1::vector) AS similarity\nFROM product_chunks\nWHERE tenant_id = 'acme' AND in_stock = TRUE\nORDER BY embedding <=> $1::vector\nLIMIT 5;",
+      "Azure Database for PostgreSQLのpgvectorとHNSWインデックスで、テナント・在庫フィルタとコサイン類似度検索を単一SQLで実行する例。",
+      "PostgreSQL pgvector schema with HNSW index combining relational filtering and cosine similarity search."
+    ],
+    "azure-cosmosdb-consistency": [
+      "json",
+      "{\n  \"indexingMode\": \"consistent\",\n  \"includedPaths\": [{ \"path\": \"/*\" }],\n  \"excludedPaths\": [{ \"path\": \"/embedding/*\" }],\n  \"vectorIndexes\": [\n    {\n      \"path\": \"/embedding\",\n      \"type\": \"diskANN\"\n    }\n  ]\n}",
+      "Azure Cosmos DB for NoSQLで埋め込み配列を通常インデックスから除外しつつDiskANNベクトルインデックスを定義し、RU消費を抑えるポリシーJSON。",
+      "Cosmos DB for NoSQL indexing policy configuring a DiskANN vector index while excluding raw embedding paths."
+    ],
+    "microsoft-sentinel": [
+      "kql",
+      "SigninLogs\n| where TimeGenerated > ago(24h) and ResultType == 0\n| where RiskLevelDuringSignIn in (\"high\", \"medium\")\n| join kind=inner (\n    AzureActivity\n    | where TimeGenerated > ago(24h)\n    | where OperationNameValue has \"Microsoft.KeyVault/vaults/write\"\n) on $left.UserPrincipalName == $right.Caller\n| project TimeGenerated, UserPrincipalName, IPAddress, RiskLevelDuringSignIn, ResourceGroup",
+      "Microsoft SentinelのKQL分析ルール例。高リスクサインイン直後にKey Vault構成変更を行ったアカウントを横断相関検知する。",
+      "Microsoft Sentinel KQL correlation query detecting Key Vault changes by users with risky Entra sign-ins."
+    ],
+    "microsoft-foundry": [
+      "python",
+      "from azure.identity import DefaultAzureCredential\nfrom azure.ai.projects import AIProjectClient\n\nproject = AIProjectClient(\n    endpoint=\"https://my-foundry.services.ai.azure.com/api/projects/support-bot\",\n    credential=DefaultAzureCredential(),\n)\n\nopenai_client = project.get_openai_client()\nresp = openai_client.responses.create(\n    model=\"gpt-4.1\",\n    input=\"社内規定に基づき出張精算の申請期限を簡潔に要約して\",\n    temperature=0.1,\n)\nprint(resp.output_text)",
+      "Microsoft Foundry SDKとDefaultAzureCredential（シークレットレス認証）でプロジェクト配下のデプロイ済みモデルを呼び出すPython例。",
+      "Calling a deployed model in Microsoft Foundry using AIProjectClient and passwordless Entra authentication."
+    ],
+    "azure-ai-search": [
+      "python",
+      "from azure.identity import DefaultAzureCredential\nfrom azure.search.documents import SearchClient\nfrom azure.search.documents.models import VectorizedQuery\n\nclient = SearchClient(\n    endpoint=\"https://srch-corp-rag.search.windows.net\",\n    index_name=\"policies-v2\",\n    credential=DefaultAzureCredential(),\n)\n\nresults = client.search(\n    search_text=\"エラーコード E4012 復旧手順\",\n    vector_queries=[VectorizedQuery(vector=query_vec, k_nearest_neighbors=20, fields=\"contentVector\")],\n    filter=\"allowedGroups/any(g: g eq 'grp-engineering')\",\n    query_type=\"semantic\",\n    semantic_configuration_name=\"default-semantic\",\n    top=5,\n)",
+      "Azure AI SearchでBM25＋ベクトルハイブリッド検索、セマンティックランカー、およびグループACLによるセキュリティトリミングを同時実行するPython例。",
+      "Azure AI Search hybrid + semantic reranking query with group-based ACL security trimming in Python."
+    ],
     "gcp-iam-service-accounts": [
       "bash",
       "# Create a dedicated GCP Service Account and grant least-privilege BigQuery role\ngcloud iam service-accounts create etl-runner \\\n  --display-name=\"Daily ETL Runner\"\n\ngcloud projects add-iam-policy-binding my-prod-project \\\n  --member=\"serviceAccount:etl-runner@my-prod-project.iam.gserviceaccount.com\" \\\n  --role=\"roles/bigquery.jobUser\" \\\n  --condition=\"expression=request.time < timestamp('2027-01-01T00:00:00Z'),title=AnnualReview\"",

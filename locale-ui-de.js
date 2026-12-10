@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Alle Kategorien",
-    homeSubtitle: "2.295 IT-Begriffe und 67 Zertifizierungspfade – mit Diagrammen, ausführbaren Beispielen und Übungsfragen.",
+    homeSubtitle: "2.349 IT-Begriffe und 76 Zertifizierungspfade – mit Diagrammen, ausführbaren Beispielen und Übungsfragen.",
     homeExamsHeading: "Zertifizierungspfade",
     homeExamsAllLink: "Alle Zertifizierungen anzeigen",
     homeCategoriesHeading: "Fachgebiete",

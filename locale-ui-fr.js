@@ -29,7 +29,7 @@
 
     // Home
     homeHeading: "Toutes les catégories",
-    homeSubtitle: "Maîtrisez 2 295 termes IT et 67 parcours de certification, avec schémas, exemples exécutables et questions d’entraînement.",
+    homeSubtitle: "Maîtrisez 2 349 termes IT et 76 parcours de certification, avec schémas, exemples exécutables et questions d’entraînement.",
     homeExamsHeading: "Parcours de certification",
     homeExamsAllLink: "Voir toutes les certifications",
     homeCategoriesHeading: "Domaines techniques",
