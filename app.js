@@ -822,6 +822,7 @@
     var primaryLinks = [
       { route: "home", href: "#home", icon: "home", label: t("navHome") },
       { route: "study", href: "#study", icon: "study", label: t("navStudy"), countKey: "review", countClass: "nav-count-review" },
+      { route: "videos", href: "#videos", icon: "video", label: t("navVideos") },
       { route: "exams", href: "#exams", icon: "exams", label: t("navExams") },
       { route: "catalog", href: "#catalog", icon: "catalog", label: t("catalogHeading") },
       { route: "bookmarks", href: "#bookmarks", icon: "bookmark", label: t("navBookmarks"), countKey: "bookmarks" }
@@ -1514,6 +1515,69 @@
       );
     }).join("");
 
+    var HOME_FEATURED_VIDEO_IDS = [
+      "cpu-pipeline",
+      "tls-handshake",
+      "self-attention",
+      "tcp-congestion-control",
+      "k8s-controller-loop",
+      "zero-knowledge-proof"
+    ];
+
+    var allVideoTerms = allTerms.filter(function (term) {
+      return hasVideo(term) && !studyState.hidden.has(term.id);
+    });
+    var featuredVideoTerms = [];
+    for (var fi = 0; fi < HOME_FEATURED_VIDEO_IDS.length; fi++) {
+      var ft = termsById[HOME_FEATURED_VIDEO_IDS[fi]];
+      if (ft && hasVideo(ft) && !studyState.hidden.has(ft.id)) {
+        featuredVideoTerms.push(ft);
+      }
+    }
+    if (featuredVideoTerms.length < 6) {
+      var fallbackCustomIds = window.ITVideos ? window.ITVideos.getCustomIds() : [];
+      for (var fci = 0; fci < fallbackCustomIds.length && featuredVideoTerms.length < 6; fci++) {
+        var fct = termsById[fallbackCustomIds[fci]];
+        if (fct && !studyState.hidden.has(fct.id) && featuredVideoTerms.indexOf(fct) === -1) {
+          featuredVideoTerms.push(fct);
+        }
+      }
+    }
+
+    var homeVideoCardsHtml = featuredVideoTerms.map(function (term) {
+      var vc = window.ITLanguage.getTermContent(term);
+      var catLoc = window.ITLanguage.getCategoryLocale(term.category);
+      var diag = window.ITLanguage.getDiagramContent(term.id);
+      var codeEx = hasCodeExample(term.id) ? window.IT_CODE_EXAMPLES[term.id] : null;
+      var spec = window.ITVideos ? window.ITVideos.buildVideoSpec(term, vc, diag, codeEx, lang(), t) : null;
+      var durText = spec && window.ITVideos ? window.ITVideos.formatTime(spec.totalDuration) : "";
+      var watchHref = buildHash("videos", { id: term.id, play: "1" });
+      var learned = isTermLearned(term.id);
+      return (
+        '<article class="home-video-card">' +
+          '<div class="home-video-top">' +
+            '<span class="badge badge-neutral"><span class="ui-icon ui-icon-sm" data-icon="' + term.category + '" aria-hidden="true"></span>' +
+              escapeHtml(catLoc.name) + "</span>" +
+            '<div class="home-video-meta">' +
+              (learned ? '<span class="badge badge-success"><span class="ui-icon ui-icon-sm" data-icon="check" aria-hidden="true"></span></span>' : "") +
+              (durText ? '<span class="video-duration-pill">' + escapeHtml(durText) + "</span>" : "") +
+            "</div>" +
+          "</div>" +
+          '<a class="home-video-title" href="' + watchHref + '">' + escapeHtml(vc.name) + "</a>" +
+          '<p class="home-video-desc">' + escapeHtml(spec ? spec.title : vc.definition) + "</p>" +
+          '<div class="home-video-actions">' +
+            '<a class="btn btn-sm btn-primary" href="' + watchHref + '">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="play" aria-hidden="true"></span>' +
+              "<span>" + escapeHtml(t("videosWatchBtn")) + "</span>" +
+            "</a>" +
+            '<a class="btn btn-sm" href="' + buildHash("term", { id: term.id, from: "videos" }) + '">' +
+              escapeHtml(t("videosOpenTerm")) +
+            "</a>" +
+          "</div>" +
+        "</article>"
+      );
+    }).join("");
+
     var categoryChipsHtml = CATEGORY_ORDER.map(function (catId) {
       var loc = window.ITLanguage.getCategoryLocale(catId);
       var count = getVisibleTermsForCategory(catId).length;
@@ -1536,6 +1600,10 @@
             '<span class="ui-icon ui-icon-sm" data-icon="study" aria-hidden="true"></span>' +
             "<span>" + escapeHtml(t("homeStartStudy")) + "</span>" +
           "</a>" +
+          '<a class="btn btn-soft home-action-btn" href="#videos">' +
+            '<span class="ui-icon ui-icon-sm" data-icon="video" aria-hidden="true"></span>' +
+            "<span>" + escapeHtml(t("homeWatchVideosBtn")) + "</span>" +
+          "</a>" +
         "</div>" +
       "</div>" +
       '<section aria-labelledby="home-exams-heading">' +
@@ -1556,6 +1624,18 @@
               '<a class="btn btn-sm btn-soft" href="#exams">' + escapeHtml(t("homeExamsAllLink")) + "</a>" +
             "</div>") +
       "</section>" +
+      (featuredVideoTerms.length
+        ? '<section class="home-videos-section" aria-labelledby="home-videos-heading">' +
+            '<div class="section-header">' +
+              '<h2 class="section-title" id="home-videos-heading">' + escapeHtml(t("homeVideosHeading")) + "</h2>" +
+              '<a class="section-link" href="#videos">' +
+                "<span>" + escapeHtml(t("homeVideosAllLink", { count: allVideoTerms.length })) + "</span>" +
+                '<span class="ui-icon ui-icon-sm" data-icon="chevron-right" aria-hidden="true"></span>' +
+              "</a>" +
+            "</div>" +
+            '<div class="home-video-grid">' + homeVideoCardsHtml + "</div>" +
+          "</section>"
+        : "") +
       '<section aria-labelledby="home-categories-heading">' +
         '<div class="section-header">' +
           '<h2 class="section-title" id="home-categories-heading">' + escapeHtml(t("homeCategoriesHeading")) + "</h2>" +
@@ -1576,6 +1656,355 @@
           renderHomeView(container);
         }
       });
+    }
+  }
+
+  // 1B. LEARN BY VIDEO VIEW (#videos)
+  function renderVideosView(container, params) {
+    document.title = t("videosHeading") + t("appTitleSuffix");
+
+    var requestedId = String(params.get("id") || "").trim();
+    var autoplay = params.get("play") === "1";
+    var q = sanitizeQueryParam(params.get("q"));
+    var category = sanitizeCategoryParam(params.get("category"));
+    var rawTab = String(params.get("tab") || "").trim().toLowerCase();
+    var tab = rawTab === "all" || rawTab === "custom" ? rawTab : "";
+    if (!tab) {
+      // If a specific non-custom advanced video was requested, switch to "all" automatically
+      if (requestedId && termsById[requestedId] && hasVideo(termsById[requestedId]) && !hasCustomVideo(requestedId)) {
+        tab = "all";
+      } else {
+        tab = "custom";
+      }
+    }
+
+    var scopeInfo = category ? getScopeInfo(category) : null;
+    var basePool = (scopeInfo
+      ? scopeInfo.terms.slice()
+      : allTerms.filter(function (term) { return !studyState.hidden.has(term.id); })
+    ).filter(hasVideo);
+
+    var customPool = basePool.filter(function (term) { return hasCustomVideo(term.id); });
+    // Keep flagship custom videos ordered smoothly by catalog-videos definition order
+    var customOrder = window.ITVideos ? window.ITVideos.getCustomIds() : [];
+    var customRank = Object.create(null);
+    for (var ci = 0; ci < customOrder.length; ci++) customRank[customOrder[ci]] = ci;
+    customPool.sort(function (a, b) {
+      return (customRank[a.id] !== undefined ? customRank[a.id] : 9999) -
+        (customRank[b.id] !== undefined ? customRank[b.id] : 9999);
+    });
+
+    var listTerms = tab === "custom" ? customPool.slice() : basePool.slice();
+    if (q) {
+      listTerms = searchTerms(listTerms, q);
+    }
+
+    // Resolve active video for the Theater
+    var activeTerm = null;
+    var activeIndex = -1;
+    if (requestedId) {
+      for (var li = 0; li < listTerms.length; li++) {
+        if (listTerms[li].id === requestedId) {
+          activeTerm = listTerms[li];
+          activeIndex = li;
+          break;
+        }
+      }
+      if (!activeTerm && termsById[requestedId] && hasVideo(termsById[requestedId])) {
+        activeTerm = termsById[requestedId];
+      }
+    }
+    if (!activeTerm && listTerms.length > 0) {
+      activeTerm = listTerms[0];
+      activeIndex = 0;
+    }
+
+    var VIDEO_PAGE_SIZE = 24;
+    var total = listTerms.length;
+    var totalPages = Math.max(1, Math.ceil(total / VIDEO_PAGE_SIZE));
+    var page = sanitizePageParam(params.get("page"), totalPages);
+    var startIdx = (page - 1) * VIDEO_PAGE_SIZE;
+    var pageItems = listTerms.slice(startIdx, startIdx + VIDEO_PAGE_SIZE);
+
+    var allVisibleVideosCount = allTerms.filter(function (x) { return hasVideo(x) && !studyState.hidden.has(x.id); }).length;
+    var customVisibleVideosCount = allTerms.filter(function (x) { return hasCustomVideo(x.id) && !studyState.hidden.has(x.id); }).length;
+
+    // Build Theater HTML for activeTerm
+    var theaterHtml = "";
+    if (activeTerm && window.ITVideos) {
+      var ac = window.ITLanguage.getTermContent(activeTerm);
+      var aCatLoc = window.ITLanguage.getCategoryLocale(activeTerm.category);
+      var aDiag = window.ITLanguage.getDiagramContent(activeTerm.id);
+      var aCode = hasCodeExample(activeTerm.id) ? window.IT_CODE_EXAMPLES[activeTerm.id] : null;
+      var aBookmarked = studyState.bookmarks.has(activeTerm.id);
+      var aLearned = isTermLearned(activeTerm.id);
+      var prevVideo = activeIndex > 0 ? listTerms[activeIndex - 1] : null;
+      var nextVideo = activeIndex >= 0 && activeIndex < listTerms.length - 1 ? listTerms[activeIndex + 1] : null;
+
+      var prevVideoHref = prevVideo
+        ? buildHash("videos", { id: prevVideo.id, tab: tab, category: category, q: q, page: page > 1 ? page : "", play: "1" })
+        : "";
+      var nextVideoHref = nextVideo
+        ? buildHash("videos", { id: nextVideo.id, tab: tab, category: category, q: q, page: page > 1 ? page : "", play: "1" })
+        : "";
+
+      theaterHtml =
+        '<section class="videos-theater" id="videos-theater">' +
+          window.ITVideos.renderVideoPlayerHtml(activeTerm, ac, aDiag, aCode, lang(), t) +
+          '<div class="videos-theater-bar">' +
+            '<div class="videos-theater-info">' +
+              '<div class="videos-theater-badges">' +
+                '<a class="badge badge-neutral" href="' + buildHash("videos", { tab: "all", category: activeTerm.category }) + '">' +
+                  '<span class="ui-icon ui-icon-sm" data-icon="' + activeTerm.category + '" aria-hidden="true"></span>' +
+                  "<span>" + escapeHtml(aCatLoc.name) + "</span>" +
+                "</a>" +
+                '<span class="badge badge-advanced">' + escapeHtml(t("levelAdvanced")) + "</span>" +
+                (activeIndex >= 0
+                  ? '<span class="pagination-info">' + escapeHtml(t("positionLabel", { current: activeIndex + 1, total: listTerms.length })) + "</span>"
+                  : "") +
+              "</div>" +
+              '<h2 class="videos-theater-title">' + escapeHtml(ac.name) + "</h2>" +
+              '<p class="videos-theater-def">' + escapeHtml(ac.definition) + "</p>" +
+            "</div>" +
+            '<div class="videos-theater-actions">' +
+              '<div class="videos-theater-nav">' +
+                '<button type="button" class="btn btn-sm" id="videos-prev-btn"' + (!prevVideoHref ? " disabled" : "") + ">" +
+                  '<span class="ui-icon ui-icon-sm" data-icon="arrow-left" aria-hidden="true"></span>' +
+                  "<span>" + escapeHtml(t("videosPrevVideo")) + "</span>" +
+                "</button>" +
+                '<button type="button" class="btn btn-sm" id="videos-next-btn"' + (!nextVideoHref ? " disabled" : "") + ">" +
+                  "<span>" + escapeHtml(t("videosNextVideo")) + "</span>" +
+                  '<span class="ui-icon ui-icon-sm" data-icon="arrow-right" aria-hidden="true"></span>' +
+                "</button>" +
+              "</div>" +
+              '<div class="videos-theater-utility">' +
+                '<button type="button" class="btn btn-sm' + (aLearned ? " btn-success-soft" : "") + '" id="videos-learned-btn" aria-pressed="' + (aLearned ? "true" : "false") + '">' +
+                  '<span class="ui-icon ui-icon-sm" data-icon="check-circle" aria-hidden="true"></span>' +
+                  "<span>" + escapeHtml(aLearned ? t("badgeLearned") : t("learnedMark")) + "</span>" +
+                "</button>" +
+                '<button type="button" class="btn btn-sm' + (aBookmarked ? " btn-soft" : "") + '" id="videos-bookmark-btn" aria-pressed="' + (aBookmarked ? "true" : "false") + '">' +
+                  '<span class="ui-icon ui-icon-sm" data-icon="' + (aBookmarked ? "bookmark-filled" : "bookmark") + '" aria-hidden="true"></span>' +
+                  "<span>" + escapeHtml(aBookmarked ? t("bookmarkRemove") : t("bookmarkAdd")) + "</span>" +
+                "</button>" +
+                '<a class="btn btn-sm btn-soft" href="' + buildHash("term", { id: activeTerm.id, from: "videos" }) + '">' +
+                  escapeHtml(t("videosOpenTerm")) +
+                "</a>" +
+                '<a class="btn btn-sm btn-primary" href="' + buildHash("study", { category: activeTerm.category, play: "1" }) + '">' +
+                  '<span class="ui-icon ui-icon-sm" data-icon="study" aria-hidden="true"></span>' +
+                  "<span>" + escapeHtml(t("studyCategoryBtnShort")) + "</span>" +
+                "</a>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+        "</section>";
+    }
+
+    var cardsHtml = pageItems.map(function (term) {
+      var tc = window.ITLanguage.getTermContent(term);
+      var catLoc = window.ITLanguage.getCategoryLocale(term.category);
+      var isCurrent = activeTerm && activeTerm.id === term.id;
+      var isCustom = hasCustomVideo(term.id);
+      var learned = isTermLearned(term.id);
+      var watchHref = buildHash("videos", {
+        id: term.id,
+        tab: tab,
+        category: category,
+        q: q,
+        page: page > 1 ? page : "",
+        play: "1"
+      });
+      return (
+        '<a class="video-list-card' + (isCurrent ? " is-current" : "") + '" href="' + watchHref + '" data-video-pick="' + escapeHtml(term.id) + '">' +
+          '<div class="video-list-card-top">' +
+            '<span class="badge badge-neutral"><span class="ui-icon ui-icon-sm" data-icon="' + term.category + '" aria-hidden="true"></span>' +
+              escapeHtml(catLoc.name) + "</span>" +
+            '<span class="badge ' + (isCurrent ? "badge-video-playing" : (isCustom ? "badge-video-custom" : "badge-video")) + '">' +
+              '<span class="ui-icon ui-icon-sm" data-icon="' + (isCurrent ? "play" : "video") + '" aria-hidden="true"></span>' +
+              escapeHtml(isCurrent ? t("videosWatchingBadge") : (isCustom ? t("videoTypeCustom") : t("videoTypeAuto"))) +
+            "</span>" +
+          "</div>" +
+          '<div class="video-list-card-title">' +
+            '<span>' + escapeHtml(tc.name) + "</span>" +
+            (learned ? '<span class="badge badge-success"><span class="ui-icon ui-icon-sm" data-icon="check" aria-hidden="true"></span></span>' : "") +
+          "</div>" +
+          '<p class="video-list-card-def">' + escapeHtml(tc.definition) + "</p>" +
+        "</a>"
+      );
+    }).join("");
+
+    var paginationHtml = "";
+    if (total > VIDEO_PAGE_SIZE) {
+      var prevPageHash = buildHash("videos", { tab: tab, category: category, q: q, id: activeTerm ? activeTerm.id : "", page: page > 1 ? page - 1 : 1 });
+      var nextPageHash = buildHash("videos", { tab: tab, category: category, q: q, id: activeTerm ? activeTerm.id : "", page: page < totalPages ? page + 1 : totalPages });
+      paginationHtml =
+        '<nav class="pagination" aria-label="Pagination">' +
+          '<a class="btn btn-sm' + (page <= 1 ? " is-disabled" : "") + '"' +
+            (page <= 1 ? ' aria-disabled="true" tabindex="-1"' : ' href="' + prevPageHash + '"') + ">" +
+            '<span class="ui-icon ui-icon-sm" data-icon="arrow-left" aria-hidden="true"></span>' +
+            "<span>" + escapeHtml(t("pagePrev")) + "</span>" +
+          "</a>" +
+          '<span class="pagination-info">' + escapeHtml(t("pageIndicator", { page: page, totalPages: totalPages })) + "</span>" +
+          '<a class="btn btn-sm' + (page >= totalPages ? " is-disabled" : "") + '"' +
+            (page >= totalPages ? ' aria-disabled="true" tabindex="-1"' : ' href="' + nextPageHash + '"') + ">" +
+            "<span>" + escapeHtml(t("pageNext")) + "</span>" +
+            '<span class="ui-icon ui-icon-sm" data-icon="arrow-right" aria-hidden="true"></span>' +
+          "</a>" +
+        "</nav>";
+    }
+
+    container.innerHTML =
+      '<div class="page-header page-header-compact">' +
+        '<div class="page-header-text">' +
+          '<h1 class="page-title">' + escapeHtml(t("videosHeading")) + "</h1>" +
+          '<p class="page-subtitle">' + escapeHtml(t("videosSubtitle", { custom: customVisibleVideosCount, total: allVisibleVideosCount })) + "</p>" +
+        "</div>" +
+      "</div>" +
+      theaterHtml +
+      '<div class="videos-toolbar">' +
+        '<div class="videos-tabs" role="tablist">' +
+          '<a class="videos-tab' + (tab === "custom" ? " is-active" : "") + '" role="tab" aria-selected="' + (tab === "custom" ? "true" : "false") +
+            '" href="' + buildHash("videos", { tab: "custom", id: activeTerm && hasCustomVideo(activeTerm.id) ? activeTerm.id : "", category: category, q: q }) + '">' +
+            escapeHtml(t("videosTabCustom", { count: customPool.length })) +
+          "</a>" +
+          '<a class="videos-tab' + (tab === "all" ? " is-active" : "") + '" role="tab" aria-selected="' + (tab === "all" ? "true" : "false") +
+            '" href="' + buildHash("videos", { tab: "all", id: activeTerm ? activeTerm.id : "", category: category, q: q }) + '">' +
+            escapeHtml(t("videosTabAll", { count: basePool.length })) +
+          "</a>" +
+        "</div>" +
+        '<div class="videos-filters">' +
+          '<input type="search" id="videos-search" class="field-input videos-search-input" maxlength="120" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" value="' +
+            escapeHtml(q) + '" placeholder="' + escapeHtml(t("videosSearchPlaceholder")) + '" aria-label="' + escapeHtml(t("videosSearchPlaceholder")) + '">' +
+          '<select id="videos-scope" class="field-select" aria-label="' + escapeHtml(t("filterCategoryAll")) + '">' +
+            buildCategoryOptionsHtml(category) +
+          "</select>" +
+          (q || category
+            ? '<a class="btn btn-sm" href="' + buildHash("videos", { tab: tab }) + '">' + escapeHtml(t("filterReset")) + "</a>"
+            : "") +
+        "</div>" +
+      "</div>" +
+      (total > 0
+        ? '<div class="videos-grid">' + cardsHtml + "</div>" + paginationHtml
+        : '<div class="empty-state">' +
+            '<p class="empty-state-title">' + escapeHtml(t("videosEmpty")) + "</p>" +
+            '<a class="btn btn-soft" href="' + buildHash("videos", { tab: "all" }) + '">' + escapeHtml(t("filterReset")) + "</a>" +
+          "</div>");
+
+    var sig = resetViewAbort();
+
+    // Mount Theater Player
+    if (activeTerm && window.ITVideos) {
+      var theaterEl = document.getElementById("videos-theater");
+      if (theaterEl) {
+        window.ITVideos.mountIn(theaterEl, {
+          term: activeTerm,
+          content: window.ITLanguage.getTermContent(activeTerm),
+          diagram: window.ITLanguage.getDiagramContent(activeTerm.id),
+          codeExample: hasCodeExample(activeTerm.id) ? window.IT_CODE_EXAMPLES[activeTerm.id] : null,
+          lang: lang(),
+          t: t,
+          autoplay: autoplay
+        });
+      }
+
+      var prevBtn = document.getElementById("videos-prev-btn");
+      if (prevBtn && prevVideoHref) {
+        prevBtn.addEventListener("click", function () { navigate(prevVideoHref); });
+      }
+      var nextBtn = document.getElementById("videos-next-btn");
+      if (nextBtn && nextVideoHref) {
+        nextBtn.addEventListener("click", function () { navigate(nextVideoHref); });
+      }
+
+      var learnedBtn = document.getElementById("videos-learned-btn");
+      if (learnedBtn) {
+        learnedBtn.addEventListener("click", function () {
+          var added = !studyState.learned.has(activeTerm.id);
+          if (added) {
+            studyState.learned.add(activeTerm.id);
+            studyState.review.delete(activeTerm.id);
+          } else {
+            studyState.learned.delete(activeTerm.id);
+          }
+          saveStudyState();
+          showToast(added ? t("toastLearnedAdded") : t("toastLearnedRemoved"));
+          stopAllVideos();
+          renderVideosView(container, new URLSearchParams(buildHash("videos", { id: activeTerm.id, tab: tab, category: category, q: q, page: page > 1 ? page : "" }).split("?")[1] || ""));
+        });
+      }
+
+      var bmBtn = document.getElementById("videos-bookmark-btn");
+      if (bmBtn) {
+        bmBtn.addEventListener("click", function () {
+          var added = !studyState.bookmarks.has(activeTerm.id);
+          if (added) studyState.bookmarks.add(activeTerm.id);
+          else studyState.bookmarks.delete(activeTerm.id);
+          saveStudyState();
+          showToast(added ? t("toastBookmarkAdded") : t("toastBookmarkRemoved"));
+          stopAllVideos();
+          renderVideosView(container, new URLSearchParams(buildHash("videos", { id: activeTerm.id, tab: tab, category: category, q: q, page: page > 1 ? page : "" }).split("?")[1] || ""));
+        });
+      }
+    }
+
+    // Bind search & scope filter
+    var vSearch = document.getElementById("videos-search");
+    var vScope = document.getElementById("videos-scope");
+    var vDebounce = null;
+    var vComposing = false;
+
+    if (sig) {
+      sig.addEventListener("abort", function () {
+        clearTimeout(vDebounce);
+      });
+    }
+
+    function applyVideoFilters(replaceHistory) {
+      var nextHash = buildHash("videos", {
+        tab: tab,
+        category: vScope ? vScope.value : category,
+        q: sanitizeQueryParam(vSearch ? vSearch.value : q)
+      });
+      if (replaceHistory === true) {
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, "", nextHash);
+        }
+        stopAllVideos();
+        renderVideosView(container, new URLSearchParams(nextHash.split("?")[1] || ""));
+      } else {
+        navigate(nextHash);
+      }
+    }
+
+    function scheduleVideoSearch(delay) {
+      clearTimeout(vDebounce);
+      vDebounce = setTimeout(function () {
+        if (vComposing) return;
+        var pos = vSearch ? vSearch.selectionStart : 0;
+        applyVideoFilters(true);
+        var el = document.getElementById("videos-search");
+        if (el) {
+          el.focus();
+          try { el.setSelectionRange(pos, pos); } catch (_e) {}
+        }
+      }, delay);
+    }
+
+    if (vSearch) {
+      vSearch.addEventListener("compositionstart", function () {
+        vComposing = true;
+        clearTimeout(vDebounce);
+      });
+      vSearch.addEventListener("compositionend", function () {
+        vComposing = false;
+        scheduleVideoSearch(0);
+      });
+      vSearch.addEventListener("input", function (ev) {
+        if (vComposing || ev.isComposing) return;
+        scheduleVideoSearch(200);
+      });
+    }
+    if (vScope) {
+      vScope.addEventListener("change", function () { applyVideoFilters(false); });
     }
   }
 
@@ -2622,6 +3051,10 @@
       var pool = sScope ? sScope.terms : allTerms.filter(function (x) { return !studyState.hidden.has(x.id); });
       var useAny = studyAnswer === "choice" || studyAnswer === "written";
       listTerms = pool.filter(function (x) { return useAny ? isTermAnyPassed(x.id) : isTermLearned(x.id); });
+    } else if (from === "videos") {
+      backHref = buildHash("videos", { id: term.id });
+      backLabel = t("videosHeading");
+      listTerms = allTerms.filter(function (x) { return hasVideo(x) && !studyState.hidden.has(x.id); });
     } else if (from === "catalog") {
       var scope = category ? getScopeInfo(category) : null;
       backHref = buildHash("catalog", { q: q, category: category, level: level, video: videoOnly ? "1" : "", diagram: diagramOnly ? "1" : "", code: codeOnly ? "1" : "", page: page });
@@ -4508,6 +4941,8 @@
     var main = document.getElementById("main-content");
     if (parsed.route === "home") {
       renderHomeView(main);
+    } else if (parsed.route === "videos") {
+      renderVideosView(main, parsed.params);
     } else if (parsed.route === "exams") {
       renderExamsView(main, parsed.params);
     } else if (parsed.route === "catalog" || parsed.route === "bookmarks" || parsed.route === "learned" || parsed.route === "hidden") {

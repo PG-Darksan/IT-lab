@@ -384,7 +384,7 @@
     };
   }
 
-  function renderVideoSectionHtml(term, content, diagram, codeExample, uiLang, t) {
+  function renderVideoPlayerHtml(term, content, diagram, codeExample, uiLang, t) {
     if (!hasVideo(term)) return "";
     var spec = buildVideoSpec(term, content, diagram, codeExample, uiLang, t);
     if (!spec || !spec.steps.length) return "";
@@ -415,78 +415,86 @@
     }).join("");
 
     return (
+      '<div class="video-player-box" data-video-player data-video-term-id="' + escapeHtml(term.id) + '" data-no-swipe="true">' +
+        '<div class="video-header">' +
+          '<span class="video-title">' + escapeHtml(spec.title) + "</span>" +
+          '<div class="video-header-badges">' +
+            '<span class="badge ' + (spec.isCustom ? "badge-video-custom" : "badge-neutral") + '">' + escapeHtml(typeBadge) + "</span>" +
+            '<span class="video-duration-pill">' + escapeHtml(formatTime(spec.totalDuration)) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="video-stage-wrap" data-video-stage>' +
+          '<canvas class="video-canvas" width="' + LOGICAL_W + '" height="' + LOGICAL_H + '" role="img" aria-label="' + escapeHtml(spec.title) + '"></canvas>' +
+          '<button type="button" class="video-poster-overlay" data-video-poster aria-label="' + escapeHtml(t("videoPlay")) + '">' +
+            '<span class="video-poster-play-ring">' +
+              '<span class="ui-icon ui-icon-lg" data-icon="play" aria-hidden="true"></span>' +
+            "</span>" +
+            '<span class="video-poster-label" data-video-poster-label>' + escapeHtml(t("videoStartPrompt")) + "</span>" +
+          "</button>" +
+        "</div>" +
+        '<div class="video-caption-bar"' + (prefs.captions ? "" : " hidden") + ' data-video-caption-bar>' +
+          '<span class="video-caption-step" data-video-caption-step>' + escapeHtml(firstStep.label) + "</span>" +
+          '<p class="video-caption-text" data-video-caption-text>' + escapeHtml(firstStep.caption) + "</p>" +
+        "</div>" +
+        '<div class="video-controls">' +
+          '<div class="video-scrubber-wrap">' +
+            '<div class="video-seek-track" aria-hidden="true">' +
+              '<span class="video-seek-fill" data-video-seek-fill style="width:0%"></span>' +
+              ticksHtml +
+            "</div>" +
+            '<input type="range" class="video-seek-input" data-video-seek min="0" max="1000" value="0" aria-label="' +
+              escapeHtml(t("videoSeekLabel")) + '">' +
+          "</div>" +
+          '<div class="video-controls-row">' +
+            '<div class="video-controls-left">' +
+              '<button type="button" class="video-ctrl-btn video-play-btn" data-video-play aria-label="' + escapeHtml(t("videoPlay")) + '" title="' + escapeHtml(t("videoPlay")) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="play" aria-hidden="true"></span>' +
+              "</button>" +
+              '<button type="button" class="video-ctrl-btn" data-video-prev aria-label="' + escapeHtml(t("videoPrevStep")) + '" title="' + escapeHtml(t("videoPrevStep")) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="skip-prev" aria-hidden="true"></span>' +
+              "</button>" +
+              '<button type="button" class="video-ctrl-btn" data-video-next aria-label="' + escapeHtml(t("videoNextStep")) + '" title="' + escapeHtml(t("videoNextStep")) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="skip-next" aria-hidden="true"></span>' +
+              "</button>" +
+              '<span class="video-time-display" data-video-time>0:00 / ' + escapeHtml(formatTime(spec.totalDuration)) + "</span>" +
+            "</div>" +
+            '<div class="video-controls-right">' +
+              '<button type="button" class="video-ctrl-btn video-ctrl-pill' + (speechSupported && prefs.narrate ? " is-active" : "") +
+                '" data-video-narrate aria-pressed="' + (speechSupported && prefs.narrate ? "true" : "false") + '"' +
+                (!speechSupported ? " disabled" : "") + ' title="' +
+                escapeHtml(!speechSupported ? t("videoNarrateUnsupported") : (prefs.narrate ? t("videoNarrateOn") : t("videoNarrateOff"))) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="' + (speechSupported && prefs.narrate ? "volume" : "volume-off") + '" aria-hidden="true"></span>' +
+                '<span class="video-ctrl-text" data-video-narrate-label>' +
+                  escapeHtml(!speechSupported ? t("videoNarrateUnsupported") : (prefs.narrate ? t("videoNarrateOn") : t("videoNarrateOff"))) +
+                "</span>" +
+              "</button>" +
+              '<button type="button" class="video-ctrl-btn' + (prefs.captions ? " is-active" : "") +
+                '" data-video-captions aria-pressed="' + (prefs.captions ? "true" : "false") +
+                '" aria-label="' + escapeHtml(t("videoCaptionsToggle")) + '" title="' + escapeHtml(t("videoCaptionsToggle")) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="captions" aria-hidden="true"></span>' +
+              "</button>" +
+              '<select class="video-speed-select" data-video-speed aria-label="' + escapeHtml(t("videoSpeedLabel")) + '" title="' + escapeHtml(t("videoSpeedLabel")) + '">' +
+                speedOptionsHtml +
+              "</select>" +
+              '<button type="button" class="video-ctrl-btn" data-video-expand aria-label="' + escapeHtml(t("videoFullscreen")) + '" title="' + escapeHtml(t("videoFullscreen")) + '">' +
+                '<span class="ui-icon ui-icon-sm" data-icon="fullscreen" aria-hidden="true"></span>' +
+              "</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="video-chapters" role="group" aria-label="Chapters">' + chaptersHtml + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderVideoSectionHtml(term, content, diagram, codeExample, uiLang, t) {
+    var inner = renderVideoPlayerHtml(term, content, diagram, codeExample, uiLang, t);
+    if (!inner) return "";
+    return (
       '<section class="term-section">' +
         '<h2 class="term-section-title"><span class="ui-icon ui-icon-sm" data-icon="video" aria-hidden="true"></span>' +
           escapeHtml(t("sectionVideo")) + "</h2>" +
-        '<div class="video-player-box" data-video-player data-video-term-id="' + escapeHtml(term.id) + '" data-no-swipe="true">' +
-          '<div class="video-header">' +
-            '<span class="video-title">' + escapeHtml(spec.title) + "</span>" +
-            '<div class="video-header-badges">' +
-              '<span class="badge ' + (spec.isCustom ? "badge-video-custom" : "badge-neutral") + '">' + escapeHtml(typeBadge) + "</span>" +
-              '<span class="video-duration-pill">' + escapeHtml(formatTime(spec.totalDuration)) + "</span>" +
-            "</div>" +
-          "</div>" +
-          '<div class="video-stage-wrap" data-video-stage>' +
-            '<canvas class="video-canvas" width="' + LOGICAL_W + '" height="' + LOGICAL_H + '" role="img" aria-label="' + escapeHtml(spec.title) + '"></canvas>' +
-            '<button type="button" class="video-poster-overlay" data-video-poster aria-label="' + escapeHtml(t("videoPlay")) + '">' +
-              '<span class="video-poster-play-ring">' +
-                '<span class="ui-icon ui-icon-lg" data-icon="play" aria-hidden="true"></span>' +
-              "</span>" +
-              '<span class="video-poster-label" data-video-poster-label>' + escapeHtml(t("videoStartPrompt")) + "</span>" +
-            "</button>" +
-          "</div>" +
-          '<div class="video-caption-bar"' + (prefs.captions ? "" : " hidden") + ' data-video-caption-bar>' +
-            '<span class="video-caption-step" data-video-caption-step>' + escapeHtml(firstStep.label) + "</span>" +
-            '<p class="video-caption-text" data-video-caption-text>' + escapeHtml(firstStep.caption) + "</p>" +
-          "</div>" +
-          '<div class="video-controls">' +
-            '<div class="video-scrubber-wrap">' +
-              '<div class="video-seek-track" aria-hidden="true">' +
-                '<span class="video-seek-fill" data-video-seek-fill style="width:0%"></span>' +
-                ticksHtml +
-              "</div>" +
-              '<input type="range" class="video-seek-input" data-video-seek min="0" max="1000" value="0" aria-label="' +
-                escapeHtml(t("videoSeekLabel")) + '">' +
-            "</div>" +
-            '<div class="video-controls-row">' +
-              '<div class="video-controls-left">' +
-                '<button type="button" class="video-ctrl-btn video-play-btn" data-video-play aria-label="' + escapeHtml(t("videoPlay")) + '" title="' + escapeHtml(t("videoPlay")) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="play" aria-hidden="true"></span>' +
-                "</button>" +
-                '<button type="button" class="video-ctrl-btn" data-video-prev aria-label="' + escapeHtml(t("videoPrevStep")) + '" title="' + escapeHtml(t("videoPrevStep")) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="skip-prev" aria-hidden="true"></span>' +
-                "</button>" +
-                '<button type="button" class="video-ctrl-btn" data-video-next aria-label="' + escapeHtml(t("videoNextStep")) + '" title="' + escapeHtml(t("videoNextStep")) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="skip-next" aria-hidden="true"></span>' +
-                "</button>" +
-                '<span class="video-time-display" data-video-time>0:00 / ' + escapeHtml(formatTime(spec.totalDuration)) + "</span>" +
-              "</div>" +
-              '<div class="video-controls-right">' +
-                '<button type="button" class="video-ctrl-btn video-ctrl-pill' + (speechSupported && prefs.narrate ? " is-active" : "") +
-                  '" data-video-narrate aria-pressed="' + (speechSupported && prefs.narrate ? "true" : "false") + '"' +
-                  (!speechSupported ? " disabled" : "") + ' title="' +
-                  escapeHtml(!speechSupported ? t("videoNarrateUnsupported") : (prefs.narrate ? t("videoNarrateOn") : t("videoNarrateOff"))) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="' + (speechSupported && prefs.narrate ? "volume" : "volume-off") + '" aria-hidden="true"></span>' +
-                  '<span class="video-ctrl-text" data-video-narrate-label>' +
-                    escapeHtml(!speechSupported ? t("videoNarrateUnsupported") : (prefs.narrate ? t("videoNarrateOn") : t("videoNarrateOff"))) +
-                  "</span>" +
-                "</button>" +
-                '<button type="button" class="video-ctrl-btn' + (prefs.captions ? " is-active" : "") +
-                  '" data-video-captions aria-pressed="' + (prefs.captions ? "true" : "false") +
-                  '" aria-label="' + escapeHtml(t("videoCaptionsToggle")) + '" title="' + escapeHtml(t("videoCaptionsToggle")) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="captions" aria-hidden="true"></span>' +
-                "</button>" +
-                '<select class="video-speed-select" data-video-speed aria-label="' + escapeHtml(t("videoSpeedLabel")) + '" title="' + escapeHtml(t("videoSpeedLabel")) + '">' +
-                  speedOptionsHtml +
-                "</select>" +
-                '<button type="button" class="video-ctrl-btn" data-video-expand aria-label="' + escapeHtml(t("videoFullscreen")) + '" title="' + escapeHtml(t("videoFullscreen")) + '">' +
-                  '<span class="ui-icon ui-icon-sm" data-icon="fullscreen" aria-hidden="true"></span>' +
-                "</button>" +
-              "</div>" +
-            "</div>" +
-          "</div>" +
-          '<div class="video-chapters" role="group" aria-label="Chapters">' + chaptersHtml + "</div>" +
-        "</div>" +
+        inner +
       "</section>"
     );
   }
@@ -1030,7 +1038,12 @@
       );
       if (spec) {
         var h = mountPlayer(box, spec, options.lang, options.t);
-        if (h) mounted.push(h);
+        if (h) {
+          mounted.push(h);
+          if (options.autoplay && mounted.length === 1) {
+            h.play();
+          }
+        }
       }
     }
     return mounted;
@@ -1052,9 +1065,14 @@
     hasVideo: hasVideo,
     hasCustomVideo: hasCustomVideo,
     buildVideoSpec: buildVideoSpec,
+    renderVideoPlayerHtml: renderVideoPlayerHtml,
     renderVideoSectionHtml: renderVideoSectionHtml,
+    formatTime: formatTime,
     mountIn: mountIn,
     stopAll: stopAll,
+    getCustomIds: function () {
+      return window.IT_TECH_VIDEOS ? Object.keys(window.IT_TECH_VIDEOS) : [];
+    },
     getCustomCount: function () {
       return window.IT_TECH_VIDEOS ? Object.keys(window.IT_TECH_VIDEOS).length : 0;
     }
