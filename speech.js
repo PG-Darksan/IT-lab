@@ -333,10 +333,31 @@
     // Strip markdown inline code backticks and zero-width spaces
     text = text.replace(/`([^`\n]+)`/g, "$1").replace(/\u200b/g, "");
 
-    // Common mathematical / technical symbols for cleaner speech
+    // Strip redundant parenthetical symbol glosses before symbol expansion
+    // e.g. "無限大（∞）" -> "無限大", "平方根（√）" -> "平方根", "infinity (∞)" -> "infinity"
     if (isJa) {
       text = text
-        .replace(/→/g, "、")
+        .replace(/(無限大|無限)\s*[（(]\s*∞\s*[）)]/g, "$1")
+        .replace(/(ルート|平方根)\s*[（(]\s*√\s*[）)]/g, "$1")
+        .replace(/(シグマ|総和|合計)\s*[（(]\s*∑\s*[）)]/g, "$1")
+        .replace(/(マイナス|負)\s*[（(]\s*[−-]\s*[）)]/g, "$1")
+        .replace(/(プラス|正)\s*[（(]\s*[+＋]\s*[）)]/g, "$1")
+        .replace(/(およそ|約)\s*[（(]\s*≈\s*[）)]/g, "$1")
+        .replace(/(以上)\s*[（(]\s*(?:≥|>=)\s*[）)]/g, "$1")
+        .replace(/(以下)\s*[（(]\s*(?:≤|<=)\s*[）)]/g, "$1")
+        .replace(/(ノットイコール|不一致)\s*[（(]\s*(?:≠|!=)\s*[）)]/g, "$1")
+        .replace(/(イコール|等号)\s*[（(]\s*[=＝]\s*[）)]/g, "$1")
+        .replace(/(かける|乗算)\s*[（(]\s*×\s*[）)]/g, "$1")
+        .replace(/(わる|除算)\s*[（(]\s*÷\s*[）)]/g, "$1")
+        .replace(/(パーセント)\s*[（(]\s*[%％]\s*[）)]/g, "$1")
+        .replace(/(2乗|二乗)\s*[（(]\s*²\s*[）)]/g, "$1")
+        .replace(/(3乗|三乗)\s*[（(]\s*³\s*[）)]/g, "$1")
+        .replace(/(\d[0-9.:]*)\s*[〜～]\s*(\d)/g, "$1 から $2")
+        .replace(/(\d)\s*°/g, "$1度")
+        .replace(/([ぁ-んァ-ヶ一-龯ー])\s*[/／]\s*([ぁ-んァ-ヶ一-龯ー])/g, "$1、$2")
+        .replace(/[→⇒]/g, "、")
+        .replace(/↔/g, " と ")
+        .replace(/±/g, " プラスマイナス ")
         .replace(/≤/g, " 以下 ")
         .replace(/≥/g, " 以上 ")
         .replace(/≠/g, " ノットイコール ")
@@ -345,14 +366,23 @@
         .replace(/√/g, " ルート ")
         .replace(/∑/g, " シグマ ")
         .replace(/∈/g, " 属する ")
+        .replace(/¬/g, " ノット ")
         .replace(/−/g, " マイナス ")
+        .replace(/＋/g, " プラス ")
         .replace(/×/g, " かける ")
         .replace(/÷/g, " わる ")
         .replace(/²/g, " の2乗 ")
         .replace(/³/g, " の3乗 ");
     } else {
       text = text
-        .replace(/→/g, ", ")
+        .replace(/(infinity)\s*\(\s*∞\s*\)/gi, "$1")
+        .replace(/(square root)\s*\(\s*√\s*\)/gi, "$1")
+        .replace(/(minus)\s*\(\s*[−-]\s*\)/gi, "$1")
+        .replace(/(plus)\s*\(\s*\+\s*\)/gi, "$1")
+        .replace(/(approximately)\s*\(\s*≈\s*\)/gi, "$1")
+        .replace(/[→⇒]/g, ", ")
+        .replace(/↔/g, " and ")
+        .replace(/±/g, " plus or minus ")
         .replace(/≤/g, " less than or equal to ")
         .replace(/≥/g, " greater than or equal to ")
         .replace(/≠/g, " not equal to ")
@@ -361,6 +391,7 @@
         .replace(/√/g, " square root of ")
         .replace(/∑/g, " sum of ")
         .replace(/∈/g, " in ")
+        .replace(/¬/g, " not ")
         .replace(/−/g, " minus ")
         .replace(/×/g, " times ")
         .replace(/÷/g, " divided by ")
@@ -372,6 +403,18 @@
     text = text.replace(/[⁰¹⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿˣ₀₁₂₃₄₅₆₇₈₉ᵢⱼₖₘₙŷ]/g, function (ch) {
       return SUB_SUP_MAP[ch] || ch;
     });
+
+    // Deduplicate any remaining "X（X）" / "X(X)" after symbol expansion
+    text = text.replace(/([^\s、。（）()「」『』]{2,})\s*[（(]\s*\1\s*[）)]/gi, "$1");
+
+    // Clean up duplicate Japanese punctuation produced by symbol substitution
+    if (isJa) {
+      text = text
+        .replace(/、(?:\s*、)+/g, "、")
+        .replace(/。(?:\s*。)+/g, "。")
+        .replace(/「\s*、/g, "「")
+        .replace(/、\s*」/g, "」");
+    }
 
     return text.replace(/\s+/g, " ").trim();
   }

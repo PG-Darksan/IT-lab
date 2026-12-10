@@ -83,6 +83,95 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function trimJaEnd(str) {
+    return String(str == null ? "" : str).trim().replace(/[。．.]+$/, "");
+  }
+
+  function cleanSpokenTermName(name) {
+    var s = String(name == null ? "" : name).trim();
+    if (!s) return "";
+    var stripped = s.replace(/\s*[（(][^）)]{1,48}[）)]\s*$/, "").trim();
+    if (stripped.length >= 2) s = stripped;
+    return s.replace(/\s*\/\s*/g, "・");
+  }
+
+  function getFullscreenElement() {
+    return document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      null;
+  }
+
+  function requestNativeFullscreen(el) {
+    if (!el) return null;
+    try {
+      var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (typeof fn === "function") {
+        var ret = fn.call(el);
+        if (ret && typeof ret.catch === "function") {
+          ret.catch(function () {});
+        }
+        return ret || true;
+      }
+    } catch (_e) {}
+    return null;
+  }
+
+  function exitNativeFullscreen() {
+    if (!getFullscreenElement()) return;
+    try {
+      var fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (typeof fn === "function") {
+        var ret = fn.call(document);
+        if (ret && typeof ret.catch === "function") {
+          ret.catch(function () {});
+        }
+      }
+    } catch (_e) {}
+  }
+
+  function isLikelyMobileDevice() {
+    try {
+      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      var smallScreen = Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 640;
+      return Boolean(coarse || smallScreen);
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function tryLockLandscape() {
+    if (!isLikelyMobileDevice()) return false;
+    try {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === "function") {
+        var p = window.screen.orientation.lock("landscape");
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+        return true;
+      }
+    } catch (_e) {}
+    return false;
+  }
+
+  function tryUnlockOrientation() {
+    try {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.unlock === "function") {
+        window.screen.orientation.unlock();
+      }
+    } catch (_e) {}
+  }
+
+  function setFullscreenPageClasses(on) {
+    if (document.documentElement) {
+      document.documentElement.classList.toggle("video-modal-open", Boolean(on));
+    }
+    if (document.body) {
+      document.body.classList.toggle("video-modal-open", Boolean(on));
+    }
+  }
+
   function estimateDuration(text, minSec, maxSec) {
     var len = String(text || "").length;
     var isAsciiHeavy = /^[\x00-\x7F\s]+$/.test(String(text || ""));
@@ -233,7 +322,8 @@
           var stepSummary = labels.join(isJaContent ? " → " : " → ");
           var cap;
           if (gi === 0) {
-            cap = content.definition + (stepSummary ? (isJaContent ? "。まず「" + stepSummary + "」から始まる。" : ". Begins with: " + stepSummary + ".") : "");
+            var baseDef = isJaContent ? trimJaEnd(content.definition) : content.definition;
+            cap = baseDef + (stepSummary ? (isJaContent ? "。まず「" + stepSummary + "」から始まる。" : ". Begins with: " + stepSummary + ".") : (isJaContent ? "。" : ""));
           } else if (gi === groups.length - 1) {
             cap = (stepSummary ? (isJaContent ? "「" + stepSummary + "」を経て処理が完了する。" : "Completes via: " + stepSummary + ". ") : "") + content.example;
           } else {
@@ -327,8 +417,9 @@
       };
     }
 
+    var spokenName = isJaContent ? cleanSpokenTermName(content.name) : content.name;
     var summaryCaption = isJaContent
-      ? "要点まとめ：" + content.name + "は「" + content.definition + "」。実務での判断や仕組みとセットで押さえよう。"
+      ? "要点まとめ。" + spokenName + "とは、" + trimJaEnd(content.definition) + "。仕組みや活用場面とセットで押さえよう。"
       : "Key takeaway: " + content.name + " — " + content.definition;
 
     var autoStepsRaw = [
@@ -422,6 +513,10 @@
             '<span class="badge ' + (spec.isCustom ? "badge-video-custom" : "badge-neutral") + '">' + escapeHtml(typeBadge) + "</span>" +
             '<span class="video-duration-pill">' + escapeHtml(formatTime(spec.totalDuration)) + "</span>" +
           "</div>" +
+          '<button type="button" class="video-ctrl-btn video-fs-close-btn" data-video-fs-close hidden aria-label="' +
+            escapeHtml(t("videoExitFullscreen")) + '" title="' + escapeHtml(t("videoExitFullscreen")) + '">' +
+            '<span class="ui-icon ui-icon-sm" data-icon="close" aria-hidden="true"></span>' +
+          "</button>" +
         "</div>" +
         '<div class="video-stage-wrap" data-video-stage>' +
           '<canvas class="video-canvas" width="' + LOGICAL_W + '" height="' + LOGICAL_H + '" role="img" aria-label="' + escapeHtml(spec.title) + '"></canvas>' +
@@ -528,6 +623,9 @@
     var captionsBtn = box.querySelector("[data-video-captions]");
     var speedSelect = box.querySelector("[data-video-speed]");
     var expandBtn = box.querySelector("[data-video-expand]");
+    var fsCloseBtn = box.querySelector("[data-video-fs-close]");
+    var headerEl = box.querySelector(".video-header");
+    var controlsEl = box.querySelector(".video-controls");
     var chapterBtns = Array.prototype.slice.call(box.querySelectorAll("[data-video-chapter]"));
 
     if (!canvas || !window.ITVideoScenes) return null;
@@ -552,6 +650,15 @@
       narrationPendingStep: -1,
       narrationSafetyTimer: 0,
       expanded: false,
+      nativeFsActive: false,
+      nativeFsEnteredAt: 0,
+      lastResizeAt: 0,
+      orientationLocked: false,
+      orientationLockTimer: 0,
+      controlsHidden: false,
+      controlsHideTimer: 0,
+      portalPlaceholder: null,
+      savedScrollY: 0,
       destroyed: false
     };
 
@@ -585,6 +692,37 @@
         clearTimeout(state.narrationSafetyTimer);
         state.narrationSafetyTimer = 0;
       }
+    }
+
+    function clearControlsHideTimer() {
+      if (state.controlsHideTimer) {
+        clearTimeout(state.controlsHideTimer);
+        state.controlsHideTimer = 0;
+      }
+    }
+
+    function setControlsHidden(hidden) {
+      var next = Boolean(hidden && state.expanded && state.playing);
+      state.controlsHidden = next;
+      box.classList.toggle("is-controls-hidden", next);
+    }
+
+    function scheduleControlsHide() {
+      clearControlsHideTimer();
+      if (!state.expanded || !state.playing) {
+        setControlsHidden(false);
+        return;
+      }
+      state.controlsHideTimer = setTimeout(function () {
+        if (state.expanded && state.playing && !state.destroyed) {
+          setControlsHidden(true);
+        }
+      }, 3200);
+    }
+
+    function showControlsTemporarily() {
+      setControlsHidden(false);
+      scheduleControlsHide();
     }
 
     function triggerNarrationForStep(stepIdx) {
@@ -717,9 +855,30 @@
       }
     }
 
+    function clearOrientationLockTimer() {
+      if (state.orientationLockTimer) {
+        clearTimeout(state.orientationLockTimer);
+        state.orientationLockTimer = 0;
+      }
+    }
+
+    function scheduleLandscapeLock() {
+      clearOrientationLockTimer();
+      state.orientationLockTimer = setTimeout(function () {
+        state.orientationLockTimer = 0;
+        if (state.destroyed || !state.expanded || !state.nativeFsActive) return;
+        if (getFullscreenElement() === box && !state.orientationLocked) {
+          state.orientationLocked = tryLockLandscape();
+        }
+      }, 150);
+    }
+
     function syncExpandUi() {
       box.classList.toggle("is-expanded", state.expanded);
-      document.body.classList.toggle("video-modal-open", state.expanded);
+      setFullscreenPageClasses(state.expanded);
+      if (fsCloseBtn) {
+        fsCloseBtn.hidden = !state.expanded;
+      }
       if (expandBtn) {
         var icon = expandBtn.querySelector(".ui-icon");
         if (icon) icon.setAttribute("data-icon", state.expanded ? "exit-fullscreen" : "fullscreen");
@@ -727,7 +886,93 @@
         expandBtn.setAttribute("aria-label", lbl);
         expandBtn.setAttribute("title", lbl);
       }
+      if (state.expanded) {
+        showControlsTemporarily();
+      } else {
+        clearControlsHideTimer();
+        setControlsHidden(false);
+      }
       resizeCanvas();
+    }
+
+    function restorePortalBox() {
+      if (!state.portalPlaceholder) return;
+      if (state.portalPlaceholder.parentNode) {
+        state.portalPlaceholder.parentNode.insertBefore(box, state.portalPlaceholder);
+        state.portalPlaceholder.parentNode.removeChild(state.portalPlaceholder);
+      } else if (box.parentNode === document.body) {
+        document.body.removeChild(box);
+      }
+      state.portalPlaceholder = null;
+    }
+
+    function enterExpand() {
+      if (state.expanded || state.destroyed) return;
+      for (var i = 0; i < activePlayers.length; i++) {
+        if (activePlayers[i].id !== id && typeof activePlayers[i].exitExpand === "function") {
+          activePlayers[i].exitExpand();
+        }
+      }
+      state.savedScrollY = window.scrollY || window.pageYOffset || 0;
+      if (box.parentNode && box.parentNode !== document.body) {
+        state.portalPlaceholder = document.createComment("video-player-portal");
+        box.parentNode.insertBefore(state.portalPlaceholder, box);
+        document.body.appendChild(box);
+      }
+      state.expanded = true;
+      state.nativeFsActive = false;
+      state.nativeFsEnteredAt = 0;
+      syncExpandUi();
+
+      var fsReq = requestNativeFullscreen(box);
+      if (fsReq && typeof fsReq.then === "function") {
+        fsReq.then(function () {
+          if (state.destroyed || !state.expanded) return;
+          if (getFullscreenElement() === box) {
+            state.nativeFsActive = true;
+            state.nativeFsEnteredAt = Date.now();
+            scheduleLandscapeLock();
+            resizeCanvas();
+          }
+        }, function () {});
+      } else if (getFullscreenElement() === box) {
+        state.nativeFsActive = true;
+        state.nativeFsEnteredAt = Date.now();
+        scheduleLandscapeLock();
+      }
+
+      requestAnimationFrame(function () {
+        if (!state.destroyed) resizeCanvas();
+      });
+    }
+
+    function exitExpand(fromNativeExit) {
+      if (!state.expanded && !state.portalPlaceholder) return;
+      state.expanded = false;
+      clearControlsHideTimer();
+      clearOrientationLockTimer();
+      setControlsHidden(false);
+      if (state.orientationLocked) {
+        state.orientationLocked = false;
+        tryUnlockOrientation();
+      }
+      if (!fromNativeExit && getFullscreenElement() === box) {
+        exitNativeFullscreen();
+      }
+      state.nativeFsActive = false;
+      state.nativeFsEnteredAt = 0;
+      syncExpandUi();
+      restorePortalBox();
+
+      var targetY = state.savedScrollY;
+      requestAnimationFrame(function () {
+        if (!state.destroyed && !state.expanded) {
+          if (typeof targetY === "number" && Math.abs((window.scrollY || window.pageYOffset || 0) - targetY) > 4) {
+            window.scrollTo(0, targetY);
+          }
+          resizeCanvas();
+        }
+      });
     }
 
     function finishPlayback() {
@@ -735,6 +980,8 @@
       state.ended = true;
       state.elapsed = spec.totalDuration;
       clearNarrationTimer();
+      clearControlsHideTimer();
+      setControlsHidden(false);
       state.narrationPendingStep = -1;
       if (state.rafId) {
         cancelAnimationFrame(state.rafId);
@@ -797,6 +1044,9 @@
       syncPlayStateUi();
       syncProgressUi();
       renderCurrentFrame();
+      if (state.expanded) {
+        scheduleControlsHide();
+      }
       if (!state.rafId) {
         state.rafId = requestAnimationFrame(tick);
       }
@@ -805,6 +1055,8 @@
     function pause() {
       state.playing = false;
       clearNarrationTimer();
+      clearControlsHideTimer();
+      setControlsHidden(false);
       state.narrationPendingStep = -1;
       stopVideoSpeechIfOwned(id);
       if (state.rafId) {
@@ -842,8 +1094,8 @@
     }
 
     function toggleExpand() {
-      state.expanded = !state.expanded;
-      syncExpandUi();
+      if (state.expanded) exitExpand(false);
+      else enterExpand();
     }
 
     // Event listeners
@@ -851,6 +1103,7 @@
       playBtn.addEventListener("click", function () {
         if (state.playing) pause();
         else play();
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -863,8 +1116,13 @@
     if (stageWrap) {
       stageWrap.addEventListener("click", function (ev) {
         if (ev.target.closest("[data-video-poster]")) return;
+        if (state.expanded && state.controlsHidden) {
+          showControlsTemporarily();
+          return;
+        }
         if (state.playing) pause();
         else play();
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -876,6 +1134,7 @@
         } else {
           jumpToChapter(Math.max(0, state.currentStepIdx - 1));
         }
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -886,6 +1145,7 @@
         } else {
           finishPlayback();
         }
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -893,10 +1153,12 @@
       seekInput.addEventListener("input", function () {
         var frac = Number(seekInput.value) / 1000;
         seekTo(frac * spec.totalDuration, false);
+        if (state.expanded) showControlsTemporarily();
       });
       seekInput.addEventListener("change", function () {
         var frac = Number(seekInput.value) / 1000;
         seekTo(frac * spec.totalDuration, true);
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -913,6 +1175,7 @@
         } else if (state.playing) {
           triggerNarrationForStep(state.currentStepIdx);
         }
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -921,6 +1184,7 @@
         prefs.captions = !prefs.captions;
         savePrefs();
         syncCaptionsUi();
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
@@ -934,12 +1198,36 @@
             triggerNarrationForStep(state.currentStepIdx);
           }
         }
+        if (state.expanded) showControlsTemporarily();
       });
     }
 
     if (expandBtn) {
       expandBtn.addEventListener("click", toggleExpand);
     }
+
+    if (fsCloseBtn) {
+      fsCloseBtn.addEventListener("click", function () {
+        exitExpand(false);
+      });
+    }
+
+    function onChromeActivity() {
+      if (state.expanded) showControlsTemporarily();
+    }
+
+    if (controlsEl) {
+      controlsEl.addEventListener("pointerdown", onChromeActivity);
+      controlsEl.addEventListener("focusin", onChromeActivity);
+    }
+    if (headerEl) {
+      headerEl.addEventListener("pointerdown", onChromeActivity);
+    }
+    box.addEventListener("mousemove", function () {
+      if (state.expanded && state.playing) {
+        showControlsTemporarily();
+      }
+    });
 
     for (var ci = 0; ci < chapterBtns.length; ci++) {
       (function (btn) {
@@ -951,13 +1239,66 @@
     }
 
     function onKeyDown(ev) {
-      if (state.expanded && ev.key === "Escape") {
+      if (!state.expanded) return;
+      if (ev.key === "Escape") {
         ev.preventDefault();
-        state.expanded = false;
-        syncExpandUi();
+        exitExpand(false);
+      } else if (ev.key === " ") {
+        var tag = ev.target && ev.target.tagName;
+        if (tag !== "BUTTON" && tag !== "INPUT" && tag !== "SELECT") {
+          ev.preventDefault();
+          if (state.playing) pause();
+          else play();
+          showControlsTemporarily();
+        }
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        if (prevBtn) prevBtn.click();
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        if (nextBtn) nextBtn.click();
       }
     }
     document.addEventListener("keydown", onKeyDown);
+
+    function onFullscreenChange() {
+      if (state.destroyed) return;
+      var fsEl = getFullscreenElement();
+      if (fsEl === box) {
+        state.nativeFsActive = true;
+        state.nativeFsEnteredAt = Date.now();
+        scheduleLandscapeLock();
+        resizeCanvas();
+      } else if (state.nativeFsActive && state.expanded) {
+        var now = Date.now();
+        var heldMs = now - (state.nativeFsEnteredAt || 0);
+        var sinceResizeMs = now - (state.lastResizeAt || 0);
+        state.nativeFsActive = false;
+        clearOrientationLockTimer();
+        if (state.orientationLocked) {
+          state.orientationLocked = false;
+          tryUnlockOrientation();
+        }
+        // Only exit CSS fullscreen if native fullscreen was genuinely held and exited by the user
+        // (not immediately bounced by headless/WebView browsers or dropped during resize/rotation)
+        if (heldMs >= 600 && sinceResizeMs >= 350) {
+          exitExpand(true);
+        } else {
+          resizeCanvas();
+        }
+      }
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+    function onViewportResize() {
+      if (state.expanded && !state.destroyed) {
+        state.lastResizeAt = Date.now();
+        resizeCanvas();
+      }
+    }
+    window.addEventListener("resize", onViewportResize);
+    window.addEventListener("orientationchange", onViewportResize);
 
     var ro = null;
     if (typeof window.ResizeObserver === "function" && stageWrap) {
@@ -981,15 +1322,40 @@
       box: box,
       play: play,
       pause: pause,
+      exitExpand: function () { exitExpand(false); },
+      isAttached: function () {
+        if (state.portalPlaceholder) {
+          return document.body.contains(state.portalPlaceholder);
+        }
+        return document.body.contains(box);
+      },
       destroy: function () {
         if (state.destroyed) return;
         state.destroyed = true;
         pause();
-        if (state.expanded) {
+        clearControlsHideTimer();
+        clearOrientationLockTimer();
+        if (state.orientationLocked) {
+          state.orientationLocked = false;
+          tryUnlockOrientation();
+        }
+        if (getFullscreenElement() === box) {
+          exitNativeFullscreen();
+        }
+        state.nativeFsActive = false;
+        if (state.expanded || state.portalPlaceholder) {
           state.expanded = false;
-          document.body.classList.remove("video-modal-open");
+          box.classList.remove("is-expanded");
+          box.classList.remove("is-controls-hidden");
+          if (fsCloseBtn) fsCloseBtn.hidden = true;
+          setFullscreenPageClasses(false);
+          restorePortalBox();
         }
         document.removeEventListener("keydown", onKeyDown);
+        document.removeEventListener("fullscreenchange", onFullscreenChange);
+        document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
+        window.removeEventListener("resize", onViewportResize);
+        window.removeEventListener("orientationchange", onViewportResize);
         if (ro) {
           try { ro.disconnect(); } catch (_e) {}
           ro = null;
@@ -1008,14 +1374,15 @@
       copy[i].destroy();
     }
     stopVideoSpeechIfOwned("");
-    document.body.classList.remove("video-modal-open");
+    setFullscreenPageClasses(false);
   }
 
   function mountIn(rootEl, options) {
     if (!rootEl || !options || !options.term) return [];
     // Clean up any detached players before mounting new ones
     activePlayers = activePlayers.filter(function (p) {
-      if (!document.body.contains(p.box)) {
+      var attached = typeof p.isAttached === "function" ? p.isAttached() : document.body.contains(p.box);
+      if (!attached) {
         p.destroy();
         return false;
       }
