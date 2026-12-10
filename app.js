@@ -549,6 +549,20 @@
     return Array.isArray(ex) && ex.length >= 2 && Boolean(ex[1]);
   }
 
+  function hasVideo(term) {
+    return Boolean(window.ITVideos && window.ITVideos.hasVideo(term));
+  }
+
+  function hasCustomVideo(termId) {
+    return Boolean(window.ITVideos && window.ITVideos.hasCustomVideo(termId));
+  }
+
+  function stopAllVideos() {
+    if (window.ITVideos && typeof window.ITVideos.stopAll === "function") {
+      window.ITVideos.stopAll();
+    }
+  }
+
   function isTermLearned(termId) {
     return studyState.learned.has(termId);
   }
@@ -2004,6 +2018,7 @@
     var level = mode === "catalog" ? sanitizeLevelParam(params.get("level")) : "";
     var diagramOnly = mode === "catalog" && params.get("diagram") === "1";
     var codeOnly = mode === "catalog" && params.get("code") === "1";
+    var videoOnly = mode === "catalog" && params.get("video") === "1";
 
     var sourceTerms;
     var heading;
@@ -2046,6 +2061,9 @@
       if (codeOnly) {
         sourceTerms = sourceTerms.filter(function (term) { return hasCodeExample(term.id); });
       }
+      if (videoOnly) {
+        sourceTerms = sourceTerms.filter(function (term) { return hasVideo(term); });
+      }
       if (q) {
         sourceTerms = searchTerms(sourceTerms, q);
       }
@@ -2065,6 +2083,7 @@
       level: level,
       diagram: diagramOnly ? "1" : "",
       code: codeOnly ? "1" : "",
+      video: videoOnly ? "1" : "",
       page: page,
       termIds: sourceTerms.map(function (item) { return item.id; })
     };
@@ -2105,7 +2124,7 @@
 
     var filterBarHtml = "";
     if (mode === "catalog") {
-      var activeFilterCount = (level ? 1 : 0) + (diagramOnly ? 1 : 0) + (codeOnly ? 1 : 0);
+      var activeFilterCount = (level ? 1 : 0) + (diagramOnly ? 1 : 0) + (codeOnly ? 1 : 0) + (videoOnly ? 1 : 0);
       filterBarHtml =
         '<div class="toolbar catalog-toolbar' + (catalogFiltersOpen ? " is-expanded" : "") + '" id="cat-toolbar">' +
           '<div class="toolbar-main">' +
@@ -2127,11 +2146,13 @@
             '<option value="intermediate"' + (level === "intermediate" ? " selected" : "") + ">" + escapeHtml(t("levelIntermediate")) + "</option>" +
             '<option value="advanced"' + (level === "advanced" ? " selected" : "") + ">" + escapeHtml(t("levelAdvanced")) + "</option>" +
           "</select>" +
+          '<label class="toolbar-check"><input type="checkbox" id="cat-video"' + (videoOnly ? " checked" : "") + "><span>" +
+            escapeHtml(t("filterVideoOnly")) + "</span></label>" +
           '<label class="toolbar-check"><input type="checkbox" id="cat-diagram"' + (diagramOnly ? " checked" : "") + "><span>" +
             escapeHtml(t("filterDiagramOnly")) + "</span></label>" +
           '<label class="toolbar-check"><input type="checkbox" id="cat-code"' + (codeOnly ? " checked" : "") + "><span>" +
             escapeHtml(t("filterCodeOnly")) + "</span></label>" +
-          (q || category || level || diagramOnly || codeOnly
+          (q || category || level || diagramOnly || codeOnly || videoOnly
             ? '<button type="button" class="btn btn-sm" id="cat-reset">' + escapeHtml(t("filterReset")) + "</button>"
             : "") +
           "</div>" +
@@ -2145,6 +2166,7 @@
       level: level,
       diagram: diagramOnly ? "1" : "",
       code: codeOnly ? "1" : "",
+      video: videoOnly ? "1" : "",
       page: page > 1 ? page : ""
     };
 
@@ -2154,12 +2176,20 @@
       var learned = isTermLearned(term.id);
       var diag = hasDiagram(term.id);
       var code = hasCodeExample(term.id);
+      var vid = hasVideo(term);
       var levelBadge = term.level === "advanced"
         ? '<span class="badge badge-advanced">' + escapeHtml(t("levelAdvanced")) + "</span>"
         : '<span class="badge badge-standard">' + escapeHtml(t("levelIntermediate")) + "</span>";
 
       var termParams = Object.assign({ id: term.id }, termLinkBaseParams);
       var indicators = [];
+      if (vid) {
+        var customVid = hasCustomVideo(term.id);
+        indicators.push(
+          '<span class="badge ' + (customVid ? "badge-video-custom" : "badge-video") + '"><span class="ui-icon ui-icon-sm" data-icon="video" aria-hidden="true"></span>' +
+          escapeHtml(t("badgeVideo")) + "</span>"
+        );
+      }
       if (diag) {
         indicators.push(
           '<span class="badge badge-neutral"><span class="ui-icon ui-icon-sm" data-icon="diagram" aria-hidden="true"></span>' +
@@ -2260,7 +2290,7 @@
           paginationHtml
         : '<div class="empty-state">' +
             '<p class="empty-state-title">' + escapeHtml(emptyText) + "</p>" +
-            (mode === "catalog" && (q || category || level || diagramOnly || codeOnly)
+            (mode === "catalog" && (q || category || level || diagramOnly || codeOnly || videoOnly)
               ? '<button type="button" class="btn btn-soft" id="empty-reset-btn">' + escapeHtml(t("filterReset")) + "</button>"
               : '<a class="btn btn-soft" href="#catalog">' + escapeHtml(t("goCatalog")) + "</a>") +
           "</div>");
@@ -2272,6 +2302,7 @@
       var catSearch = document.getElementById("cat-search");
       var catScope = document.getElementById("cat-scope");
       var catLevel = document.getElementById("cat-level");
+      var catVideo = document.getElementById("cat-video");
       var catDiagram = document.getElementById("cat-diagram");
       var catCode = document.getElementById("cat-code");
       var catReset = document.getElementById("cat-reset");
@@ -2290,6 +2321,7 @@
           q: sanitizeQueryParam(catSearch.value),
           category: catScope.value,
           level: catLevel.value,
+          video: catVideo && catVideo.checked ? "1" : "",
           diagram: catDiagram.checked ? "1" : "",
           code: catCode.checked ? "1" : ""
         });
@@ -2331,6 +2363,7 @@
       });
       catScope.addEventListener("change", function () { applyCatalogFilters(false); });
       catLevel.addEventListener("change", function () { applyCatalogFilters(false); });
+      if (catVideo) catVideo.addEventListener("change", function () { applyCatalogFilters(false); });
       catDiagram.addEventListener("change", function () { applyCatalogFilters(false); });
       catCode.addEventListener("change", function () { applyCatalogFilters(false); });
       var filterToggle = document.getElementById("cat-filter-toggle");
@@ -2478,6 +2511,7 @@
   function renderTermBodySectionsHtml(term) {
     var content = window.ITLanguage.getTermContent(term);
     var diagram = window.ITLanguage.getDiagramContent(term.id);
+    var codeExample = hasCodeExample(term.id) ? window.IT_CODE_EXAMPLES[term.id] : null;
     var refs = (window.IT_TECH_REFERENCES && window.IT_TECH_REFERENCES[term.id]) || [];
 
     var translateHtml = "";
@@ -2501,6 +2535,10 @@
                 : "")) +
         "</div>";
     }
+
+    var videoHtml = (window.ITVideos && hasVideo(term))
+      ? window.ITVideos.renderVideoSectionHtml(term, content, diagram, codeExample, lang(), t)
+      : "";
 
     var diagramHtml = diagram
       ? '<section class="term-section">' +
@@ -2533,6 +2571,7 @@
         '<h2 class="term-section-title">' + escapeHtml(t("sectionMeaning")) + "</h2>" +
         '<p class="term-body-text">' + escapeHtml(content.definition) + "</p>" +
       "</section>" +
+      videoHtml +
       diagramHtml +
       '<section class="term-section">' +
         '<h2 class="term-section-title">' + escapeHtml(t("sectionMechanism")) + "</h2>" +
@@ -2554,6 +2593,7 @@
     var level = sanitizeLevelParam(params.get("level"));
     var diagramOnly = params.get("diagram") === "1";
     var codeOnly = params.get("code") === "1";
+    var videoOnly = params.get("video") === "1";
     var studyMode = String(params.get("mode") || "").trim();
     var studyAnswer = String(params.get("answer") || "").trim();
     var page = params.get("page") || "";
@@ -2584,10 +2624,11 @@
       listTerms = pool.filter(function (x) { return useAny ? isTermAnyPassed(x.id) : isTermLearned(x.id); });
     } else if (from === "catalog") {
       var scope = category ? getScopeInfo(category) : null;
-      backHref = buildHash("catalog", { q: q, category: category, level: level, diagram: diagramOnly ? "1" : "", code: codeOnly ? "1" : "", page: page });
+      backHref = buildHash("catalog", { q: q, category: category, level: level, video: videoOnly ? "1" : "", diagram: diagramOnly ? "1" : "", code: codeOnly ? "1" : "", page: page });
       backLabel = scope ? scope.name : t("catalogHeading");
       listTerms = scope ? scope.terms.slice() : allTerms.filter(function (x) { return !studyState.hidden.has(x.id); });
       if (level) listTerms = listTerms.filter(function (x) { return x.level === level; });
+      if (videoOnly) listTerms = listTerms.filter(function (x) { return hasVideo(x); });
       if (diagramOnly) listTerms = listTerms.filter(function (x) { return hasDiagram(x.id); });
       if (codeOnly) listTerms = listTerms.filter(function (x) { return hasCodeExample(x.id); });
       if (q) listTerms = searchTerms(listTerms, q);
@@ -2612,6 +2653,7 @@
       q: q || undefined,
       category: category || undefined,
       level: level || undefined,
+      video: videoOnly ? "1" : undefined,
       diagram: diagramOnly ? "1" : undefined,
       code: codeOnly ? "1" : undefined,
       mode: studyMode || undefined,
@@ -2860,6 +2902,19 @@
 
   function bindTermUtilityButtons(rootEl, term, onReRender) {
     var sig = rootEl.id === "main-content" ? resetViewAbort() : undefined;
+    if (window.ITVideos && hasVideo(term)) {
+      var content = window.ITLanguage.getTermContent(term);
+      var diagram = window.ITLanguage.getDiagramContent(term.id);
+      var codeExample = hasCodeExample(term.id) ? window.IT_CODE_EXAMPLES[term.id] : null;
+      window.ITVideos.mountIn(rootEl, {
+        term: term,
+        content: content,
+        diagram: diagram,
+        codeExample: codeExample,
+        lang: lang(),
+        t: t
+      });
+    }
     rootEl.addEventListener("click", function (ev) {
       var copyBtn = ev.target.closest("[data-copy-target]");
       if (copyBtn) {
@@ -2877,9 +2932,11 @@
         runTransBtn.textContent = t("translateLoading");
         window.ITLanguage.translateTerm(term).then(function () {
           showToast(t("translateDone"));
+          stopAllVideos();
           onReRender();
         }).catch(function () {
           showToast(t("translateError"));
+          stopAllVideos();
           onReRender();
         });
         return;
@@ -2888,6 +2945,7 @@
       var togTransBtn = ev.target.closest("[data-toggle-translation]");
       if (togTransBtn) {
         window.ITLanguage.toggleCachedTranslation(term.id);
+        stopAllVideos();
         onReRender();
       }
     }, sig ? { signal: sig } : false);
@@ -4135,6 +4193,7 @@
       studyTtsSettingsOpen = false;
       lastAutoReadCardKey = "";
       stopStudySpeech();
+      stopAllVideos();
       navigate(setupHref);
     }
 
@@ -4195,6 +4254,7 @@
 
     function toggleStudyDetail() {
       if (!activeStudyCard || !activeStudyCard.answered || !activeStudyCard.question.term) return false;
+      stopAllVideos();
       studyExpandedDetail = !studyExpandedDetail;
       renderStudyView(container, params, true);
       var detailEl = document.getElementById("study-expanded-detail");
@@ -4286,6 +4346,7 @@
     function goNextQuestion() {
       if (!activeStudyCard || !activeStudyCard.answered) return;
       stopStudySpeech();
+      stopAllVideos();
       lastAutoReadCardKey = "";
       studyExpandedDetail = false;
       var nextDeck = buildStudyDeck(category, answerType);
@@ -4429,6 +4490,7 @@
   // Main Route Dispatcher
   function renderCurrentRoute(options) {
     stopStudySpeech();
+    stopAllVideos();
     resetViewAbort();
     closeDrawer(false);
     closeSearchDropdown();
@@ -4481,6 +4543,7 @@
     });
     window.ITLanguage.onChange(function () {
       stopStudySpeech();
+      stopAllVideos();
       renderCurrentRoute();
     });
 
@@ -4684,11 +4747,19 @@
         }
       }
 
+      // Do not hijack global Study / Term shortcuts when cinema video overlay is open
+      if (document.body.classList.contains("video-modal-open")) {
+        return;
+      }
+
+      var insideVideoPlayer = Boolean(document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-video-player]"));
+
       // Study mode shortcuts: 1-4 answer, 0/? reveal, R read aloud, Enter/Space/ArrowRight next, D detail, B bookmark, Escape exit
       if (activeStudyKeyNav && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         if (ev.isComposing || ev.keyCode === 229) return;
         var focusTag = document.activeElement ? document.activeElement.tagName : "";
         if (focusTag === "INPUT" || focusTag === "TEXTAREA" || focusTag === "SELECT") return;
+        if (insideVideoPlayer && (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === " " || ev.key === "Enter")) return;
         if (/^[1-9]$/.test(ev.key)) {
           if (activeStudyKeyNav.answerByPosition(parseInt(ev.key, 10) - 1)) ev.preventDefault();
           return;
@@ -4725,7 +4796,7 @@
       // Term Detail Left/Right navigation
       if (activeTermKeyNav && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         var tag = document.activeElement ? document.activeElement.tagName : "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || insideVideoPlayer) return;
         if (ev.key === "ArrowLeft") {
           ev.preventDefault();
           activeTermKeyNav.goPrev();
@@ -4799,7 +4870,9 @@
         terms: allTerms.length,
         scenarios: scenariosAll.length,
         exams: examScopes.length,
-        groups: EXAM_GROUPS.length
+        groups: EXAM_GROUPS.length,
+        videos: allTerms.filter(hasVideo).length,
+        customVideos: window.ITVideos ? window.ITVideos.getCustomCount() : 0
       };
     }
   };

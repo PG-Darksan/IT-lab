@@ -378,6 +378,93 @@
       ctx.arc(21, 35, 4, 0, Math.PI * 2);
       ctx.fill();
     },
+    video: function (ctx) {
+      drawRoundedRect(ctx, 6, 10, 36, 28, 5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(20, 17);
+      ctx.lineTo(32, 24);
+      ctx.lineTo(20, 31);
+      ctx.closePath();
+      ctx.fill();
+    },
+    pause: function (ctx) {
+      drawRoundedRect(ctx, 12, 10, 8, 28, 2.5);
+      ctx.fill();
+      drawRoundedRect(ctx, 28, 10, 8, 28, 2.5);
+      ctx.fill();
+    },
+    "volume-off": function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(8, 19);
+      ctx.lineTo(15, 19);
+      ctx.lineTo(25, 11);
+      ctx.lineTo(25, 37);
+      ctx.lineTo(15, 29);
+      ctx.lineTo(8, 29);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(31, 18);
+      ctx.lineTo(41, 30);
+      ctx.moveTo(41, 18);
+      ctx.lineTo(31, 30);
+      ctx.stroke();
+    },
+    captions: function (ctx) {
+      drawRoundedRect(ctx, 6, 11, 36, 26, 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(13, 21);
+      ctx.lineTo(25, 21);
+      ctx.moveTo(29, 21);
+      ctx.lineTo(35, 21);
+      ctx.moveTo(13, 28);
+      ctx.lineTo(20, 28);
+      ctx.moveTo(24, 28);
+      ctx.lineTo(35, 28);
+      ctx.stroke();
+    },
+    fullscreen: function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(8, 18); ctx.lineTo(8, 8); ctx.lineTo(18, 8);
+      ctx.moveTo(30, 8); ctx.lineTo(40, 8); ctx.lineTo(40, 18);
+      ctx.moveTo(40, 30); ctx.lineTo(40, 40); ctx.lineTo(30, 40);
+      ctx.moveTo(18, 40); ctx.lineTo(8, 40); ctx.lineTo(8, 30);
+      ctx.stroke();
+    },
+    "exit-fullscreen": function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(18, 8); ctx.lineTo(18, 18); ctx.lineTo(8, 18);
+      ctx.moveTo(30, 8); ctx.lineTo(30, 18); ctx.lineTo(40, 18);
+      ctx.moveTo(40, 30); ctx.lineTo(30, 30); ctx.lineTo(30, 40);
+      ctx.moveTo(8, 30); ctx.lineTo(18, 30); ctx.lineTo(18, 40);
+      ctx.stroke();
+    },
+    "skip-prev": function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(12, 12);
+      ctx.lineTo(12, 36);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(36, 12);
+      ctx.lineTo(18, 24);
+      ctx.lineTo(36, 36);
+      ctx.closePath();
+      ctx.fill();
+    },
+    "skip-next": function (ctx) {
+      ctx.beginPath();
+      ctx.moveTo(36, 12);
+      ctx.lineTo(36, 36);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(12, 12);
+      ctx.lineTo(30, 24);
+      ctx.lineTo(12, 36);
+      ctx.closePath();
+      ctx.fill();
+    },
 
     // Category icons (18 domains)
     fundamentals: function (ctx) {

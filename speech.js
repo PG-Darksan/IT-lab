@@ -522,6 +522,7 @@
 
     var kind = String(options.kind || "question");
     var cardKey = String(options.cardKey || "");
+    var effectiveRate = options.rate !== undefined ? normalizeRate(options.rate) : prefs.rate;
     var idx = 0;
 
     setState({
@@ -531,7 +532,7 @@
       activeTarget: queue[0].target
     });
 
-    function finishClean() {
+    function finishClean(notifyEnd) {
       if (myRun !== runId) return;
       currentUtterance = null;
       setState({
@@ -540,12 +541,15 @@
         cardKey: "",
         activeTarget: ""
       });
+      if (notifyEnd && typeof options.onEnd === "function") {
+        try { options.onEnd(); } catch (_e) {}
+      }
     }
 
     function speakNext() {
       if (myRun !== runId) return;
       if (idx >= queue.length) {
-        finishClean();
+        finishClean(true);
         return;
       }
 
@@ -559,7 +563,7 @@
 
       var utt = new window.SpeechSynthesisUtterance(item.text);
       utt.lang = item.bcp47;
-      utt.rate = prefs.rate;
+      utt.rate = effectiveRate;
       utt.pitch = 1.0;
       utt.volume = 1.0;
       var chosenVoice = pickVoice(item.langKey);
@@ -594,7 +598,7 @@
       try {
         synth.speak(utt);
       } catch (_e) {
-        finishClean();
+        finishClean(false);
       }
     }
 
